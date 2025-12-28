@@ -467,3 +467,12 @@ register(
         padding=20,
     ),
 )
+
+
+# WebShop (HTML->image via Playwright). Requires optional deps: `pip install -e .[webshop]`.
+register(
+    id="WebShop/WebShop-v0",
+    entry_point="gym_v.envs.webshop.webshop:WebShopEnv",
+    max_episode_steps=100,
+    kwargs=dict(),
+)
