@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 from bs4.element import Comment
 from flask import Flask
 
-from gym_v.envs.webshop.web_agent_site.engine.engine import (
+from gym_v.envs.gui.webshop.web_agent_site.engine.engine import (
     ACTION_TO_TEMPLATE,
     BACK_TO_SEARCH,
     END_BUTTON,
@@ -24,7 +24,7 @@ from gym_v.envs.webshop.web_agent_site.engine.engine import (
     map_action_to_html,
     parse_action,
 )
-from gym_v.envs.webshop.web_agent_site.utils import (
+from gym_v.envs.gui.webshop.web_agent_site.utils import (
     generate_mturk_code,
     random_session_id,
 )

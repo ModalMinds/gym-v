@@ -12,7 +12,7 @@ from typing import Any
 
 from flask import render_template_string
 
-from gym_v.envs.webshop.web_agent_site.engine.goal import get_goals, get_reward
+from gym_v.envs.gui.webshop.web_agent_site.engine.goal import get_goals, get_reward
 
 try:
     from importlib import resources
@@ -34,7 +34,7 @@ ACTION_TO_TEMPLATE = {
 
 
 def _templates_dir():
-    return resources.files("gym_v.envs.webshop.web_agent_site") / "templates"
+    return resources.files("gym_v.envs.gui.webshop.web_agent_site") / "templates"
 
 
 def read_html_template(path: str) -> str:

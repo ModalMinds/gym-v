@@ -6,13 +6,13 @@ from typing import Any
 from PIL import Image
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.webshop.html_renderer import (
+from gym_v.envs.gui.webshop.html_renderer import (
     HtmlRenderConfig,
     PlaywrightHtmlRenderer,
     load_webshop_css_text,
 )
-from gym_v.envs.webshop.web_agent_site.sim import WebShopSim
-from gym_v.envs.webshop.web_agent_site.utils import resolve_webshop_paths
+from gym_v.envs.gui.webshop.web_agent_site.sim import WebShopSim
+from gym_v.envs.gui.webshop.web_agent_site.utils import resolve_webshop_paths
 
 logger = get_logger()
 

@@ -6,7 +6,7 @@ import random
 import re
 from typing import Any
 
-from gym_v.envs.webshop.web_agent_site.engine.normalize import normalize_color
+from gym_v.envs.gui.webshop.web_agent_site.engine.normalize import normalize_color
 
 PRICE_RANGE = [10.0 * i for i in range(1, 100)]
 

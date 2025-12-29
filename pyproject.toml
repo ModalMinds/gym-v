@@ -22,7 +22,7 @@ build-backend = "setuptools.build_meta"
 include = ["gym_v", "gym_v.*"]
 
 [tool.setuptools.package-data]
-"gym_v.envs.webshop.web_agent_site" = ["templates/*.html", "static/*.css"]
+"gym_v.envs.gui.webshop.web_agent_site" = ["templates/*.html", "static/*.css"]
 
 [project.optional-dependencies]
 textarena = [
@@ -37,6 +37,11 @@ webshop = [
     "beautifulsoup4>=4.11.1",
     "rank_bm25>=0.2.2",
     "rapidfuzz>=3.0.0",
+]
+miniwob = [
+    # NOTE: The PyPI `miniwob` 1.0 pins Gymnasium==0.29.0 which conflicts with gym-v
+    # (gym-v requires gymnasium>=1.2.2). Install from source (git) to avoid pinning.
+    "miniwob @ git+https://github.com/Farama-Foundation/miniwob-plusplus.git",
 ]
 
 [dependency-groups]

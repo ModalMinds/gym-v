@@ -104,6 +104,8 @@ def load_webshop_css_text() -> str:
         raise RuntimeError("Python importlib.resources not available.") from e
 
     css_path = (
-        resources.files("gym_v.envs.webshop.web_agent_site") / "static" / "style.css"
+        resources.files("gym_v.envs.gui.webshop.web_agent_site")
+        / "static"
+        / "style.css"
     )
     return css_path.read_text(encoding="utf-8")
