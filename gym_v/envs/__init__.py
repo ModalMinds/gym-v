@@ -927,3 +927,18 @@ register(
         question_type=None,
     ),
 )
+
+# VLMEvalKit environments
+register(
+    id="VLMEval/Base-v0",
+    entry_point="gym_v.envs.vlmeval.env:VLMEvalEnv",
+    max_episode_steps=1,
+    kwargs=dict(),
+)
+
+register(
+    id="VLMEval/MMBench_DEV_EN-v0",
+    entry_point="gym_v.envs.vlmeval.env:VLMEvalEnv",
+    max_episode_steps=1,
+    kwargs=dict(dataset_name="MMBench_DEV_EN"),
+)
