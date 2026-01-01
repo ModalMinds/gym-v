@@ -175,3 +175,54 @@ class Env:
             setattr(self, name, value)
             return True
         return False
+
+
+class Wrapper(Env):
+    """Wraps an environment to allow modular transformations.
+
+    This class mimics the Gymnasium Wrapper class.
+    """
+
+    def __init__(self, env: Env):
+        super().__init__()
+        self.env = env
+        self._action_space = None
+        self._observation_space = None
+        self._reward_range = None
+        self._metadata = None
+
+    def __getattr__(self, name: str) -> Any:
+        """Forward missing attributes to the wrapped environment."""
+        if name.startswith("_"):
+            raise AttributeError(f"accessing private attribute '{name}' is prohibited")
+        return getattr(self.env, name)
+
+    @property
+    def spec(self):
+        """Return the environment spec."""
+        return self.env.spec
+
+    @property
+    def unwrapped(self) -> Env:
+        """Return the base environment."""
+        return self.env.unwrapped
+
+    def step(
+        self, action: str
+    ) -> tuple[Observation, SupportsFloat, bool, bool, dict[str, Any]]:
+        """Run one timestep of the environment's dynamics."""
+        return self.env.step(action)
+
+    def reset(
+        self, *, seed: int | None = None, options: dict[str, Any] | None = None
+    ) -> tuple[Observation, dict[str, Any]]:
+        """Reset the environment."""
+        return self.env.reset(seed=seed, options=options)
+
+    def render(self) -> Image.Image:
+        """Render the environment."""
+        return self.env.render()
+
+    def close(self):
+        """Close the environment."""
+        return self.env.close()
