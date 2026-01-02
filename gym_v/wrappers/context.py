@@ -7,6 +7,11 @@ from typing import Any
 
 from gym_v.core import Env, Observation
 
+_HISTORY_HEADER_TEMPLATE = (
+    "Below is HISTORY (last {n} turns, in chronological order: oldest to newest)."
+)
+_CURRENT_MARKER_TEXT = "Now it's CURRENT. Output the next action."
+
 
 class ContextManager:
     """Manages conversation history with dual-threshold pruning strategy (Turn-level).
@@ -200,15 +205,8 @@ class ContextWrapper(Env):
         content: Any = obs.text or ""
 
         if self.include_image_in_history:
-            # If we need to store images in history (e.g. for VLM interleaving),
-            # we would structure this as a list of content parts.
-            # This is a basic implementation placeholder.
             content = [
                 {"type": "text", "text": obs.text or ""},
-                # We typically don't store raw PIL images in context history
-                # unless the ContextManager/Tokenizer specifically handles them.
-                # Here we assume the user might want to access the image object
-                # or a placeholder.
                 {"type": "image", "image": obs.image},
             ]
 
@@ -216,8 +214,41 @@ class ContextWrapper(Env):
 
     def _inject_history(self, obs: Observation) -> Observation:
         """Inject current history into observation metadata."""
-        # We assume Observation is a Pydantic model with a metadata dict
-        obs.metadata["history"] = self.ctx_manager.get_history()
+        # Example (TextArena/Sokoban, include_image_in_history=True, after 2 steps):
+        # [
+        #   {"role": "system", "content": "SYS"},
+        #   {"role": "user", "content": "Below is HISTORY (last 2 turns, in chronological order: oldest to newest)."},
+        #   {"role": "user", "content": [{"type": "text", "text": ""}, {"type": "image", "image": <PIL.Image ...>}]},
+        #   {"role": "assistant", "content": "[up]"},
+        #   {"role": "user", "content": [{"type": "text", "text": "You  moved [up]."}, {"type": "image", "image": <PIL.Image ...>}]},
+        #   {"role": "assistant", "content": "[left]"},
+        #   {"role": "user", "content": "Now it's CURRENT. Output the next action."},
+        #   {"role": "user", "content": [{"type": "text", "text": "You pushed a box while moved [left]."}, {"type": "image", "image": <PIL.Image ...>}]},
+        # ]
+        raw_history = copy.deepcopy(self.ctx_manager.get_history())
+
+        system_prefix: list[dict[str, Any]] = []
+        remainder = raw_history
+        if remainder and remainder[0].get("role") == "system":
+            system_prefix = [remainder[0]]
+            remainder = remainder[1:]
+
+        current_msg: dict[str, Any] | None = remainder[-1] if remainder else None
+        past_msgs: list[dict[str, Any]] = remainder[:-1] if len(remainder) > 1 else []
+        # "turn" here means one agent action, i.e. one assistant message.
+        n_past_turns = sum(1 for m in past_msgs if m.get("role") == "assistant")
+
+        wrapped_history: list[dict[str, Any]] = []
+        wrapped_history.extend(system_prefix)
+        wrapped_history.append(
+            {"role": "user", "content": _HISTORY_HEADER_TEMPLATE.format(n=n_past_turns)}
+        )
+        wrapped_history.extend(past_msgs)
+        wrapped_history.append({"role": "user", "content": _CURRENT_MARKER_TEXT})
+        if current_msg is not None:
+            wrapped_history.append(current_msg)
+
+        obs.metadata["history"] = wrapped_history
         return obs
 
     # Forward other methods to the underlying env
