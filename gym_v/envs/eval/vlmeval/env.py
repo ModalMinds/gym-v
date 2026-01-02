@@ -11,33 +11,19 @@ from PIL import Image
 # This assumes vlmeval is installed and available in the environment
 from vlmeval.dataset import build_dataset
 from vlmeval.dataset.utils import build_judge
+from vlmeval.dataset.utils.mathv import MATH_V_auxeval, post_check as mathv_post_check
+from vlmeval.dataset.utils.mathvista import (
+    MathVista_auxeval,
+    post_check as mathvista_post_check,
+)
 from vlmeval.dataset.utils.multiple_choice import extract_answer_from_item
 from vlmeval.dataset.utils.vqa_eval import process_line
 from vlmeval.smp import listinstr, load_env
 
 from gym_v import Env, Observation, get_logger
 
+# Logger
 logger = get_logger()
-
-# Optional imports for specific datasets - keeping these as safe imports only if the files might not exist
-# in older versions of VLMEvalKit, but assuming standard installation they should be there.
-try:
-    from vlmeval.dataset.utils.mathvista import (
-        MathVista_auxeval,
-        post_check as mathvista_post_check,
-    )
-except ImportError:
-    MathVista_auxeval = None
-    mathvista_post_check = None
-
-try:
-    from vlmeval.dataset.utils.mathv import (
-        MATH_V_auxeval,
-        post_check as mathv_post_check,
-    )
-except ImportError:
-    MATH_V_auxeval = None
-    mathv_post_check = None
 
 # Initialize VLMEvalKit environment variables
 load_env()
@@ -131,21 +117,9 @@ class VLMEvalEnv(Env):
             image = img_path
 
         # Construct text prompt using official method
-        try:
-            prompt_parts = self.dataset.build_prompt(item)
-            text_parts = [p["value"] for p in prompt_parts if p["type"] == "text"]
-            text = "\n".join(text_parts)
-        except Exception:
-            # Fallback
-            question = item.get("question", "")
-            text = str(question)
-            # Add options for MCQ if available
-            options_text = []
-            for opt in ["A", "B", "C", "D", "E"]:
-                if opt in item and str(item[opt]) != "nan":
-                    options_text.append(f"{opt}. {item[opt]}")
-            if options_text:
-                text += "\n" + "\n".join(options_text)
+        prompt_parts = self.dataset.build_prompt(item)
+        text_parts = [p["value"] for p in prompt_parts if p["type"] == "text"]
+        text = "\n".join(text_parts)
 
         obs = Observation(
             image=image,
