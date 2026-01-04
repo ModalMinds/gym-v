@@ -1603,3 +1603,13 @@ register(
         num_players=2,
     ),
 )
+
+# Alfred environments
+register(
+    id="AlfWorld/TextWorld-v0",
+    entry_point="gym_v.envs.alfworld.textworld:AlfredTextWorldEnv",
+    max_episode_steps=100,
+    kwargs=dict(
+        split="eval_out_of_distribution",
+    ),
+)
