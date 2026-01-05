@@ -21,6 +21,9 @@ build-backend = "setuptools.build_meta"
 include = ["gym_v", "gym_v.*"]
 
 [project.optional-dependencies]
+isobench = [
+    "datasets>=2.20.0",
+]
 textarena = [
     "textarena>=0.7.4",
 ]

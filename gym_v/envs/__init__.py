@@ -368,6 +368,77 @@ register(
     kwargs=dict(),
 )
 
+# IsoBench datasets
+register(
+    id="IsoBench/MathParity-v0",
+    entry_point="gym_v.envs.isobench.math_parity:IsoBenchMathParityEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/MathConvexity-v0",
+    entry_point="gym_v.envs.isobench.math_convexity:IsoBenchMathConvexityEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/MathBreakpoint-v0",
+    entry_point="gym_v.envs.isobench.math_breakpoint:IsoBenchMathBreakpointEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/Chemistry-v0",
+    entry_point="gym_v.envs.isobench.chemistry:IsoBenchChemistryEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/Physics-v0",
+    entry_point="gym_v.envs.isobench.physics:IsoBenchPhysicsEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/GraphConnectivity-v0",
+    entry_point="gym_v.envs.isobench.graph_connectivity:IsoBenchGraphConnectivityEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/GraphMaxflow-v0",
+    entry_point="gym_v.envs.isobench.graph_maxflow:IsoBenchGraphMaxflowEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/GraphIsomorphism-v0",
+    entry_point="gym_v.envs.isobench.graph_isomorphism:IsoBenchGraphIsomorphismEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/WinnerId-v0",
+    entry_point="gym_v.envs.isobench.winner_id:IsoBenchWinnerIdEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
+register(
+    id="IsoBench/Puzzle-v0",
+    entry_point="gym_v.envs.isobench.puzzle:IsoBenchPuzzleEnv",
+    max_episode_steps=1,
+    kwargs=dict(prompt_style="image"),
+)
+
 # VGRP-Bench environments
 register(
     id="VGRP/Binairo-v0",
