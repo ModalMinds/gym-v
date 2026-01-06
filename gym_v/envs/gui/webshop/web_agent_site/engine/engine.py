@@ -261,7 +261,12 @@ def load_products(
         products = json.load(f)
 
     if num_products is not None:
-        products = products[:num_products]
+        if isinstance(products, dict):
+            # If products is a dict (like in our test case), convert values to list first
+            products_list = list(products.values())
+            products = products_list[:num_products]
+        elif isinstance(products, list):
+            products = products[:num_products]
 
     with open(attrs_path, encoding="utf-8") as f:
         attributes = json.load(f)

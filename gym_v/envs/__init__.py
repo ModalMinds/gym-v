@@ -469,6 +469,8 @@ register(
 )
 
 
+
+# GUI / browser-based environments
 # WebShop (HTML->image via Playwright). Requires optional deps: `pip install -e .[webshop]`.
 register(
     id="WebShop/WebShop-v0",
@@ -483,12 +485,4 @@ register(
     entry_point="gym_v.envs.gui.miniwob.miniwob_env:MiniWoBEnv",
     max_episode_steps=100,
     kwargs=dict(),
-)
-
-# Convenience: a commonly used task. Requires Chrome/Chromium + chromedriver.
-register(
-    id="MiniWoB/click-test-2-v0",
-    entry_point="gym_v.envs.gui.miniwob.miniwob_env:MiniWoBEnv",
-    max_episode_steps=20,
-    kwargs=dict(subdomain="click-test-2"),
 )

@@ -22,7 +22,7 @@ build-backend = "setuptools.build_meta"
 include = ["gym_v", "gym_v.*"]
 
 [tool.setuptools.package-data]
-"gym_v.envs.gui.webshop.web_agent_site" = ["templates/*.html", "static/*.css"]
+"gym_v.envs.gui.webshop.web_agent_site" = ["templates/*.html", "static/*.css", "data/*.json"]
 
 [project.optional-dependencies]
 textarena = [

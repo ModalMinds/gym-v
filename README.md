@@ -69,3 +69,19 @@
 ### Offline (离线数据)
 - `Offline/SingleTurn-v0`: 通用单轮任务环境，支持加载 JSONL 离线多模态数据。
 
+## GUI 环境配置 (WebShop / MiniWoB++)
+
+### 安装依赖
+```bash
+pip install -e ".[webshop,miniwob]"
+playwright install chromium
+```
+
+### WebShop 数据集准备
+为了开箱即用，你需要将 WebShop 的数据文件复制到包内：
+```bash
+# 假设你在项目根目录
+git clone xxx/Webshop
+cp /path/to/WebShop/data/*.json gym_v/envs/gui/webshop/web_agent_site/data/
+```
+*(注：如果需要自定义路径，可通过 `make(..., items_file=...)` 指定)*
