@@ -893,3 +893,180 @@ register(
         question_type=None,
     ),
 )
+
+# Procgen environments
+register(
+    id="Procgen/BigFish-v0",
+    entry_point="gym_v.envs.procgen:BigFishEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/BossFight-v0",
+    entry_point="gym_v.envs.procgen:BossFightEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/CaveFlyer-v0",
+    entry_point="gym_v.envs.procgen:CaveFlyerEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Chaser-v0",
+    entry_point="gym_v.envs.procgen:ChaserEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Climber-v0",
+    entry_point="gym_v.envs.procgen:ClimberEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/CoinRun-v0",
+    entry_point="gym_v.envs.procgen:CoinRunEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Dodgeball-v0",
+    entry_point="gym_v.envs.procgen:DodgeballEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Fruitbot-v0",
+    entry_point="gym_v.envs.procgen:FruitbotEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Heist-v0",
+    entry_point="gym_v.envs.procgen:HeistEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Jumper-v0",
+    entry_point="gym_v.envs.procgen:JumperEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Leaper-v0",
+    entry_point="gym_v.envs.procgen:LeaperEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Maze-v0",
+    entry_point="gym_v.envs.procgen:MazeEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Miner-v0",
+    entry_point="gym_v.envs.procgen:MinerEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Ninja-v0",
+    entry_point="gym_v.envs.procgen:NinjaEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/Plunder-v0",
+    entry_point="gym_v.envs.procgen:PlunderEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
+
+register(
+    id="Procgen/StarPilot-v0",
+    entry_point="gym_v.envs.procgen:StarPilotEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        start_level=0,
+        num_levels=0,
+        distribution_mode="hard",
+    ),
+)
