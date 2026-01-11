@@ -246,8 +246,7 @@ class SphinxTransformResultPolyEnv(SphinxTransformResultBaseEnv):
         padding: Padding between elements in the composed image
         style: Visual style ('outline', 'filled', 'nested', 'striped',
                'gradient', '3d', 'composite', 'pixelated'),
-               or 'random' for random selection each reset
-        difficulty: Difficulty level 1-8 (maps to styles in order).
+               or None for random selection each reset
     """
 
     def __init__(
@@ -259,7 +258,6 @@ class SphinxTransformResultPolyEnv(SphinxTransformResultBaseEnv):
         option_size: int = 280,
         padding: int = 20,
         style: str | None = None,
-        difficulty: int | None = None,
         **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
@@ -268,7 +266,6 @@ class SphinxTransformResultPolyEnv(SphinxTransformResultBaseEnv):
         self._line_width = line_width
         self._grid_divisions = grid_divisions
         self._style = style
-        self._difficulty = difficulty
         self._current_style: str | None = None
 
     def _generate_original(self) -> Image.Image:
@@ -280,17 +277,9 @@ class SphinxTransformResultPolyEnv(SphinxTransformResultBaseEnv):
             grid_lines=True,
             grid_divisions=self._grid_divisions,
             style=self._style,
-            difficulty=self._difficulty,
         )
 
-        if self._style == "random" or (
-            self._style is None and self._difficulty is None
-        ):
-            self._current_style = "random"
-        elif self._style is not None:
-            self._current_style = self._style
-        else:
-            self._current_style = f"difficulty_{self._difficulty}"
+        self._current_style = self._style if self._style else "random"
 
         return original
 
