@@ -2,18 +2,12 @@
 
 from __future__ import annotations
 
+from textwrap import dedent
 from typing import Any, SupportsFloat
 
-import gym
+import gym as legacy_gym
 import numpy as np
 from PIL import Image
-
-try:
-    import procgen  # noqa: F401
-except ImportError as err:
-    raise ImportError(
-        "The procgen package is required. Please install it with `pip install procgen`."
-    ) from err
 
 from gym_v import Env, Observation, get_logger
 
@@ -40,22 +34,6 @@ ENV_DESCRIPTIONS = {
 }
 
 # Action mapping based on procgen.env.BaseProcgenEnv.get_combos
-# 0: ("LEFT", "DOWN")
-# 1: ("LEFT",)
-# 2: ("LEFT", "UP")
-# 3: ("DOWN",)
-# 4: () -> NOOP
-# 5: ("UP",)
-# 6: ("RIGHT", "DOWN")
-# 7: ("RIGHT",)
-# 8: ("RIGHT", "UP")
-# 9: ("D",)
-# 10: ("A",)
-# 11: ("W",)
-# 12: ("S",)
-# 13: ("Q",)
-# 14: ("E",)
-
 ACTION_COMBO_MAPPING = {
     0: ["left down", "down left"],
     1: ["left"],
@@ -67,7 +45,7 @@ ACTION_COMBO_MAPPING = {
     7: ["right"],
     8: ["right up", "up right"],
     9: ["d", "button d", "fire", "action d"],
-    10: ["a", "button a", "jump", "action a"],  # 'jump' is often 'A' in these games
+    10: ["a", "button a", "jump", "action a"],
     11: ["w", "button w", "action w"],
     12: ["s", "button s", "action s"],
     13: ["q", "button q", "action q"],
@@ -81,8 +59,48 @@ for aid, phrases in ACTION_COMBO_MAPPING.items():
         STRING_TO_ACTION_ID[phrase] = aid
 
 
+class LegacyProcgenAdapter:
+    """Adapter to convert legacy gym interface to gymnasium interface for Procgen.
+
+    This adapter handles the differences between the old gym API (used by procgen)
+    and the new gymnasium API used by gym-v.
+    """
+
+    def __init__(self, legacy_env: legacy_gym.Env):
+        self._env = legacy_env
+
+    def reset(
+        self, *, seed: int | None = None, options: dict[str, Any] | None = None
+    ) -> tuple[Any, dict[str, Any]]:
+        # Note: Procgen environments typically use start_level/num_levels for seeding
+        # rather than a direct seed() call. We accept the seed parameter to maintain
+        # API compatibility but rely on the environment's internal mechanism.
+        obs = self._env.reset()
+        return obs, {}
+
+    def step(self, action: int) -> tuple[Any, float, bool, bool, dict[str, Any]]:
+        obs, reward, done, info = self._env.step(action)
+        return obs, reward, done, False, info
+
+    def render(self, mode: str = "rgb_array") -> Any:
+        try:
+            return self._env.render(mode=mode)
+        except TypeError:
+            return self._env.render()
+
+    def close(self):
+        self._env.close()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._env, name)
+
+
 class ProcgenEnv(Env):
-    """Base class for Procgen environments wrapper."""
+    """Base class for Procgen environments wrapper.
+
+    This class provides a unified interface for all Procgen games, handling
+    rendering, action parsing, and observation construction.
+    """
 
     def __init__(
         self,
@@ -93,113 +111,85 @@ class ProcgenEnv(Env):
         **kwargs,
     ):
         super().__init__(**kwargs)
-        self.env_name = env_name
-        self.start_level = start_level
-        self.num_levels = num_levels
-        self.distribution_mode = distribution_mode
+        self._env_name = env_name
+        self._start_level = start_level
+        self._num_levels = num_levels
+        self._distribution_mode = distribution_mode
 
-        # Initialize the procgen environment via gym
-        # We assume procgen registers envs as 'procgen:procgen-ENV_NAME-v0'
+        # Initialize via legacy gym and wrap with custom adapter
         env_id = f"procgen:procgen-{env_name}-v0"
-
-        # Procgen kwargs
         procgen_kwargs = {
             "start_level": start_level,
             "num_levels": num_levels,
             "distribution_mode": distribution_mode,
             "render_mode": "rgb_array",
         }
-        # Add any other kwargs that might be relevant for procgen
 
-        self._env = gym.make(env_id, **procgen_kwargs)
-        self._last_obs = None
+        raw_env = legacy_gym.make(env_id, **procgen_kwargs)
+        self._env = LegacyProcgenAdapter(raw_env)
         self._action_space_desc = self._get_action_space_description()
 
     @property
     def description(self) -> str:
         base_desc = ENV_DESCRIPTIONS.get(
-            self.env_name, f"A procgen environment: {self.env_name}."
+            self._env_name, f"A procgen environment: {self._env_name}."
         )
-        return f"{base_desc}\n\n{self._action_space_desc}"
+        return dedent(f"""
+            {base_desc}
+
+            {self._action_space_desc}
+        """).strip()
 
     def _get_action_space_description(self) -> str:
-        return (
-            "Available actions: "
-            "left, right, up, down, left up, left down, right up, right down, "
-            "wait (noop), "
-            "button a (often jump), button d (often fire/action), "
-            "button w, button s, button q, button e."
-        )
+        return dedent("""
+            Available actions (output the action name only):
+            - Movement: left, right, up, down
+            - Diagonal movement: left up, left down, right up, right down
+            - Wait/Stop: wait, noop
+            - Button actions:
+              - a (often jump)
+              - d (often fire/action)
+              - w, s, q, e (game-specific actions)
+
+            Output format: Return only the action name (e.g., 'right', 'a', 'left up')
+        """).strip()
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[Observation, dict[str, Any]]:
         super().reset(seed=seed, options=options)
 
-        # Handle reset return value (Gymnasium vs Gym)
-        # We try to pass seed/options, but some old envs might not accept them
-        try:
-            reset_result = self._env.reset(seed=seed, options=options)
-        except TypeError:
-            # Fallback for old gym API that doesn't accept seed/options in reset
-            if seed is not None:
-                self._env.seed(seed)
-            reset_result = self._env.reset()
+        obs, info = self._env.reset(seed=seed, options=options)
 
-        if isinstance(reset_result, tuple) and len(reset_result) == 2:
-            obs_raw, info = reset_result
-        else:
-            obs_raw = reset_result
-            info = {}
+        logger.info(f"Reset Procgen {self._env_name} (Level {self._start_level}).")
 
-        self._last_obs = obs_raw
-
-        return self._process_observation(obs_raw), info
+        obs = Observation(
+            image=self.render(),
+            text=f"Playing {self._env_name}. Level {self._start_level}",
+        )
+        return obs, info
 
     def inner_step(
         self, action: str
     ) -> tuple[Observation, SupportsFloat, bool, bool, dict[str, Any]]:
         action_id = self._parse_action(action)
 
-        step_result = self._env.step(action_id)
+        _, reward, terminated, truncated, info = self._env.step(action_id)
 
-        # Procgen (via gym/gymnasium) typically returns a 4-tuple or 5-tuple.
-        # However, specifically for Procgen:
-        # 1. Native procgen is often wrapped by gym3 or old gym wrappers.
-        # 2. But since we use `gym.make` (likely referencing the registration in procgen/gym_registration.py),
-        #    it uses `ProcgenGym3Env` -> `ToGymEnv`.
-        # The `gym3.ToGymEnv` adapter in older versions returned 4 values (obs, reward, done, info).
-        # In newer Gymnasium versions, it might return 5.
-        # We handle both to be robust against the installed gym/gymnasium version.
-
-        if len(step_result) == 5:
-            obs_raw, reward, terminated, truncated, info = step_result
-        elif len(step_result) == 4:
-            obs_raw, reward, done, info = step_result
-            terminated = done
-            truncated = False
-        else:
-            raise ValueError(f"Unexpected step result length: {len(step_result)}")
-
-        self._last_obs = obs_raw
-
-        return self._process_observation(obs_raw), reward, terminated, truncated, info
+        obs = Observation(
+            image=self.render(),
+            text=f"Playing {self._env_name}. Level {self._start_level}",
+        )
+        return obs, reward, terminated, truncated, info
 
     def render(self) -> Image.Image:
-        if self._last_obs is not None:
-            return Image.fromarray(self._last_obs)
-
-        # If no cached observation, try to render from the underlying environment directly.
-        # This will raise an error if the environment is not ready or doesn't support render(),
-        # which is preferred over returning a fallback black image.
+        """直接返回底层环境的高清渲染图。"""
         img_array = self._env.render()
 
         if isinstance(img_array, np.ndarray):
             return Image.fromarray(img_array)
 
-        raise RuntimeError(
-            "Unable to render: Environment not reset and underlying render() returned non-array."
-        )
+        raise RuntimeError(f"Procgen环境 {self._env_name} 未能返回有效的图像数组。")
 
     def close(self):
         if hasattr(self, "_env"):
@@ -211,19 +201,11 @@ class ProcgenEnv(Env):
         if clean_action in STRING_TO_ACTION_ID:
             return STRING_TO_ACTION_ID[clean_action]
 
-        # Fallback: try to match partial words or just log warning and NOOP
         logger.warning(f"Unknown action: {action}. Defaulting to NOOP.")
         return 4  # NOOP
 
-    def _process_observation(self, obs_raw: np.ndarray) -> Observation:
-        image = Image.fromarray(obs_raw)
-        return Observation(
-            image=image,
-            text=f"Playing {self.env_name}. Level {self._env.unwrapped.options.get('start_level', '?') if hasattr(self._env.unwrapped, 'options') else '?'}",
-        )
 
-
-# Define specific classes for each game for easier registration
+# Define specific classes for each game
 class BigFishEnv(ProcgenEnv):
     def __init__(self, **kwargs):
         super().__init__("bigfish", **kwargs)
