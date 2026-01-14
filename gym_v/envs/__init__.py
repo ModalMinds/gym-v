@@ -983,3 +983,13 @@ register(
         num_players=1,
     ),
 )
+
+# VLMEvalKit environment
+register(
+    id="VLMEval-v0",
+    entry_point="gym_v.envs.eval.vlmeval:VLMEvalEnv",
+    max_episode_steps=1,
+    kwargs=dict(
+        dataset_name="MMBench_DEV_EN",
+    ),
+)

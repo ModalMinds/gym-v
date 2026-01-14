@@ -22,6 +22,34 @@ build-backend = "setuptools.build_meta"
 include = ["gym_v", "gym_v.*"]
 
 [project.optional-dependencies]
+vlmeval = [
+    # We will install vlmeval manually with --no-deps to avoid conflict
+    # Pin to v0.2 tag for stability
+    "vlmeval @ git+https://github.com/open-compass/VLMEvalKit.git@v0.2",
+    # Core utilities needed by vlmeval
+    "pandas",
+    "numpy",
+    "requests",
+    "openai",
+    "pyyaml",
+    "portalocker",
+
+    # Evaluation metrics
+    "scikit-learn",
+    "nltk",
+    "python-Levenshtein",
+    "bert-score",
+    "rouge",
+
+    # Data handling
+    "openpyxl",
+    "xlsxwriter",
+
+    # Minimal torch (vlmeval imports it)
+    "torch",
+    "torchvision",
+    "latex2sympy2",
+]
 textarena = [
     "textarena>=0.7.4",
 ]
