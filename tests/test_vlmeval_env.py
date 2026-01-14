@@ -1,11 +1,6 @@
 import os
-import sys
 import tempfile
 import unittest
-
-# Add parent directory to path to import gym_v
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
 
 from vlmeval.dataset import build_dataset
 from vlmeval.smp import dump
