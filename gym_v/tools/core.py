@@ -26,6 +26,10 @@ class ToolResult(BaseModel):
     error: str | None = None
     meta: dict[str, Any] = Field(default_factory=dict)
 
+    # Support for multimodal content (text + images)
+    # Each item is a content part, e.g., {"type": "text", "text": "..."} or {"type": "image_url", ...}
+    content: list[dict[str, Any]] | None = None
+
 
 class Tool(Protocol):
     """Protocol for tools.

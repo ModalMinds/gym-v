@@ -133,9 +133,16 @@ def format_tool_output(tool_result: ToolResult) -> dict[str, Any]:
     Returns:
         A dictionary representing the tool message.
     """
-    content = (
-        tool_result.output_text if tool_result.ok else f"Error: {tool_result.error}"
-    )
+    # Use structured multimodal content if available
+    if tool_result.content:
+        content = tool_result.content
+    else:
+        # Fallback to output_text but wrap it in the standard list format
+        text = (
+            tool_result.output_text if tool_result.ok else f"Error: {tool_result.error}"
+        )
+        content = [{"type": "text", "text": text}]
+
     return {
         "role": "tool",
         "tool_call_id": tool_result.call_id,

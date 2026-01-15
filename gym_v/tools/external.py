@@ -102,12 +102,19 @@ class OpenAIModelTool:
             response = self.client.chat.completions.create(
                 model=self.model, messages=messages
             )
-            output = response.choices[0].message.content
+            message = response.choices[0].message
+            output = message.content or ""
+
+            content: list[dict[str, Any]] = []
+            if output:
+                content.append({"type": "text", "text": output})
+
             return ToolResult(
                 name=self.name,
                 call_id="",
                 ok=True,
-                output_text=output if output else "",
+                output_text=output,
+                content=content,
             )
         except Exception as e:
             return ToolResult(
