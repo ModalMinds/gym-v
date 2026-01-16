@@ -42,11 +42,14 @@ class SphinxTransformResultBaseEnv(Env):
         self,
         option_size: int = 280,
         padding: int = 20,
+        num_players: int = 1,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
         self._option_size = option_size
         self._padding = padding
+        self.num_players = num_players
+        self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         self._original: Image.Image | None = None
         self._correct_transform: str | None = None
@@ -116,7 +119,7 @@ class SphinxTransformResultBaseEnv(Env):
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
-    ) -> tuple[Observation, dict[str, Any]]:
+    ) -> tuple[dict[str, Observation], dict[str, Any]]:
         super().reset(seed=seed)
 
         self._original = self._generate_original()
@@ -151,13 +154,24 @@ class SphinxTransformResultBaseEnv(Env):
             "transform": self._correct_transform,
             **self._get_metadata(),
         }
-        return obs, info
+        return {agent_id: obs for agent_id in self._agent_ids}, {
+            agent_id: info for agent_id in self._agent_ids
+        }
 
     def inner_step(
-        self, action: str
-    ) -> tuple[Observation, float, bool, bool, dict[str, Any]]:
+        self, action: dict[str, str]
+    ) -> tuple[
+        dict[str, Observation],
+        dict[str, float],
+        dict[str, bool],
+        dict[str, bool],
+        dict[str, Any],
+    ]:
         """Evaluate the action against the correct answer."""
-        action_clean = action.strip().lower()
+        agent_id = next(iter(self._agent_ids))
+        action_str = action[agent_id]
+
+        action_clean = action_str.strip().lower()
         if not action_clean.startswith("("):
             action_clean = f"({action_clean})"
         if not action_clean.endswith(")"):
@@ -171,7 +185,7 @@ class SphinxTransformResultBaseEnv(Env):
             text=None,
             metadata={
                 "transform": self._correct_transform,
-                "user_answer": action,
+                "user_answer": action_str,
                 "correct": correct,
             },
         )
@@ -181,7 +195,19 @@ class SphinxTransformResultBaseEnv(Env):
             "correct": correct,
         }
 
-        return obs, reward, True, False, info
+        return (
+            {agent_id: obs for agent_id in self._agent_ids},
+            {agent_id: reward for agent_id in self._agent_ids},
+            {
+                **{agent_id: True for agent_id in self._agent_ids},
+                "__all__": True,
+            },
+            {
+                **{agent_id: False for agent_id in self._agent_ids},
+                "__all__": False,
+            },
+            {agent_id: info for agent_id in self._agent_ids},
+        )
 
     def render(self) -> Image.Image:
         """Return the composed image with 8 options."""
@@ -206,9 +232,12 @@ class SphinxTransformResultEnv(SphinxTransformResultBaseEnv):
         cell_size: int = 40,
         option_size: int = 280,
         padding: int = 20,
+        num_players: int = 1,
         **kwargs: Any,
     ):
-        super().__init__(option_size=option_size, padding=padding, **kwargs)
+        super().__init__(
+            option_size=option_size, padding=padding, num_players=num_players, **kwargs
+        )
         self._grid_size = grid_size
         self._num_colors = num_colors
         self._cell_size = cell_size
@@ -260,9 +289,12 @@ class SphinxTransformResultPolyEnv(SphinxTransformResultBaseEnv):
         padding: int = 20,
         style: str | None = None,
         difficulty: int | None = None,
+        num_players: int = 1,
         **kwargs: Any,
     ):
-        super().__init__(option_size=option_size, padding=padding, **kwargs)
+        super().__init__(
+            option_size=option_size, padding=padding, num_players=num_players, **kwargs
+        )
         self._img_size = img_size
         self._num_points = num_points
         self._line_width = line_width

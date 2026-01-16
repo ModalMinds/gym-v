@@ -1007,6 +1007,7 @@ register(
         cell_size=40,
         option_size=280,
         padding=20,
+        num_players=1,
     ),
 )
 
@@ -1020,6 +1021,7 @@ register(
         cell_size=100,
         option_size=200,
         padding=15,
+        num_players=1,
     ),
 )
 
@@ -1034,6 +1036,7 @@ register(
         grid_divisions=8,
         option_size=280,
         padding=20,
+        num_players=1,
     ),
 )
 
@@ -1046,5 +1049,6 @@ register(
         line_width=4,
         option_size=200,
         padding=15,
+        num_players=1,
     ),
 )
