@@ -15,6 +15,7 @@ from typing import Any
 import torch
 
 from gym_v.rewards.base import BaseReward, RewardResult
+from gym_v.rewards.utils import _is_video_batch, _parse_device, _parse_dtype
 
 RewardFactory = type[BaseReward] | Callable[..., BaseReward]
 RewardRegistryValue = str | RewardFactory
@@ -66,47 +67,9 @@ def _reward_values(result: RewardResult) -> list[float]:
     return result.rewards if result.rewards is not None else result.scores
 
 
-_DTYPE_ALIASES: dict[str, torch.dtype] = {
-    "float32": torch.float32,
-    "fp32": torch.float32,
-    "float": torch.float32,
-    "float16": torch.float16,
-    "fp16": torch.float16,
-    "half": torch.float16,
-    "bfloat16": torch.bfloat16,
-    "bf16": torch.bfloat16,
-}
-
 _DEFAULT_REWARD_DEVICES: dict[str, torch.device] = {
     "geneval": torch.device("cpu"),
 }
-
-
-def _parse_device(value: Any) -> torch.device | None:
-    if value is None:
-        return None
-    if isinstance(value, torch.device):
-        return value
-    if isinstance(value, str):
-        if value.lower() == "auto":
-            return None
-        return torch.device(value)
-    raise TypeError(f"Unsupported device type: {type(value)}")
-
-
-def _parse_dtype(value: Any) -> torch.dtype | None:
-    if value is None:
-        return None
-    if isinstance(value, torch.dtype):
-        return value
-    if isinstance(value, str):
-        key = value.lower()
-        if key not in _DTYPE_ALIASES:
-            raise ValueError(
-                f"Unknown dtype '{value}'. Supported: {sorted(_DTYPE_ALIASES.keys())}"
-            )
-        return _DTYPE_ALIASES[key]
-    raise TypeError(f"Unsupported dtype type: {type(value)}")
 
 
 def _build_reward(
@@ -226,19 +189,7 @@ class MultiScore:
 
     @staticmethod
     def _is_video_batch(batch) -> bool:
-        if isinstance(batch, torch.Tensor):
-            return batch.dim() == 5
-        if getattr(batch, "ndim", None) == 5:
-            return True
-        if isinstance(batch, list | tuple):
-            for item in batch:
-                if isinstance(item, list | tuple):
-                    return True
-                if torch.is_tensor(item) and item.dim() == 4:
-                    return True
-                if getattr(item, "ndim", None) == 4:
-                    return True
-        return False
+        return _is_video_batch(batch)
 
     def __call__(self, images, prompts=None, metadata=None):
         is_video = self._is_video_batch(images)

@@ -6,11 +6,66 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 from PIL import Image
 import torch
+
+
+def _parse_device(value: Any) -> torch.device | None:
+    if value is None:
+        return None
+    if isinstance(value, torch.device):
+        return value
+    if isinstance(value, str):
+        if value.lower() == "auto":
+            return None
+        return torch.device(value)
+    raise TypeError(f"Unsupported device type: {type(value)}")
+
+
+_DTYPE_ALIASES: dict[str, torch.dtype] = {
+    "float32": torch.float32,
+    "fp32": torch.float32,
+    "float": torch.float32,
+    "float16": torch.float16,
+    "fp16": torch.float16,
+    "half": torch.float16,
+    "bfloat16": torch.bfloat16,
+    "bf16": torch.bfloat16,
+}
+
+
+def _parse_dtype(value: Any) -> torch.dtype | None:
+    if value is None:
+        return None
+    if isinstance(value, torch.dtype):
+        return value
+    if isinstance(value, str):
+        key = value.lower()
+        if key not in _DTYPE_ALIASES:
+            raise ValueError(
+                f"Unknown dtype '{value}'. Supported: {sorted(_DTYPE_ALIASES.keys())}"
+            )
+        return _DTYPE_ALIASES[key]
+    raise TypeError(f"Unsupported dtype type: {type(value)}")
+
+
+def _is_video_batch(batch) -> bool:
+    if isinstance(batch, torch.Tensor):
+        return batch.dim() == 5
+    if getattr(batch, "ndim", None) == 5:
+        return True
+    if isinstance(batch, list | tuple):
+        for item in batch:
+            if isinstance(item, list | tuple):
+                return True
+            if torch.is_tensor(item) and item.dim() == 4:
+                return True
+            if getattr(item, "ndim", None) == 4:
+                return True
+    return False
 
 
 def to_nhwc_uint8(images) -> np.ndarray:
