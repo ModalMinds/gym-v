@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import os
 import socket
-import unittest
 from typing import Any
+import unittest
 from urllib.parse import urlparse
 
 try:
@@ -138,7 +138,8 @@ class TestGenevalEnvReal(unittest.TestCase):
         self.assertEqual(len(images), len(agent_ids))
 
         actions = {
-            agent_id: {"image": image} for agent_id, image in zip(agent_ids, images)
+            agent_id: {"image": image}
+            for agent_id, image in zip(agent_ids, images, strict=False)
         }
         _, rewards, terminated, truncated, info = env.step(actions)
 

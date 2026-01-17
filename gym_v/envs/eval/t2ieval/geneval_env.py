@@ -2,21 +2,21 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from collections import defaultdict
 import io
 import json
 import os
 import threading
-from collections import defaultdict
 from typing import Any
 
-import requests
 from PIL import Image
+import requests
 from requests.adapters import HTTPAdapter, Retry
 from torch.utils.data import Dataset
 
 from gym_v.core import Env, Observation
-from gym_v.deploy.rewards.utils import to_pil_list
 from gym_v.logger import get_logger
+from gym_v.rewards.utils import to_pil_list
 
 logger = get_logger()
 
@@ -40,7 +40,7 @@ class GenevalPromptDataset(Dataset):
             raise FileNotFoundError(f"Geneval metadata not found: {file_path}")
 
         self.file_path = file_path
-        with open(self.file_path, "r", encoding="utf-8") as f:
+        with open(self.file_path, encoding="utf-8") as f:
             self.metadatas = [json.loads(line) for line in f]
         self.prompts = [item.get("prompt", "") for item in self.metadatas]
 
@@ -140,7 +140,7 @@ def _build_session(max_retries: int, backoff_factor: float) -> requests.Session:
 def _normalize_images(images: Any) -> list[Image.Image]:
     if isinstance(images, str) and images.startswith("data:"):
         images = _decode_data_url(images)
-    elif isinstance(images, (list, tuple)):
+    elif isinstance(images, list | tuple):
         images = [
             _decode_data_url(item)
             if isinstance(item, str) and item.startswith("data:")
@@ -191,7 +191,7 @@ def _normalize_prompts(prompts: Any, expected: int) -> list[str]:
         return ["" for _ in range(expected)]
     if isinstance(prompts, str):
         return [prompts] * expected
-    if isinstance(prompts, (list, tuple)):
+    if isinstance(prompts, list | tuple):
         if len(prompts) != expected:
             raise ValueError(f"Expected {expected} prompts, got {len(prompts)}.")
         return [str(p) for p in prompts]
@@ -210,7 +210,7 @@ def _post_openai_geneval_payload(
 ) -> dict[str, Any]:
     messages = [
         {"image": image_b64, "prompt": prompt}
-        for image_b64, prompt in zip(images_b64, prompts)
+        for image_b64, prompt in zip(images_b64, prompts, strict=False)
     ]
     payload = {
         "model": "geneval",
@@ -314,6 +314,7 @@ def _score_geneval_openai(
             _chunk_list(images_b64, batch_size),
             prompt_batches,
             _chunk_list(meta_list, batch_size),
+            strict=False,
         ):
             data = _post_openai_geneval_payload(
                 session=session,
@@ -423,6 +424,7 @@ def geneval_score_async(
                 _chunk_list(images_b64, batch_size),
                 prompt_batches,
                 _chunk_list(meta_list, batch_size),
+                strict=False,
             )
         ]
 
@@ -543,9 +545,7 @@ class GenevalEnv(Env):
             agent_id = f"agent_{idx}"
             prompt = self.prompts[idx]
             metadata = self.metadatas[idx]
-            obs_dict[agent_id] = Observation(
-                image=None, text=prompt, metadata=metadata
-            )
+            obs_dict[agent_id] = Observation(image=None, text=prompt, metadata=metadata)
             info_dict[agent_id] = {
                 "index": idx,
                 "prompt": prompt,
@@ -602,12 +602,8 @@ class GenevalEnv(Env):
         for idx, agent_id in enumerate(ordered_agents):
             score = scores[idx] if idx < len(scores) else None
             reward = rewards[idx] if idx < len(rewards) else None
-            strict_reward = (
-                strict_rewards[idx] if idx < len(strict_rewards) else None
-            )
-            reward_value = (
-                strict_reward if strict_reward is not None else reward
-            )
+            strict_reward = strict_rewards[idx] if idx < len(strict_rewards) else None
+            reward_value = strict_reward if strict_reward is not None else reward
             if reward_value is None:
                 reward_value = 0.0
             reward_dict[agent_id] = float(reward_value)
@@ -647,7 +643,7 @@ class GenevalEnv(Env):
             elif "images" in action:
                 action = action["images"]
 
-        if isinstance(action, (list, tuple)) and len(action) == 1:
+        if isinstance(action, list | tuple) and len(action) == 1:
             action = action[0]
 
         if isinstance(action, str) and action.startswith("data:"):
@@ -655,7 +651,5 @@ class GenevalEnv(Env):
 
         images = to_pil_list(action)
         if len(images) != 1:
-            raise ValueError(
-                f"Expected single image per prompt, got {len(images)}."
-            )
+            raise ValueError(f"Expected single image per prompt, got {len(images)}.")
         return images[0].convert("RGB")

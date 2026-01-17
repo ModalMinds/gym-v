@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 import base64
+from dataclasses import dataclass
+from io import BytesIO
 import json
 import os
 import time
-import uuid
-from dataclasses import dataclass
-from io import BytesIO
 from typing import Any
 from urllib.parse import urlparse
 import urllib.request
+import uuid
 
 from fastapi import FastAPI, HTTPException
 import numpy as np
@@ -17,7 +17,7 @@ from PIL import Image
 from ray import serve
 import torch
 
-from gym_v.deploy.rewards import multi_score
+from gym_v.rewards import multi_score
 
 
 @dataclass
@@ -32,7 +32,7 @@ class _ChatRequest:
 def _as_list(value: Any) -> list[Any]:
     if value is None:
         return []
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, list | tuple):
         return list(value)
     return [value]
 
@@ -55,7 +55,7 @@ def _looks_like_base64(value: str) -> bool:
 
 
 def _is_image_header(data: bytes) -> bool:
-    if data.startswith(b"\xFF\xD8\xFF"):
+    if data.startswith(b"\xff\xd8\xff"):
         return True
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return True
@@ -114,9 +114,9 @@ def _normalize_image_value(value: Any, input_format: str | None) -> Any:
 
 
 def _explode_batch(images: Any) -> list[Any]:
-    if isinstance(images, (list, tuple)):
+    if isinstance(images, list | tuple):
         return list(images)
-    if isinstance(images, (bytes, bytearray, memoryview, str, Image.Image)):
+    if isinstance(images, bytes | bytearray | memoryview | str | Image.Image):
         return [images]
     if torch.is_tensor(images):
         if images.dim() <= 3:
@@ -130,7 +130,7 @@ def _explode_batch(images: Any) -> list[Any]:
 
 
 def _normalize_images(images: Any, input_format: str | None) -> list[Any]:
-    if isinstance(images, (list, tuple)):
+    if isinstance(images, list | tuple):
         normalized = [_normalize_image_value(item, input_format) for item in images]
         return _explode_batch(normalized)
     return _explode_batch(_normalize_image_value(images, input_format))
@@ -153,7 +153,7 @@ def _normalize_metadata(value: Any) -> Any:
         return tuple(_normalize_metadata(item) for item in value)
     if isinstance(value, Image.Image):
         return value
-    if isinstance(value, (bytes, bytearray, memoryview)):
+    if isinstance(value, bytes | bytearray | memoryview):
         image = _bytes_to_pil(bytes(value))
         return image if image is not None else value
     if isinstance(value, str):
@@ -174,7 +174,7 @@ def _normalize_metadata(value: Any) -> Any:
     return value
 
 
-def _merge_metadata(requests: list["_ChatRequest"]) -> dict[str, Any] | None:
+def _merge_metadata(requests: list[_ChatRequest]) -> dict[str, Any] | None:
     items = [req.metadata for req in requests if isinstance(req.metadata, dict)]
     if not items:
         return None
@@ -193,7 +193,7 @@ def _merge_metadata(requests: list["_ChatRequest"]) -> dict[str, Any] | None:
     merged: dict[str, Any] = {}
     for item in items:
         for key, value in item.items():
-            if isinstance(value, (list, tuple, dict)):
+            if isinstance(value, list | tuple | dict):
                 merged.setdefault(key, []).append(_clone(value))
             elif key not in merged:
                 merged[key] = value
@@ -222,7 +222,9 @@ def _slice_scores(scores: dict[str, Any], start: int, end: int) -> dict[str, Any
                 if torch.is_tensor(sub_vals) or isinstance(sub_vals, np.ndarray):
                     chunk = sub_vals[start:end]
                 else:
-                    chunk = sub_vals[start:end] if isinstance(sub_vals, list) else sub_vals
+                    chunk = (
+                        sub_vals[start:end] if isinstance(sub_vals, list) else sub_vals
+                    )
                 nested[sub_key] = _to_float_list(chunk)
             sliced[key] = nested
             continue
@@ -346,7 +348,9 @@ def build_reward_service(
                 raise HTTPException(status_code=400, detail=result["error"])
             return result
 
-        @serve.batch(max_batch_size=max_batch_size, batch_wait_timeout_s=batch_wait_timeout_s)
+        @serve.batch(
+            max_batch_size=max_batch_size, batch_wait_timeout_s=batch_wait_timeout_s
+        )
         async def chat_batch(self, requests: list[dict[str, Any]]):
             outputs: list[dict[str, Any]] = [{} for _ in requests]
             normalized: list[_ChatRequest] = []

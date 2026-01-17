@@ -1,26 +1,72 @@
 """
 Reward API.
 
-- Individual reward implementations live in `gym_v/deploy/rewards/local`.
+- Individual reward implementations live in `gym_v/rewards`.
 - `multi_score(...)` builds a callable that computes per-reward scores and a weighted average.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, MutableMapping
 from dataclasses import dataclass
 from importlib import import_module
-from typing import Any, Dict, Mapping, MutableMapping
+from typing import Any
 
 import torch
 
-from gym_v.deploy.rewards.base import BaseReward, RewardResult
+from gym_v.rewards.base import BaseReward, RewardResult
+
+RewardFactory = type[BaseReward] | Callable[..., BaseReward]
+RewardRegistryValue = str | RewardFactory
+
+LOCAL_REWARD_REGISTRY: dict[str, RewardRegistryValue] = {
+    "geneval": "gym_v.rewards.geneval.geneval_reward:GenevalReward",
+}
+
+
+_LAZY_EXPORTS: dict[str, str] = {
+    "GenevalReward": "gym_v.rewards.geneval.geneval_reward:GenevalReward",
+}
+
+
+def _load_lazy_export(value: str):
+    module_path, sep, attr = value.partition(":")
+    if not sep:
+        raise ValueError(
+            f"Invalid export import string '{value}', expected 'module.path:AttrName'."
+        )
+    module = import_module(module_path)
+    export = getattr(module, attr)
+    return export
+
+
+def _load_reward_factory(value: RewardRegistryValue) -> RewardFactory:
+    if not isinstance(value, str):
+        return value
+    module_path, sep, attr = value.partition(":")
+    if not sep:
+        raise ValueError(
+            f"Invalid reward import string '{value}', expected 'module.path:AttrName'."
+        )
+    module = import_module(module_path)
+    factory = getattr(module, attr)
+    return factory
+
+
+def build_local_reward(name: str, **kwargs: Any) -> BaseReward:
+    if name not in LOCAL_REWARD_REGISTRY:
+        raise ValueError(
+            f"Unknown reward '{name}'. Available: {sorted(LOCAL_REWARD_REGISTRY.keys())}"
+        )
+    factory = _load_reward_factory(LOCAL_REWARD_REGISTRY[name])
+    return factory(**kwargs)
 
 
 def _reward_values(result: RewardResult) -> list[float]:
     return result.rewards if result.rewards is not None else result.scores
 
 
-_DTYPE_ALIASES: Dict[str, torch.dtype] = {
+_DTYPE_ALIASES: dict[str, torch.dtype] = {
     "float32": torch.float32,
     "fp32": torch.float32,
     "float": torch.float32,
@@ -31,7 +77,7 @@ _DTYPE_ALIASES: Dict[str, torch.dtype] = {
     "bf16": torch.bfloat16,
 }
 
-_DEFAULT_REWARD_DEVICES: Dict[str, torch.device] = {
+_DEFAULT_REWARD_DEVICES: dict[str, torch.device] = {
     "geneval": torch.device("cpu"),
 }
 
@@ -56,7 +102,9 @@ def _parse_dtype(value: Any) -> torch.dtype | None:
     if isinstance(value, str):
         key = value.lower()
         if key not in _DTYPE_ALIASES:
-            raise ValueError(f"Unknown dtype '{value}'. Supported: {sorted(_DTYPE_ALIASES.keys())}")
+            raise ValueError(
+                f"Unknown dtype '{value}'. Supported: {sorted(_DTYPE_ALIASES.keys())}"
+            )
         return _DTYPE_ALIASES[key]
     raise TypeError(f"Unsupported dtype type: {type(value)}")
 
@@ -68,9 +116,6 @@ def _build_reward(
     dtype: torch.dtype | None,
     init_kwargs: MutableMapping[str, Any],
 ) -> BaseReward:
-    # Prefer local registry for local rewards.
-    from gym_v.deploy.rewards.local import LOCAL_REWARD_REGISTRY, build_local_reward
-
     kwargs = dict(init_kwargs)
 
     if name == "hpsv3":
@@ -109,14 +154,14 @@ class _RewardSpec:
     weight: float
     device: torch.device | None
     dtype: torch.dtype | None
-    init: Dict[str, Any]
+    init: dict[str, Any]
 
 
 def _parse_spec(value: Any) -> _RewardSpec:
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return _RewardSpec(weight=float(value), device=None, dtype=None, init={})
     if isinstance(value, Mapping):
-        raw: Dict[str, Any] = dict(value)
+        raw: dict[str, Any] = dict(value)
         weight = float(raw.pop("weight", raw.pop("w", 1.0)))
         device = _parse_device(raw.pop("device", None))
         dtype = _parse_dtype(raw.pop("dtype", None))
@@ -161,15 +206,23 @@ class MultiScore:
     - `{"geneval": {"weight": 1.0, "device": "cuda:0"}}` (per-reward init)
     """
 
-    def __init__(self, device: torch.device | str, score_dict: Mapping[str, Any]) -> None:
+    def __init__(
+        self, device: torch.device | str, score_dict: Mapping[str, Any]
+    ) -> None:
         self.device = torch.device(device) if isinstance(device, str) else device
         self.components: list[_WeightedReward] = []
         for name, spec in score_dict.items():
             parsed = _parse_spec(spec)
-            reward_device = parsed.device or _DEFAULT_REWARD_DEVICES.get(name) or self.device
-            reward = _build_reward(name, device=reward_device, dtype=parsed.dtype, init_kwargs=parsed.init)
+            reward_device = (
+                parsed.device or _DEFAULT_REWARD_DEVICES.get(name) or self.device
+            )
+            reward = _build_reward(
+                name, device=reward_device, dtype=parsed.dtype, init_kwargs=parsed.init
+            )
             weight = parsed.weight
-            self.components.append(_WeightedReward(name=name, weight=weight, reward=reward))
+            self.components.append(
+                _WeightedReward(name=name, weight=weight, reward=reward)
+            )
 
     @staticmethod
     def _is_video_batch(batch) -> bool:
@@ -177,9 +230,9 @@ class MultiScore:
             return batch.dim() == 5
         if getattr(batch, "ndim", None) == 5:
             return True
-        if isinstance(batch, (list, tuple)):
+        if isinstance(batch, list | tuple):
             for item in batch:
-                if isinstance(item, (list, tuple)):
+                if isinstance(item, list | tuple):
                     return True
                 if torch.is_tensor(item) and item.dim() == 4:
                     return True
@@ -201,7 +254,7 @@ class MultiScore:
         only_strict = True
         ref_images_input = None
         meta_datas = []
-        metadata_dict: Dict[str, Any] | None = None
+        metadata_dict: dict[str, Any] | None = None
         if isinstance(metadata, Mapping):
             metadata_dict = dict(metadata)
             if "only_strict" in metadata_dict:
@@ -215,16 +268,19 @@ class MultiScore:
             meta_datas = metadata
 
         total_scores: list[float] = []
-        score_details: Dict[str, Any] = {}
+        score_details: dict[str, Any] = {}
 
         for component in self.components:
             name = component.name
             weight = component.weight
 
             if name == "geneval":
-                geneval_metadata: Dict[str, Any]
+                geneval_metadata: dict[str, Any]
                 if metadata_dict is None:
-                    geneval_metadata = {"meta_datas": meta_datas, "only_strict": only_strict}
+                    geneval_metadata = {
+                        "meta_datas": meta_datas,
+                        "only_strict": only_strict,
+                    }
                 else:
                     geneval_metadata = dict(metadata_dict)
                     geneval_metadata["meta_datas"] = meta_datas
@@ -236,7 +292,11 @@ class MultiScore:
                 )
                 scores = list(result.scores)
                 rewards = _reward_values(result)
-                strict_rewards = result.strict_rewards if result.strict_rewards is not None else rewards
+                strict_rewards = (
+                    result.strict_rewards
+                    if result.strict_rewards is not None
+                    else rewards
+                )
                 group_rewards = result.group_rewards or {}
                 group_strict_rewards = result.group_strict_rewards or {}
 
@@ -255,8 +315,10 @@ class MultiScore:
 
             elif name == "image_similarity":
                 if ref_images_input is None:
-                    raise ValueError("ref_images is required for image_similarity reward.")
-                image_metadata: Dict[str, Any]
+                    raise ValueError(
+                        "ref_images is required for image_similarity reward."
+                    )
+                image_metadata: dict[str, Any]
                 if metadata_dict is None:
                     image_metadata = {"ref_images": ref_images_input}
                 else:
@@ -266,8 +328,12 @@ class MultiScore:
                 scores = list(_reward_values(result))
 
             else:
-                forward_metadata = metadata_dict if metadata_dict is not None else metadata
-                result = component.reward.score(images_input, prompts=prompt_list, metadata=forward_metadata)
+                forward_metadata = (
+                    metadata_dict if metadata_dict is not None else metadata
+                )
+                result = component.reward.score(
+                    images_input, prompts=prompt_list, metadata=forward_metadata
+                )
                 scores = list(_reward_values(result))
 
             score_details[name] = scores
@@ -275,26 +341,35 @@ class MultiScore:
             if not total_scores:
                 total_scores = weighted_scores
             else:
-                total_scores = [total + weighted for total, weighted in zip(total_scores, weighted_scores)]
+                total_scores = [
+                    total + weighted
+                    for total, weighted in zip(
+                        total_scores, weighted_scores, strict=False
+                    )
+                ]
 
         score_details["avg"] = total_scores
         return score_details, {}
 
 
-def multi_score(device: torch.device | str, score_dict: Mapping[str, Any]) -> MultiScore:
+def multi_score(
+    device: torch.device | str, score_dict: Mapping[str, Any]
+) -> MultiScore:
     """Build a `MultiScore` callable from a reward spec mapping."""
     return MultiScore(device=device, score_dict=score_dict)
 
 
-_LAZY_EXPORTS: Dict[str, str] = {
-    "GenevalReward": "gym_v.deploy.rewards.local.geneval.geneval_reward:GenevalReward",
+_LAZY_EXPORTS: dict[str, str] = {
+    "GenevalReward": "gym_v.rewards.geneval.geneval_reward:GenevalReward",
 }
 
 
 def _load_lazy_export(value: str):
     module_path, sep, attr = value.partition(":")
     if not sep:
-        raise ValueError(f"Invalid export import string '{value}', expected 'module.path:AttrName'.")
+        raise ValueError(
+            f"Invalid export import string '{value}', expected 'module.path:AttrName'."
+        )
     module = import_module(module_path)
     export = getattr(module, attr)
     return export
@@ -315,5 +390,7 @@ def __dir__():
 __all__ = [
     "MultiScore",
     "multi_score",
+    "LOCAL_REWARD_REGISTRY",
+    "build_local_reward",
     *_LAZY_EXPORTS.keys(),
 ]

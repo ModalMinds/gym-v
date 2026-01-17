@@ -10,7 +10,7 @@ from typing import Any
 import ray
 from ray import serve
 
-from gym_v.deploy.rewards.server import build_reward_service
+from deploy.server import build_reward_service
 
 
 def _parse_mapping(text: str) -> dict[str, Any]:
@@ -19,7 +19,7 @@ def _parse_mapping(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         data = ast.literal_eval(text)
         if not isinstance(data, dict):
-            raise ValueError("Reward config must be a dict.")
+            raise ValueError("Reward config must be a dict.") from None
         return data
 
 
@@ -27,7 +27,7 @@ def _load_score_dict(score_json: str | None, score_path: str | None) -> dict[str
     if score_json and score_path:
         raise ValueError("Use only one of --score-json or --score-path.")
     if score_path:
-        with open(score_path, "r", encoding="utf-8") as handle:
+        with open(score_path, encoding="utf-8") as handle:
             return _parse_mapping(handle.read())
     if score_json:
         return _parse_mapping(score_json)
@@ -77,9 +77,15 @@ def _resolve_num_replicas(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Deploy gym-v reward server with Ray Serve.")
-    parser.add_argument("--score-json", help="Reward spec as JSON or Python dict string.")
-    parser.add_argument("--score-path", help="Path to reward spec JSON or Python dict file.")
+    parser = argparse.ArgumentParser(
+        description="Deploy gym-v reward server with Ray Serve."
+    )
+    parser.add_argument(
+        "--score-json", help="Reward spec as JSON or Python dict string."
+    )
+    parser.add_argument(
+        "--score-path", help="Path to reward spec JSON or Python dict file."
+    )
     parser.add_argument(
         "--device",
         default=None,
@@ -109,7 +115,11 @@ def main() -> None:
         help="GPUs per replica. Defaults to 1 for cuda and 0 for cpu.",
     )
     parser.add_argument("--num-cpus", type=float, default=None)
-    parser.add_argument("--ray-address", default=None, help="Ray address, e.g. auto or ray://<ip>:10001.")
+    parser.add_argument(
+        "--ray-address",
+        default=None,
+        help="Ray address, e.g. auto or ray://<ip>:10001.",
+    )
     parser.add_argument("--name", default="gym_v_reward")
     args = parser.parse_args()
 

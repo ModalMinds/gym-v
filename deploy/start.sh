@@ -33,7 +33,7 @@ if [ -n "${MAX_ONGOING_REQUESTS}" ]; then
   ongoing_args+=(--max-ongoing-requests "${MAX_ONGOING_REQUESTS}")
 fi
 
-python -m gym_v.deploy.rewards.deploy \
+python -m deploy.deploy \
   --ray-address auto \
   --score-json "${SCORE_JSON}" \
   --device "${DEVICE}" \

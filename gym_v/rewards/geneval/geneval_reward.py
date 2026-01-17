@@ -4,9 +4,9 @@ from typing import Any
 
 import torch
 
-from gym_v.deploy.rewards.base import BaseReward, RewardResult
-from gym_v.deploy.rewards.local.geneval.gen_eval import load_geneval
-from gym_v.deploy.rewards.utils import to_pil_list
+from gym_v.rewards.base import BaseReward, RewardResult
+from gym_v.rewards.geneval.gen_eval import load_geneval
+from gym_v.rewards.utils import to_pil_list
 
 
 class GenevalReward(BaseReward):
@@ -41,8 +41,8 @@ class GenevalReward(BaseReward):
             else:
                 meta_datas = metadata
 
-        scores, rewards, strict_rewards, group_rewards, group_strict_rewards = self.inference_fn(
-            pil_images, meta_datas, only_strict
+        scores, rewards, strict_rewards, group_rewards, group_strict_rewards = (
+            self.inference_fn(pil_images, meta_datas, only_strict)
         )
         return RewardResult(
             scores=scores,

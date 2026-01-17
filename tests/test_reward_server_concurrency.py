@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import base64
+from io import BytesIO
 import json
 import multiprocessing as mp
 import os
 import statistics
 import time
-import unittest
-from io import BytesIO
 from typing import Any
+import unittest
 import urllib.request
 
 from PIL import Image
@@ -40,7 +40,9 @@ _METADATA_TEMPLATES = [
 ]
 
 
-def _post_json(url: str, payload: dict[str, Any], timeout_s: float) -> tuple[int, float]:
+def _post_json(
+    url: str, payload: dict[str, Any], timeout_s: float
+) -> tuple[int, float]:
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -75,7 +77,7 @@ def _worker_run(args: tuple[str, int, int, bool, float, int]) -> dict[str, Any]:
     failures = 0
     latencies: list[float] = []
 
-    for idx in range(repeats):
+    for _idx in range(repeats):
         payload = _build_payload(batch_size, only_strict)
         try:
             code, latency = _post_json(url, payload, timeout_s)
