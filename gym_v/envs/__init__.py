@@ -1046,6 +1046,8 @@ register(
         option_size=200,
         padding=15,
     ),
+)  # Fixed missing closing parenthesis
+
 register(
     id="Sphinx/OddOneOut-v0",
     entry_point="gym_v.envs.sphinx.odd_one_out:SphinxOddOneOutEnv",
@@ -1227,5 +1229,57 @@ register(
     kwargs=dict(
         img_size=(640, 480),
         num_players=1,
+    ),
+)
+
+# EnvPool environments - Atari Games
+register(
+    id="EnvPool/Pong-v5",
+    entry_point="gym_v.envs.envpool.adapter:EnvPoolAdapter",
+    kwargs=dict(
+        task_id="Pong-v5",
+    ),
+)
+
+register(
+    id="EnvPool/Breakout-v5",
+    entry_point="gym_v.envs.envpool.adapter:EnvPoolAdapter",
+    kwargs=dict(
+        task_id="Breakout-v5",
+    ),
+)
+
+register(
+    id="EnvPool/SpaceInvaders-v5",
+    entry_point="gym_v.envs.envpool.adapter:EnvPoolAdapter",
+    kwargs=dict(
+        task_id="SpaceInvaders-v5",
+    ),
+)
+
+# EnvPool environments - ViZDoom
+register(
+    id="EnvPool/ViZDoom-Basic-v1",
+    entry_point="gym_v.envs.envpool.adapter:EnvPoolAdapter",
+    kwargs=dict(
+        task_id="VizdoomBasic-v1",
+    ),
+)
+
+# EnvPool environments - ProcGen
+register(
+    id="EnvPool/ProcGen-CoinRun-v0",
+    entry_point="gym_v.envs.envpool.adapter:EnvPoolAdapter",
+    kwargs=dict(
+        task_id="CoinRun-v0",
+    ),
+)
+
+# EnvPool environments - MiniGrid (RGB)
+register(
+    id="EnvPool/MiniGrid-Empty-8x8-v0",
+    entry_point="gym_v.envs.envpool.adapter:EnvPoolAdapter",
+    kwargs=dict(
+        task_id="MiniGrid-Empty-8x8-v0",
     ),
 )

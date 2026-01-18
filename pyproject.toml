@@ -31,6 +31,9 @@ textarena = [
 reasoning-gym = [
     "reasoning-gym>=0.1.24",
 ]
+envpool = [
+    "envpool>=0.8.4",
+]
 
 [dependency-groups]
 dev = [
