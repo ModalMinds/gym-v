@@ -178,16 +178,12 @@ class OfflineSingleTurnEnv(Env):
         )
 
     def render(self) -> Image.Image | list[Image.Image] | None:
-        if not self._current_samples:
-            raise RuntimeError("no current samples, call reset first")
         images = []
         for agent_id in sorted(self._agent_ids):
             sample = self._current_samples[agent_id]
             if sample.image is not None:
                 images.append(sample.image)
-        if not images:
-            raise RuntimeError("current samples have no images")
-        return images if len(images) > 1 else images[0]
+        return images
 
     def close(self) -> None:
         """Clean up resources."""
