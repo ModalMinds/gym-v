@@ -43,7 +43,7 @@ pettingzoo = [
 ]
 
 metadrive = [
-    "metadrive @ git+https://github.com/metadriverse/metadrive.git",
+    "metadrive-simulator @ git+https://github.com/metadriverse/metadrive.git",
 ]
 
 [dependency-groups]

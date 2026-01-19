@@ -1615,3 +1615,37 @@ register(
         num_players=1,
     ),
 )
+
+register(
+    id="MetaDrive/Safe-v0",
+    entry_point="gym_v.envs.metadrive.safe_drive:MetaDriveSafeEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        map_config=3,
+        traffic_density=0.05,
+        accident_prob=0.8,
+        num_players=1,
+    ),
+)
+
+register(
+    id="MetaDrive/VaryingDynamics-v0",
+    entry_point="gym_v.envs.metadrive.varying_dynamics:MetaDriveVaryingDynamicsEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        map_config=3,
+        traffic_density=0.1,
+        num_scenarios=10,
+        num_players=1,
+    ),
+)
+
+register(
+    id="MetaDrive/MultiGoalIntersection-v0",
+    entry_point="gym_v.envs.metadrive.multigoal_intersection:MetaDriveMultiGoalIntersectionEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        traffic_density=0.0,
+        num_players=1,
+    ),
+)
