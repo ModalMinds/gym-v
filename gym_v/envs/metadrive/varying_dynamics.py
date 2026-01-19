@@ -5,6 +5,7 @@ from __future__ import annotations
 from textwrap import dedent
 from typing import Any
 
+from metadrive.envs.varying_dynamics_env import VaryingDynamicsEnv
 import numpy as np
 from PIL import Image
 
@@ -46,9 +47,7 @@ class MetaDriveVaryingDynamicsEnv(Env):
             max_episode_steps = 1000
         self._max_episode_steps = max_episode_steps
 
-        import metadrive
-
-        self._metadrive_env = metadrive.VaryingDynamicsEnv(
+        self._metadrive_env = VaryingDynamicsEnv(
             dict(
                 map=map_config,
                 traffic_density=traffic_density,
@@ -93,7 +92,7 @@ class MetaDriveVaryingDynamicsEnv(Env):
 
         metadrive_seed = 0 if seed is None else seed % self._num_scenarios
 
-        obs_dict = self._metadrive_env.reset(seed=metadrive_seed)
+        self._metadrive_env.reset(seed=metadrive_seed)
 
         logger.info("Reset MetaDrive Varying Dynamics environment.")
 

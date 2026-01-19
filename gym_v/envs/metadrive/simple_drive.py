@@ -5,6 +5,7 @@ from __future__ import annotations
 from textwrap import dedent
 from typing import Any
 
+from metadrive.envs.metadrive_env import MetaDriveEnv
 import numpy as np
 from PIL import Image
 
@@ -43,10 +44,7 @@ class MetaDriveSimpleEnv(Env):
             max_episode_steps = 1000
         self._max_episode_steps = max_episode_steps
 
-        import metadrive
-        from metadrive.component.sensors.rgb_camera import RGBCamera
-
-        self._metadrive_env = metadrive.MetaDriveEnv(
+        self._metadrive_env = MetaDriveEnv(
             dict(
                 map=map_config,
                 traffic_density=traffic_density,
@@ -91,7 +89,7 @@ class MetaDriveSimpleEnv(Env):
         # MetaDrive requires seed to be in [0, num_scenarios)
         metadrive_seed = 0 if seed is None else seed % 100
 
-        obs_dict = self._metadrive_env.reset(seed=metadrive_seed)
+        self._metadrive_env.reset(seed=metadrive_seed)
 
         logger.info("Reset MetaDrive Simple environment.")
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from textwrap import dedent
 from typing import Any
 
+from metadrive.envs.safe_metadrive_env import SafeMetaDriveEnv
 import numpy as np
 from PIL import Image
 
@@ -46,9 +47,7 @@ class MetaDriveSafeEnv(Env):
             max_episode_steps = 1000
         self._max_episode_steps = max_episode_steps
 
-        import metadrive
-
-        self._metadrive_env = metadrive.SafeMetaDriveEnv(
+        self._metadrive_env = SafeMetaDriveEnv(
             dict(
                 map=map_config,
                 traffic_density=traffic_density,
@@ -96,7 +95,7 @@ class MetaDriveSafeEnv(Env):
 
         metadrive_seed = 0 if seed is None else seed % 100
 
-        obs_dict = self._metadrive_env.reset(seed=metadrive_seed)
+        self._metadrive_env.reset(seed=metadrive_seed)
 
         logger.info("Reset MetaDrive Safe environment.")
 

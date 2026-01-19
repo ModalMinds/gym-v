@@ -5,6 +5,7 @@ from __future__ import annotations
 from textwrap import dedent
 from typing import Any
 
+from metadrive.envs.multigoal_intersection import MultiGoalIntersectionEnv
 import numpy as np
 from PIL import Image
 
@@ -40,8 +41,6 @@ class MetaDriveMultiGoalIntersectionEnv(Env):
         if max_episode_steps is None:
             max_episode_steps = 1000
         self._max_episode_steps = max_episode_steps
-
-        from metadrive.envs.multigoal_intersection import MultiGoalIntersectionEnv
 
         self._metadrive_env = MultiGoalIntersectionEnv(
             dict(
@@ -92,7 +91,9 @@ class MetaDriveMultiGoalIntersectionEnv(Env):
 
         self._current_goal = info.get("current_goal", "unknown")
 
-        logger.info(f"Reset MetaDrive MultiGoal Intersection environment. Goal: {self._current_goal}")
+        logger.info(
+            f"Reset MetaDrive MultiGoal Intersection environment. Goal: {self._current_goal}"
+        )
 
         obs = Observation(image=self.render(), text=self._get_observation_text())
         return {agent_id: obs for agent_id in self._agent_ids}, {
