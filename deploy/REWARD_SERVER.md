@@ -20,7 +20,7 @@ GenEval Reward Server 说明
 ```
 
 环境变量
-- `SCORE_JSON`：reward 配置，默认 `{"geneval":{"w":1.0}}`。
+- `SCORE_JSON`：reward 配置，默认 `{"geneval":{...}}`（见 `start.sh`）。
 - `DEVICE`：cuda/cpu（默认 cuda）。
 - `PORT`：默认 18085。
 - `NUM_GPUS`：每个实例占用的 GPU 数量（默认 1，可设为 >1）。
@@ -36,7 +36,7 @@ GenEval Reward Server 说明
 
 示例（传入 Geneval 模型路径）
 ```
-SCORE_JSON='{"geneval":{"w":1.0,"init":{"config_path":"...","ckpt_root":"...","object_names_path":"..."}}}' ./start.sh
+SCORE_JSON='{"geneval":{"init":{"config_path":"...","ckpt_root":"...","object_names_path":"..."}}}' ./start.sh
 ```
 
 请求格式（OpenAI 兼容 JSON，单图示例）

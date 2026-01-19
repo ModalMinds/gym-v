@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 import base64
+from dataclasses import dataclass
+from io import BytesIO
 import json
 import os
 import time
-import uuid
-from dataclasses import dataclass
-from io import BytesIO
 from typing import Any
 from urllib.parse import urlparse
 import urllib.request
+import uuid
 
 from fastapi import FastAPI, HTTPException
 import numpy as np
@@ -17,7 +17,8 @@ from PIL import Image
 from ray import serve
 import torch
 
-from gym_v.deploy.rewards import multi_score
+from gym_v.rewards import multi_score
+from gym_v.rewards.base import RewardResult
 
 
 @dataclass
@@ -32,7 +33,7 @@ class _ChatRequest:
 def _as_list(value: Any) -> list[Any]:
     if value is None:
         return []
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, list | tuple):
         return list(value)
     return [value]
 
@@ -55,7 +56,7 @@ def _looks_like_base64(value: str) -> bool:
 
 
 def _is_image_header(data: bytes) -> bool:
-    if data.startswith(b"\xFF\xD8\xFF"):
+    if data.startswith(b"\xff\xd8\xff"):
         return True
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return True
@@ -114,9 +115,9 @@ def _normalize_image_value(value: Any, input_format: str | None) -> Any:
 
 
 def _explode_batch(images: Any) -> list[Any]:
-    if isinstance(images, (list, tuple)):
+    if isinstance(images, list | tuple):
         return list(images)
-    if isinstance(images, (bytes, bytearray, memoryview, str, Image.Image)):
+    if isinstance(images, bytes | bytearray | memoryview | str | Image.Image):
         return [images]
     if torch.is_tensor(images):
         if images.dim() <= 3:
@@ -130,7 +131,7 @@ def _explode_batch(images: Any) -> list[Any]:
 
 
 def _normalize_images(images: Any, input_format: str | None) -> list[Any]:
-    if isinstance(images, (list, tuple)):
+    if isinstance(images, list | tuple):
         normalized = [_normalize_image_value(item, input_format) for item in images]
         return _explode_batch(normalized)
     return _explode_batch(_normalize_image_value(images, input_format))
@@ -153,7 +154,7 @@ def _normalize_metadata(value: Any) -> Any:
         return tuple(_normalize_metadata(item) for item in value)
     if isinstance(value, Image.Image):
         return value
-    if isinstance(value, (bytes, bytearray, memoryview)):
+    if isinstance(value, bytes | bytearray | memoryview):
         image = _bytes_to_pil(bytes(value))
         return image if image is not None else value
     if isinstance(value, str):
@@ -174,7 +175,7 @@ def _normalize_metadata(value: Any) -> Any:
     return value
 
 
-def _merge_metadata(requests: list["_ChatRequest"]) -> dict[str, Any] | None:
+def _merge_metadata(requests: list[_ChatRequest]) -> dict[str, Any] | None:
     items = [req.metadata for req in requests if isinstance(req.metadata, dict)]
     if not items:
         return None
@@ -193,7 +194,14 @@ def _merge_metadata(requests: list["_ChatRequest"]) -> dict[str, Any] | None:
     merged: dict[str, Any] = {}
     for item in items:
         for key, value in item.items():
-            if isinstance(value, (list, tuple, dict)):
+            if key == "meta_datas":
+                merged.setdefault(key, [])
+                if isinstance(value, list | tuple):
+                    merged[key].extend(_clone(list(value)))
+                else:
+                    merged[key].append(_clone(value))
+                continue
+            if isinstance(value, list | tuple | dict):
                 merged.setdefault(key, []).append(_clone(value))
             elif key not in merged:
                 merged[key] = value
@@ -201,37 +209,26 @@ def _merge_metadata(requests: list["_ChatRequest"]) -> dict[str, Any] | None:
     return merged
 
 
-def _to_float_list(values: Any) -> list[float]:
-    if torch.is_tensor(values):
-        values = values.detach().cpu().tolist()
-    elif isinstance(values, np.ndarray):
-        values = values.tolist()
-    elif isinstance(values, tuple):
-        values = list(values)
-    if isinstance(values, list):
-        return [float(v) if v is not None else None for v in values]
-    return [float(values)]
-
-
 def _slice_scores(scores: dict[str, Any], start: int, end: int) -> dict[str, Any]:
     sliced: dict[str, Any] = {}
     for key, values in scores.items():
-        if isinstance(values, dict):
-            nested: dict[str, list[float]] = {}
-            for sub_key, sub_vals in values.items():
-                if torch.is_tensor(sub_vals) or isinstance(sub_vals, np.ndarray):
-                    chunk = sub_vals[start:end]
-                else:
-                    chunk = sub_vals[start:end] if isinstance(sub_vals, list) else sub_vals
-                nested[sub_key] = _to_float_list(chunk)
-            sliced[key] = nested
-            continue
-        if torch.is_tensor(values) or isinstance(values, np.ndarray):
-            chunk = values[start:end]
+        if isinstance(values, RewardResult):
+            values = values.to_item_list()
+        if isinstance(values, list):
+            sliced[key] = values[start:end]
         else:
-            chunk = values[start:end] if isinstance(values, list) else values
-        sliced[key] = _to_float_list(chunk)
+            sliced[key] = values
     return sliced
+
+
+def _materialize_scores(scores: dict[str, Any]) -> dict[str, Any]:
+    materialized: dict[str, Any] = {}
+    for key, values in scores.items():
+        if isinstance(values, RewardResult):
+            materialized[key] = values.to_item_list()
+        else:
+            materialized[key] = values
+    return materialized
 
 
 def _extract_openai_content(content: Any) -> tuple[list[Any], list[str]] | None:
@@ -346,7 +343,9 @@ def build_reward_service(
                 raise HTTPException(status_code=400, detail=result["error"])
             return result
 
-        @serve.batch(max_batch_size=max_batch_size, batch_wait_timeout_s=batch_wait_timeout_s)
+        @serve.batch(
+            max_batch_size=max_batch_size, batch_wait_timeout_s=batch_wait_timeout_s
+        )
         async def chat_batch(self, requests: list[dict[str, Any]]):
             outputs: list[dict[str, Any]] = [{} for _ in requests]
             normalized: list[_ChatRequest] = []
@@ -410,6 +409,7 @@ def build_reward_service(
                     prompts=flat_prompts,
                     metadata=merged_metadata,
                 )
+                scores = _materialize_scores(scores)
 
                 for index, start, end, model in offsets:
                     payload = _slice_scores(scores, start, end)

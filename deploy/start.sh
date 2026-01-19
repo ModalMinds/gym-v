@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-SCORE_JSON=${SCORE_JSON:-'{"geneval":{"weight":1.0,"device":"cuda","init":{"config_path":"/abs/path/to/mmdet_config.py","ckpt_root":"/abs/path/to/mask2former_ckpt_dir","object_names_path":"/abs/path/to/object_names.txt"}}}'}
+SCORE_JSON=${SCORE_JSON:-'{"geneval":{"device":"cuda","init":{"config_path":"/abs/path/to/mmdet_config.py","ckpt_root":"/abs/path/to/mask2former_ckpt_dir","object_names_path":"/abs/path/to/object_names.txt"}}}'}
 DEVICE=${DEVICE:-cuda}
 HOST=${HOST:-0.0.0.0}
 PORT=${PORT:-18085}
@@ -33,7 +33,7 @@ if [ -n "${MAX_ONGOING_REQUESTS}" ]; then
   ongoing_args+=(--max-ongoing-requests "${MAX_ONGOING_REQUESTS}")
 fi
 
-python -m gym_v.deploy.rewards.deploy \
+python -m deploy.deploy \
   --ray-address auto \
   --score-json "${SCORE_JSON}" \
   --device "${DEVICE}" \

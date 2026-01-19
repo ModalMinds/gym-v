@@ -2,21 +2,21 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from collections import defaultdict
 import io
 import json
 import os
 import threading
-from collections import defaultdict
 from typing import Any
 
-import requests
 from PIL import Image
+import requests
 from requests.adapters import HTTPAdapter, Retry
 from torch.utils.data import Dataset
 
 from gym_v.core import Env, Observation
-from gym_v.deploy.rewards.utils import to_pil_list
 from gym_v.logger import get_logger
+from gym_v.rewards.utils import to_pil_list
 
 logger = get_logger()
 
@@ -40,7 +40,7 @@ class GenevalPromptDataset(Dataset):
             raise FileNotFoundError(f"Geneval metadata not found: {file_path}")
 
         self.file_path = file_path
-        with open(self.file_path, "r", encoding="utf-8") as f:
+        with open(self.file_path, encoding="utf-8") as f:
             self.metadatas = [json.loads(line) for line in f]
         self.prompts = [item.get("prompt", "") for item in self.metadatas]
 
@@ -140,7 +140,7 @@ def _build_session(max_retries: int, backoff_factor: float) -> requests.Session:
 def _normalize_images(images: Any) -> list[Image.Image]:
     if isinstance(images, str) and images.startswith("data:"):
         images = _decode_data_url(images)
-    elif isinstance(images, (list, tuple)):
+    elif isinstance(images, list | tuple):
         images = [
             _decode_data_url(item)
             if isinstance(item, str) and item.startswith("data:")
@@ -186,12 +186,45 @@ def _parse_openai_content(data: dict[str, Any]) -> str:
     return content.strip()
 
 
+def _extract_reward_payload(data: dict[str, Any], reward_name: str) -> Any:
+    if not isinstance(data, dict):
+        return {}
+    payload = data.get(reward_name)
+    return payload if isinstance(payload, dict | list) else data
+
+
+def _append_reward_payload(
+    payload: Any,
+    all_scores: list[Any],
+    all_rewards: list[Any],
+    all_strict_rewards: list[Any],
+    all_group_rewards: list[dict[str, Any]],
+    all_group_strict_rewards: list[dict[str, Any]],
+) -> None:
+    if isinstance(payload, list):
+        for item in payload:
+            if not isinstance(item, dict):
+                continue
+            all_scores.append(item.get("scores"))
+            all_rewards.append(item.get("rewards"))
+            all_strict_rewards.append(item.get("strict_rewards"))
+            all_group_rewards.append(item.get("group_rewards") or {})
+            all_group_strict_rewards.append(item.get("group_strict_rewards") or {})
+        return
+    if isinstance(payload, dict):
+        all_scores.extend(_ensure_list(payload.get("scores")))
+        all_rewards.extend(_ensure_list(payload.get("rewards")))
+        all_strict_rewards.extend(_ensure_list(payload.get("strict_rewards")))
+        all_group_rewards.append(payload.get("group_rewards") or {})
+        all_group_strict_rewards.append(payload.get("group_strict_rewards") or {})
+
+
 def _normalize_prompts(prompts: Any, expected: int) -> list[str]:
     if prompts is None:
         return ["" for _ in range(expected)]
     if isinstance(prompts, str):
         return [prompts] * expected
-    if isinstance(prompts, (list, tuple)):
+    if isinstance(prompts, list | tuple):
         if len(prompts) != expected:
             raise ValueError(f"Expected {expected} prompts, got {len(prompts)}.")
         return [str(p) for p in prompts]
@@ -210,7 +243,7 @@ def _post_openai_geneval_payload(
 ) -> dict[str, Any]:
     messages = [
         {"image": image_b64, "prompt": prompt}
-        for image_b64, prompt in zip(images_b64, prompts)
+        for image_b64, prompt in zip(images_b64, prompts, strict=False)
     ]
     payload = {
         "model": "geneval",
@@ -314,6 +347,7 @@ def _score_geneval_openai(
             _chunk_list(images_b64, batch_size),
             prompt_batches,
             _chunk_list(meta_list, batch_size),
+            strict=False,
         ):
             data = _post_openai_geneval_payload(
                 session=session,
@@ -324,11 +358,15 @@ def _score_geneval_openai(
                 only_strict=only_strict,
                 timeout_s=timeout_s,
             )
-            all_scores.extend(_ensure_list(data.get("scores")))
-            all_rewards.extend(_ensure_list(data.get("rewards")))
-            all_strict_rewards.extend(_ensure_list(data.get("strict_rewards")))
-            all_group_rewards.append(data.get("group_rewards") or {})
-            all_group_strict_rewards.append(data.get("group_strict_rewards") or {})
+            payload = _extract_reward_payload(data, "geneval")
+            _append_reward_payload(
+                payload,
+                all_scores,
+                all_rewards,
+                all_strict_rewards,
+                all_group_rewards,
+                all_group_strict_rewards,
+            )
     finally:
         if owns_session:
             session.close()
@@ -423,6 +461,7 @@ def geneval_score_async(
                 _chunk_list(images_b64, batch_size),
                 prompt_batches,
                 _chunk_list(meta_list, batch_size),
+                strict=False,
             )
         ]
 
@@ -435,11 +474,15 @@ def geneval_score_async(
         all_group_strict_rewards: list[dict[str, Any]] = []
 
         for data in results:
-            all_scores.extend(_ensure_list(data.get("scores")))
-            all_rewards.extend(_ensure_list(data.get("rewards")))
-            all_strict_rewards.extend(_ensure_list(data.get("strict_rewards")))
-            all_group_rewards.append(data.get("group_rewards") or {})
-            all_group_strict_rewards.append(data.get("group_strict_rewards") or {})
+            payload = _extract_reward_payload(data, "geneval")
+            _append_reward_payload(
+                payload,
+                all_scores,
+                all_rewards,
+                all_strict_rewards,
+                all_group_rewards,
+                all_group_strict_rewards,
+            )
 
         group_rewards = _merge_group_dicts(all_group_rewards)
         group_strict_rewards = _merge_group_dicts(all_group_strict_rewards)
@@ -512,9 +555,6 @@ class GenevalEnv(Env):
             backoff_factor=backoff_factor,
         )
 
-        self._last_images: dict[str, Image.Image] = {}
-        self._last_metrics: dict[str, Any] = {}
-
     @property
     def description(self) -> str:
         return f"GenEval T2I eval env with {len(self.prompts)} prompts."
@@ -543,9 +583,7 @@ class GenevalEnv(Env):
             agent_id = f"agent_{idx}"
             prompt = self.prompts[idx]
             metadata = self.metadatas[idx]
-            obs_dict[agent_id] = Observation(
-                image=None, text=prompt, metadata=metadata
-            )
+            obs_dict[agent_id] = Observation(image=None, text=prompt, metadata=metadata)
             info_dict[agent_id] = {
                 "index": idx,
                 "prompt": prompt,
@@ -573,12 +611,10 @@ class GenevalEnv(Env):
         images = []
         prompts = []
         metadatas = []
-        self._last_images = {}
 
         for agent_id in ordered_agents:
             action = action_dict[agent_id]
             pil_image = self._action_to_pil(action)
-            self._last_images[agent_id] = pil_image
             images.append(pil_image)
             idx = self._agent_id_to_index[agent_id]
             prompts.append(self.prompts[idx])
@@ -589,25 +625,14 @@ class GenevalEnv(Env):
                 self._score_async_fn(images, prompts=prompts, metadatas=metadatas)
             )
         )
-        self._last_metrics = {
-            "scores": scores,
-            "rewards": rewards,
-            "strict_rewards": strict_rewards,
-            "group_rewards": group_rewards,
-            "group_strict_rewards": group_strict_rewards,
-        }
 
         reward_dict = {}
         info_dict = {}
         for idx, agent_id in enumerate(ordered_agents):
             score = scores[idx] if idx < len(scores) else None
             reward = rewards[idx] if idx < len(rewards) else None
-            strict_reward = (
-                strict_rewards[idx] if idx < len(strict_rewards) else None
-            )
-            reward_value = (
-                strict_reward if strict_reward is not None else reward
-            )
+            strict_reward = strict_rewards[idx] if idx < len(strict_rewards) else None
+            reward_value = strict_reward if strict_reward is not None else reward
             if reward_value is None:
                 reward_value = 0.0
             reward_dict[agent_id] = float(reward_value)
@@ -629,17 +654,6 @@ class GenevalEnv(Env):
 
         return {}, reward_dict, terminated, truncated, info_dict
 
-    def render(self) -> Image.Image | list[Image.Image] | None:
-        if not self._last_images:
-            return None
-        images = list(self._last_images.values())
-        if len(images) == 1:
-            return images[0]
-        return images
-
-    def close(self):
-        return None
-
     def _action_to_pil(self, action: Any) -> Image.Image:
         if isinstance(action, dict):
             if "image" in action:
@@ -647,7 +661,7 @@ class GenevalEnv(Env):
             elif "images" in action:
                 action = action["images"]
 
-        if isinstance(action, (list, tuple)) and len(action) == 1:
+        if isinstance(action, list | tuple) and len(action) == 1:
             action = action[0]
 
         if isinstance(action, str) and action.startswith("data:"):
@@ -655,7 +669,5 @@ class GenevalEnv(Env):
 
         images = to_pil_list(action)
         if len(images) != 1:
-            raise ValueError(
-                f"Expected single image per prompt, got {len(images)}."
-            )
+            raise ValueError(f"Expected single image per prompt, got {len(images)}.")
         return images[0].convert("RGB")
