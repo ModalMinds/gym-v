@@ -1603,3 +1603,15 @@ register(
         num_players=2,
     ),
 )
+
+# MetaDrive environments
+register(
+    id="MetaDrive/Simple-v0",
+    entry_point="gym_v.envs.metadrive.simple_drive:MetaDriveSimpleEnv",
+    max_episode_steps=1000,
+    kwargs=dict(
+        map_config=3,
+        traffic_density=0.1,
+        num_players=1,
+    ),
+)

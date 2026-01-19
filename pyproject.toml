@@ -42,6 +42,10 @@ pettingzoo = [
     "pettingzoo[classic]>=1.25.0",
 ]
 
+metadrive = [
+    "metadrive @ git+https://github.com/metadriverse/metadrive.git",
+]
+
 [dependency-groups]
 dev = [
     "pre-commit>=4.5.1",
