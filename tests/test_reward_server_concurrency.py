@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 import multiprocessing as mp
 import os
+import random
 import statistics
 import time
 from typing import Any
@@ -18,7 +19,8 @@ def _black_png_base64(size: int = 32) -> str:
     image = Image.new("RGB", (size, size), color=(0, 0, 0))
     buffer = BytesIO()
     image.save(buffer, format="PNG")
-    return base64.b64encode(buffer.getvalue()).decode("ascii")
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 
 _PNG_BASE64 = _black_png_base64()
@@ -40,6 +42,13 @@ _METADATA_TEMPLATES = [
 ]
 
 
+def _env_flag(name: str, default: bool = False) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "y"}
+
+
 def _post_json(
     url: str, payload: dict[str, Any], timeout_s: float
 ) -> tuple[int, float]:
@@ -57,28 +66,40 @@ def _post_json(
     return code, time.perf_counter() - start
 
 
-def _build_payload(batch_size: int, only_strict: bool) -> dict[str, Any]:
-    messages = []
-    meta_datas = []
-    for idx in range(batch_size):
-        template = _METADATA_TEMPLATES[idx % len(_METADATA_TEMPLATES)]
-        messages.append({"image": _PNG_BASE64, "prompt": template["prompt"]})
-        meta_datas.append(json.loads(json.dumps(template)))
+def _build_payload(only_strict: bool, template_index: int) -> dict[str, Any]:
+    template = _METADATA_TEMPLATES[template_index % len(_METADATA_TEMPLATES)]
+    messages = [{"image": _PNG_BASE64, "prompt": template["prompt"]}]
     metadatas = {
-        "meta_datas": meta_datas,
+        "meta_datas": [json.loads(json.dumps(template))],
         "only_strict": only_strict,
     }
     return {"model": "geneval", "messages": messages, "metadata": metadatas}
 
 
-def _worker_run(args: tuple[str, int, int, bool, float, int]) -> dict[str, Any]:
-    url, repeats, batch_size, only_strict, timeout_s, worker_id = args
+def _worker_run(args: tuple[str, int, bool, float, int]) -> dict[str, Any]:
+    url, repeats, only_strict, timeout_s, worker_id = args
     success = 0
     failures = 0
     latencies: list[float] = []
+    mock_enabled = _env_flag("MOCK_REWARD_SERVER", False)
+    mock_latency_s = float(os.environ.get("MOCK_LATENCY_S", "0"))
+    mock_failure_rate = float(os.environ.get("MOCK_FAILURE_RATE", "0"))
+    mock_seed = int(os.environ.get("MOCK_SEED", "0"))
+    rng = random.Random(mock_seed + worker_id)
 
-    for _idx in range(repeats):
-        payload = _build_payload(batch_size, only_strict)
+    for idx in range(repeats):
+        payload = _build_payload(only_strict, worker_id + idx)
+        if mock_enabled:
+            start = time.perf_counter()
+            if mock_latency_s > 0:
+                time.sleep(mock_latency_s)
+            latency = time.perf_counter() - start
+            if mock_failure_rate > 0 and rng.random() < mock_failure_rate:
+                failures += 1
+            else:
+                success += 1
+                latencies.append(latency)
+            continue
         try:
             code, latency = _post_json(url, payload, timeout_s)
             if code >= 400:
@@ -115,7 +136,6 @@ class TestRewardServerConcurrency(unittest.TestCase):
         )
         self.processes = int(os.environ.get("CONCURRENCY_PROCESSES", "4"))
         self.repeats = int(os.environ.get("REQUESTS_PER_PROCESS", "5"))
-        self.batch_size = int(os.environ.get("BATCH_SIZE", "1"))
         self.timeout_s = float(os.environ.get("REQUEST_TIMEOUT_S", "20"))
         self.only_strict = os.environ.get("ONLY_STRICT", "1") != "0"
         self.max_failure_rate = float(os.environ.get("MAX_FAILURE_RATE", "0"))
@@ -128,7 +148,6 @@ class TestRewardServerConcurrency(unittest.TestCase):
             (
                 self.url,
                 self.repeats,
-                self.batch_size,
                 self.only_strict,
                 self.timeout_s,
                 worker_id,
@@ -148,7 +167,7 @@ class TestRewardServerConcurrency(unittest.TestCase):
 
         print(
             f"[reward-server] url={self.url} processes={self.processes} "
-            f"repeats={self.repeats} batch={self.batch_size} "
+            f"repeats={self.repeats} "
             f"success={total_success} failures={total_failures} "
             f"elapsed={elapsed:.2f}s"
         )

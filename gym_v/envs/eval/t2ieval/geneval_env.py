@@ -186,6 +186,39 @@ def _parse_openai_content(data: dict[str, Any]) -> str:
     return content.strip()
 
 
+def _extract_reward_payload(data: dict[str, Any], reward_name: str) -> Any:
+    if not isinstance(data, dict):
+        return {}
+    payload = data.get(reward_name)
+    return payload if isinstance(payload, dict | list) else data
+
+
+def _append_reward_payload(
+    payload: Any,
+    all_scores: list[Any],
+    all_rewards: list[Any],
+    all_strict_rewards: list[Any],
+    all_group_rewards: list[dict[str, Any]],
+    all_group_strict_rewards: list[dict[str, Any]],
+) -> None:
+    if isinstance(payload, list):
+        for item in payload:
+            if not isinstance(item, dict):
+                continue
+            all_scores.append(item.get("scores"))
+            all_rewards.append(item.get("rewards"))
+            all_strict_rewards.append(item.get("strict_rewards"))
+            all_group_rewards.append(item.get("group_rewards") or {})
+            all_group_strict_rewards.append(item.get("group_strict_rewards") or {})
+        return
+    if isinstance(payload, dict):
+        all_scores.extend(_ensure_list(payload.get("scores")))
+        all_rewards.extend(_ensure_list(payload.get("rewards")))
+        all_strict_rewards.extend(_ensure_list(payload.get("strict_rewards")))
+        all_group_rewards.append(payload.get("group_rewards") or {})
+        all_group_strict_rewards.append(payload.get("group_strict_rewards") or {})
+
+
 def _normalize_prompts(prompts: Any, expected: int) -> list[str]:
     if prompts is None:
         return ["" for _ in range(expected)]
@@ -325,11 +358,15 @@ def _score_geneval_openai(
                 only_strict=only_strict,
                 timeout_s=timeout_s,
             )
-            all_scores.extend(_ensure_list(data.get("scores")))
-            all_rewards.extend(_ensure_list(data.get("rewards")))
-            all_strict_rewards.extend(_ensure_list(data.get("strict_rewards")))
-            all_group_rewards.append(data.get("group_rewards") or {})
-            all_group_strict_rewards.append(data.get("group_strict_rewards") or {})
+            payload = _extract_reward_payload(data, "geneval")
+            _append_reward_payload(
+                payload,
+                all_scores,
+                all_rewards,
+                all_strict_rewards,
+                all_group_rewards,
+                all_group_strict_rewards,
+            )
     finally:
         if owns_session:
             session.close()
@@ -437,11 +474,15 @@ def geneval_score_async(
         all_group_strict_rewards: list[dict[str, Any]] = []
 
         for data in results:
-            all_scores.extend(_ensure_list(data.get("scores")))
-            all_rewards.extend(_ensure_list(data.get("rewards")))
-            all_strict_rewards.extend(_ensure_list(data.get("strict_rewards")))
-            all_group_rewards.append(data.get("group_rewards") or {})
-            all_group_strict_rewards.append(data.get("group_strict_rewards") or {})
+            payload = _extract_reward_payload(data, "geneval")
+            _append_reward_payload(
+                payload,
+                all_scores,
+                all_rewards,
+                all_strict_rewards,
+                all_group_rewards,
+                all_group_strict_rewards,
+            )
 
         group_rewards = _merge_group_dicts(all_group_rewards)
         group_strict_rewards = _merge_group_dicts(all_group_strict_rewards)

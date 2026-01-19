@@ -18,6 +18,7 @@ from ray import serve
 import torch
 
 from gym_v.rewards import multi_score
+from gym_v.rewards.base import RewardResult
 
 
 @dataclass
@@ -193,6 +194,13 @@ def _merge_metadata(requests: list[_ChatRequest]) -> dict[str, Any] | None:
     merged: dict[str, Any] = {}
     for item in items:
         for key, value in item.items():
+            if key == "meta_datas":
+                merged.setdefault(key, [])
+                if isinstance(value, list | tuple):
+                    merged[key].extend(_clone(list(value)))
+                else:
+                    merged[key].append(_clone(value))
+                continue
             if isinstance(value, list | tuple | dict):
                 merged.setdefault(key, []).append(_clone(value))
             elif key not in merged:
@@ -201,39 +209,26 @@ def _merge_metadata(requests: list[_ChatRequest]) -> dict[str, Any] | None:
     return merged
 
 
-def _to_float_list(values: Any) -> list[float]:
-    if torch.is_tensor(values):
-        values = values.detach().cpu().tolist()
-    elif isinstance(values, np.ndarray):
-        values = values.tolist()
-    elif isinstance(values, tuple):
-        values = list(values)
-    if isinstance(values, list):
-        return [float(v) if v is not None else None for v in values]
-    return [float(values)]
-
-
 def _slice_scores(scores: dict[str, Any], start: int, end: int) -> dict[str, Any]:
     sliced: dict[str, Any] = {}
     for key, values in scores.items():
-        if isinstance(values, dict):
-            nested: dict[str, list[float]] = {}
-            for sub_key, sub_vals in values.items():
-                if torch.is_tensor(sub_vals) or isinstance(sub_vals, np.ndarray):
-                    chunk = sub_vals[start:end]
-                else:
-                    chunk = (
-                        sub_vals[start:end] if isinstance(sub_vals, list) else sub_vals
-                    )
-                nested[sub_key] = _to_float_list(chunk)
-            sliced[key] = nested
-            continue
-        if torch.is_tensor(values) or isinstance(values, np.ndarray):
-            chunk = values[start:end]
+        if isinstance(values, RewardResult):
+            values = values.to_item_list()
+        if isinstance(values, list):
+            sliced[key] = values[start:end]
         else:
-            chunk = values[start:end] if isinstance(values, list) else values
-        sliced[key] = _to_float_list(chunk)
+            sliced[key] = values
     return sliced
+
+
+def _materialize_scores(scores: dict[str, Any]) -> dict[str, Any]:
+    materialized: dict[str, Any] = {}
+    for key, values in scores.items():
+        if isinstance(values, RewardResult):
+            materialized[key] = values.to_item_list()
+        else:
+            materialized[key] = values
+    return materialized
 
 
 def _extract_openai_content(content: Any) -> tuple[list[Any], list[str]] | None:
@@ -414,6 +409,7 @@ def build_reward_service(
                     prompts=flat_prompts,
                     metadata=merged_metadata,
                 )
+                scores = _materialize_scores(scores)
 
                 for index, start, end, model in offsets:
                     payload = _slice_scores(scores, start, end)

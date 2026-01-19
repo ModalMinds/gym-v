@@ -2,7 +2,7 @@
 Reward API.
 
 - Individual reward implementations live in `gym_v/rewards`.
-- `multi_score(...)` builds a callable that computes per-reward scores and a weighted average.
+- `multi_score(...)` builds a callable that computes per-reward results.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from typing import Any
 
 import torch
 
-from gym_v.rewards.base import BaseReward, RewardResult
+from gym_v.rewards.base import BaseReward
 from gym_v.rewards.utils import _is_video_batch, _parse_device, _parse_dtype
 
 RewardFactory = type[BaseReward] | Callable[..., BaseReward]
@@ -61,10 +61,6 @@ def build_local_reward(name: str, **kwargs: Any) -> BaseReward:
         )
     factory = _load_reward_factory(LOCAL_REWARD_REGISTRY[name])
     return factory(**kwargs)
-
-
-def _reward_values(result: RewardResult) -> list[float]:
-    return result.rewards if result.rewards is not None else result.scores
 
 
 _DEFAULT_REWARD_DEVICES: dict[str, torch.device] = {
@@ -114,7 +110,6 @@ def _build_reward(
 
 @dataclass(frozen=True)
 class _RewardSpec:
-    weight: float
     device: torch.device | None
     dtype: torch.dtype | None
     init: dict[str, Any]
@@ -122,10 +117,13 @@ class _RewardSpec:
 
 def _parse_spec(value: Any) -> _RewardSpec:
     if isinstance(value, int | float):
-        return _RewardSpec(weight=float(value), device=None, dtype=None, init={})
+        raise TypeError(
+            "Numeric reward specs are no longer supported. Use a mapping instead."
+        )
     if isinstance(value, Mapping):
         raw: dict[str, Any] = dict(value)
-        weight = float(raw.pop("weight", raw.pop("w", 1.0)))
+        if "weight" in raw or "w" in raw:
+            raise ValueError("Reward specs no longer support weight.")
         device = _parse_device(raw.pop("device", None))
         dtype = _parse_dtype(raw.pop("dtype", None))
 
@@ -150,30 +148,29 @@ def _parse_spec(value: Any) -> _RewardSpec:
         if dtype is None:
             dtype = init_dtype
 
-        return _RewardSpec(weight=weight, device=device, dtype=dtype, init=init_kwargs)
+        return _RewardSpec(device=device, dtype=dtype, init=init_kwargs)
     raise TypeError(f"Unsupported reward spec type: {type(value)}")
 
 
 @dataclass(frozen=True)
-class _WeightedReward:
+class _RewardComponent:
     name: str
-    weight: float
     reward: BaseReward
 
 
 class MultiScore:
-    """Callable that computes multiple rewards and a weighted sum.
+    """Callable that computes multiple rewards and returns per-reward results.
 
     `score_dict` supports:
-    - `{"geneval": 1.0}` (weight only)
-    - `{"geneval": {"weight": 1.0, "device": "cuda:0"}}` (per-reward init)
+    - `{"geneval": {}}` (defaults)
+    - `{"geneval": {"device": "cuda:0", "init": {...}}}` (per-reward init)
     """
 
     def __init__(
         self, device: torch.device | str, score_dict: Mapping[str, Any]
     ) -> None:
         self.device = torch.device(device) if isinstance(device, str) else device
-        self.components: list[_WeightedReward] = []
+        self.components: list[_RewardComponent] = []
         for name, spec in score_dict.items():
             parsed = _parse_spec(spec)
             reward_device = (
@@ -182,9 +179,8 @@ class MultiScore:
             reward = _build_reward(
                 name, device=reward_device, dtype=parsed.dtype, init_kwargs=parsed.init
             )
-            weight = parsed.weight
             self.components.append(
-                _WeightedReward(name=name, weight=weight, reward=reward)
+                _RewardComponent(name=name, reward=reward)
             )
 
     @staticmethod
@@ -201,105 +197,14 @@ class MultiScore:
         # (e.g. avoids an extra tensor->PIL->tensor quantization hop for CLIP-based rewards).
         images_input = images
         prompt_list = list(prompts or [])
-
-        only_strict = True
-        ref_images_input = None
-        meta_datas = []
-        metadata_dict: dict[str, Any] | None = None
-        if isinstance(metadata, Mapping):
-            metadata_dict = dict(metadata)
-            if "only_strict" in metadata_dict:
-                only_strict = bool(metadata_dict.get("only_strict"))
-            ref_images_input = metadata_dict.get("ref_images")
-            if "meta_datas" in metadata_dict:
-                meta_datas = metadata_dict["meta_datas"]
-            elif "metadatas" in metadata_dict:
-                meta_datas = metadata_dict["metadatas"]
-        elif metadata is not None:
-            meta_datas = metadata
-
-        total_scores: list[float] = []
         score_details: dict[str, Any] = {}
 
         for component in self.components:
             name = component.name
-            weight = component.weight
-
-            if name == "geneval":
-                geneval_metadata: dict[str, Any]
-                if metadata_dict is None:
-                    geneval_metadata = {
-                        "meta_datas": meta_datas,
-                        "only_strict": only_strict,
-                    }
-                else:
-                    geneval_metadata = dict(metadata_dict)
-                    geneval_metadata["meta_datas"] = meta_datas
-                    geneval_metadata["only_strict"] = only_strict
-                result = component.reward.score(
-                    images_input,
-                    prompts=prompt_list,
-                    metadata=geneval_metadata,
-                )
-                scores = list(result.scores)
-                rewards = _reward_values(result)
-                strict_rewards = (
-                    result.strict_rewards
-                    if result.strict_rewards is not None
-                    else rewards
-                )
-                group_rewards = result.group_rewards or {}
-                group_strict_rewards = result.group_strict_rewards or {}
-
-                score_details["scores"] = list(result.scores)
-                score_details["rewards"] = list(rewards)
-                score_details["strict_rewards"] = list(strict_rewards)
-                score_details["group_rewards"] = group_rewards
-                score_details["group_strict_rewards"] = group_strict_rewards
-
-                score_details["accuracy"] = list(rewards)
-                score_details["strict_accuracy"] = list(strict_rewards)
-                for key, value in group_strict_rewards.items():
-                    score_details[f"{key}_strict_accuracy"] = list(value)
-                for key, value in group_rewards.items():
-                    score_details[f"{key}_accuracy"] = list(value)
-
-            elif name == "image_similarity":
-                if ref_images_input is None:
-                    raise ValueError(
-                        "ref_images is required for image_similarity reward."
-                    )
-                image_metadata: dict[str, Any]
-                if metadata_dict is None:
-                    image_metadata = {"ref_images": ref_images_input}
-                else:
-                    image_metadata = dict(metadata_dict)
-                    image_metadata["ref_images"] = ref_images_input
-                result = component.reward.score(images_input, metadata=image_metadata)
-                scores = list(_reward_values(result))
-
-            else:
-                forward_metadata = (
-                    metadata_dict if metadata_dict is not None else metadata
-                )
-                result = component.reward.score(
-                    images_input, prompts=prompt_list, metadata=forward_metadata
-                )
-                scores = list(_reward_values(result))
-
-            score_details[name] = scores
-            weighted_scores = [weight * score for score in scores]
-            if not total_scores:
-                total_scores = weighted_scores
-            else:
-                total_scores = [
-                    total + weighted
-                    for total, weighted in zip(
-                        total_scores, weighted_scores, strict=False
-                    )
-                ]
-
-        score_details["avg"] = total_scores
+            result = component.reward.score(
+                images_input, prompts=prompt_list, metadata=metadata
+            )
+            score_details[name] = result
         return score_details, {}
 
 
