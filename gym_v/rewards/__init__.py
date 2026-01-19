@@ -179,9 +179,7 @@ class MultiScore:
             reward = _build_reward(
                 name, device=reward_device, dtype=parsed.dtype, init_kwargs=parsed.init
             )
-            self.components.append(
-                _RewardComponent(name=name, reward=reward)
-            )
+            self.components.append(_RewardComponent(name=name, reward=reward))
 
     @staticmethod
     def _is_video_batch(batch) -> bool:

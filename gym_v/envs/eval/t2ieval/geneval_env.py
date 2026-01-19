@@ -555,9 +555,6 @@ class GenevalEnv(Env):
             backoff_factor=backoff_factor,
         )
 
-        self._last_images: dict[str, Image.Image] = {}
-        self._last_metrics: dict[str, Any] = {}
-
     @property
     def description(self) -> str:
         return f"GenEval T2I eval env with {len(self.prompts)} prompts."
@@ -614,12 +611,10 @@ class GenevalEnv(Env):
         images = []
         prompts = []
         metadatas = []
-        self._last_images = {}
 
         for agent_id in ordered_agents:
             action = action_dict[agent_id]
             pil_image = self._action_to_pil(action)
-            self._last_images[agent_id] = pil_image
             images.append(pil_image)
             idx = self._agent_id_to_index[agent_id]
             prompts.append(self.prompts[idx])
@@ -630,13 +625,6 @@ class GenevalEnv(Env):
                 self._score_async_fn(images, prompts=prompts, metadatas=metadatas)
             )
         )
-        self._last_metrics = {
-            "scores": scores,
-            "rewards": rewards,
-            "strict_rewards": strict_rewards,
-            "group_rewards": group_rewards,
-            "group_strict_rewards": group_strict_rewards,
-        }
 
         reward_dict = {}
         info_dict = {}
@@ -665,17 +653,6 @@ class GenevalEnv(Env):
         }
 
         return {}, reward_dict, terminated, truncated, info_dict
-
-    def render(self) -> Image.Image | list[Image.Image] | None:
-        if not self._last_images:
-            return None
-        images = list(self._last_images.values())
-        if len(images) == 1:
-            return images[0]
-        return images
-
-    def close(self):
-        return None
 
     def _action_to_pil(self, action: Any) -> Image.Image:
         if isinstance(action, dict):
