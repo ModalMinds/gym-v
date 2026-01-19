@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from PIL import Image
@@ -26,6 +27,7 @@ class OfflineSingleTurnEnv(Env):
         grader: Grading function name (default: "exact_match")
         description: Custom environment description
         shuffle: Whether to shuffle samples each epoch
+        num_players: Number of players (default: 16)
     """
 
     def __init__(
@@ -35,9 +37,13 @@ class OfflineSingleTurnEnv(Env):
         grader: str = "exact_match",
         description: str | None = None,
         shuffle: bool = True,
+        num_players: int = 16,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
+
+        self.num_players = num_players
+        self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         self._source: DataSource = self._build_source(
             datasource_type, datasource_kwargs
@@ -52,8 +58,12 @@ class OfflineSingleTurnEnv(Env):
         self._description = description
 
         self._sampler = IndexSampler(len(self._source), shuffle=shuffle)
-        self._current_sample: OfflineSample | None = None
-        self._current_index: int | None = None
+        # Each agent has its own sample
+        self._current_samples: dict[str, OfflineSample] = {}
+        self._current_indices: dict[str, int] = {}
+
+        # Thread pool for parallel grading
+        self._executor = ThreadPoolExecutor(max_workers=num_players)
 
     def _build_source(
         self, datasource_type: str, datasource_kwargs: dict[str, Any]
@@ -78,14 +88,38 @@ class OfflineSingleTurnEnv(Env):
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
-    ) -> tuple[Observation, dict[str, Any]]:
+    ) -> tuple[dict[str, Observation], dict[str, Any]]:
         super().reset(seed=seed, options=options)
         self._sampler.reset(seed)
 
-        idx = self._sampler()
-        sample = self._source[idx]
-        self._current_index = idx
-        self._current_sample = sample
+        obs_dict = {}
+        info_dict = {}
+
+        for agent_id in self._agent_ids:
+            idx = self._sampler()
+            sample = self._source[idx]
+            self._current_indices[agent_id] = idx
+            self._current_samples[agent_id] = sample
+
+            obs_dict[agent_id] = Observation(
+                image=sample.image,
+                text=sample.text,
+                metadata=sample.metadata or {},
+            )
+            info_dict[agent_id] = {
+                "index": idx,
+                "oracle_answer": sample.answer,
+                "grader": self._grader_name,
+            }
+
+        return obs_dict, info_dict
+
+    def _grade_single(
+        self, agent_id: str, action_str: str
+    ) -> tuple[str, float, dict[str, Any], Observation]:
+        """Grade a single agent's action. Used for parallel execution."""
+        sample = self._current_samples[agent_id]
+        reward, reward_extra_info = self._grader(action_str, sample.answer)
 
         obs = Observation(
             image=sample.image,
@@ -93,33 +127,69 @@ class OfflineSingleTurnEnv(Env):
             metadata=sample.metadata or {},
         )
         info = {
-            "index": idx,
-            "oracle_answer": sample.answer,
-            "grader": self._grader_name,
-        }
-        return obs, info
-
-    def inner_step(
-        self, action: str
-    ) -> tuple[Observation, float, bool, bool, dict[str, Any]]:
-        sample = self._current_sample
-        reward, reward_extra_info = self._grader(action, sample.answer)
-
-        obs = Observation(
-            image=sample.image,
-            text=sample.text,
-            metadata=sample.metadata or {},
-        )
-        info = {
-            "index": self._current_index,
+            "index": self._current_indices[agent_id],
             "oracle_answer": sample.answer,
             "grader": self._grader_name,
             **reward_extra_info,
         }
+        return agent_id, reward, info, obs
 
-        return obs, reward, True, False, info
+    def inner_step(
+        self, action: dict[str, str]
+    ) -> tuple[
+        dict[str, Observation],
+        dict[str, float],
+        dict[str, bool],
+        dict[str, bool],
+        dict[str, Any],
+    ]:
+        obs_dict = {}
+        reward_dict = {}
+        info_dict = {}
+
+        # Submit all grading tasks to thread pool
+        futures = [
+            self._executor.submit(self._grade_single, agent_id, action[agent_id])
+            for agent_id in self._agent_ids
+        ]
+
+        # Collect results
+        for future in futures:
+            agent_id, reward, info, obs = future.result()
+            obs_dict[agent_id] = obs
+            reward_dict[agent_id] = reward
+            info_dict[agent_id] = info
+
+        terminated = True
+        truncated = False
+
+        return (
+            obs_dict,
+            reward_dict,
+            {
+                **{agent_id: terminated for agent_id in self._agent_ids},
+                "__all__": terminated,
+            },
+            {
+                **{agent_id: truncated for agent_id in self._agent_ids},
+                "__all__": truncated,
+            },
+            info_dict,
+        )
 
     def render(self) -> Image.Image | list[Image.Image] | None:
-        if self._current_sample.image is None:
-            raise RuntimeError("current sample has no image")
-        return self._current_sample.image
+        if not self._current_samples:
+            raise RuntimeError("no current samples, call reset first")
+        images = []
+        for agent_id in sorted(self._agent_ids):
+            sample = self._current_samples[agent_id]
+            if sample.image is not None:
+                images.append(sample.image)
+        if not images:
+            raise RuntimeError("current samples have no images")
+        return images if len(images) > 1 else images[0]
+
+    def close(self) -> None:
+        """Clean up resources."""
+        self._executor.shutdown(wait=False)
+        super().close()
