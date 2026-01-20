@@ -1603,3 +1603,114 @@ register(
         num_players=2,
     ),
 )
+# ViZDoom environments (optional dependency)
+# These require vizdoom to be installed: uv sync --extra vizdoom
+register(
+    id="ViZDoom/Basic-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=300,
+    kwargs=dict(
+        scenario="basic.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/DeadlyCorridor-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="deadly_corridor.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/DefendTheCenter-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="defend_the_center.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/DefendTheLine-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="defend_the_line.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/HealthGathering-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="health_gathering.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/HealthGatheringSupreme-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="health_gathering_supreme.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/MyWayHome-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="my_way_home.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/PredictPosition-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=300,
+    kwargs=dict(
+        scenario="predict_position.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/TakeCover-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=2100,
+    kwargs=dict(
+        scenario="take_cover.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)
+
+register(
+    id="ViZDoom/Deathmatch-v0",
+    entry_point="gym_v.envs.vizdoom:ViZDoomGymVEnv",
+    max_episode_steps=4200,
+    kwargs=dict(
+        scenario="deathmatch.cfg",
+        frame_skip=1,
+        num_players=1,
+    ),
+)

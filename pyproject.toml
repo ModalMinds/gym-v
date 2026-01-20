@@ -42,6 +42,10 @@ pettingzoo = [
     "pettingzoo[classic]>=1.25.0",
 ]
 
+vizdoom = [
+    "vizdoom>=1.2.0",
+]
+
 [dependency-groups]
 dev = [
     "pre-commit>=4.5.1",

@@ -536,6 +536,9 @@ stable-retro = [
 textarena = [
     { name = "textarena" },
 ]
+vizdoom = [
+    { name = "vizdoom" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -560,8 +563,9 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.15.3" },
     { name = "stable-retro", marker = "extra == 'stable-retro'", specifier = ">=0.9.8" },
     { name = "textarena", marker = "extra == 'textarena'", specifier = ">=0.7.4" },
+    { name = "vizdoom", marker = "extra == 'vizdoom'", specifier = ">=1.2.0" },
 ]
-provides-extras = ["textarena", "reasoning-gym", "minigrid", "stable-retro", "pettingzoo"]
+provides-extras = ["textarena", "reasoning-gym", "minigrid", "stable-retro", "pettingzoo", "vizdoom"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2314,6 +2318,35 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/20/28/e6f1a6f655d620846bd9df527390ecc26b3805a0c5989048c210e22c5ca9/virtualenv-20.35.4.tar.gz", hash = "sha256:643d3914d73d3eeb0c552cbb12d7e82adf0e504dbf86a3182f8771a153a1971c", size = 6028799, upload-time = "2025-10-29T06:57:40.511Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/79/0c/c05523fa3181fdf0c9c52a6ba91a23fbf3246cc095f26f6516f9c60e6771/virtualenv-20.35.4-py3-none-any.whl", hash = "sha256:c21c9cede36c9753eeade68ba7d523529f228a403463376cf821eaae2b650f1b", size = 6005095, upload-time = "2025-10-29T06:57:37.598Z" },
+]
+
+[[package]]
+name = "vizdoom"
+version = "1.2.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "gymnasium" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pygame" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c3/b0/68e2ae7d48d8420402db35c404c6b699f3d0d018153660ef0235e1ca8691/vizdoom-1.2.4.tar.gz", hash = "sha256:bf60251ae66c1a05dbf7a66e3bd3c46c7842b272dcfd38a0db7ce2904edfbc2d", size = 15939867, upload-time = "2024-08-20T11:45:28.827Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5b/25/b3294f7189fb47e8ace818ec677e880859c950477ea0cca581f1e3d8e97f/vizdoom-1.2.4-cp310-cp310-macosx_12_0_x86_64.whl", hash = "sha256:b37ebc5e6c0c3e585bf5d4c0d2b7deeab96742e01fda92e19ceb2fbd0bd629b7", size = 30866390, upload-time = "2024-08-20T11:44:25.754Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/b8/5006d6db6265572d70bd758f2dcfb52ac9aadc770149d2a81204eb0227a0/vizdoom-1.2.4-cp310-cp310-macosx_14_0_arm64.whl", hash = "sha256:a9cd8b99abf09764439f2a82ee87f2d9df86e784774bb0d1fd560e5c801faa34", size = 29190583, upload-time = "2024-08-20T11:44:29.084Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/27/5e4eb90a16b6ab67ef3a491ae00e9255aa6e3c365165925ba6146b1b553e/vizdoom-1.2.4-cp310-cp310-manylinux_2_28_aarch64.whl", hash = "sha256:fda75e11d9015f12fff65cc36e9c2e6940902cd5b61e60be00fa66190be418b8", size = 27861726, upload-time = "2024-08-20T11:44:31.812Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/b8/5ff438b30b8eeda480c94caa4e05fb4f85f3023d5606722bd6915ae11f36/vizdoom-1.2.4-cp310-cp310-manylinux_2_28_x86_64.whl", hash = "sha256:866d01582af7dec6e78e77faf1a5b10f3b6ac25f252b31c994c7715cd4c891b3", size = 28051612, upload-time = "2024-08-20T11:44:34.771Z" },
+    { url = "https://files.pythonhosted.org/packages/55/48/992b9cf4fb9930e043dc925e8a853f0921066af5dcbbf6389fda4945fc43/vizdoom-1.2.4-cp310-cp310-win_amd64.whl", hash = "sha256:bea3225a05848fb577cd237ca40b0838665b4452f5cf647b2f9762ebc8d41522", size = 15474600, upload-time = "2024-08-20T10:48:59.661Z" },
+    { url = "https://files.pythonhosted.org/packages/05/7d/378e2d7901335ae6e5c697581298bbe15f63dfb18a818364a7cdb368653b/vizdoom-1.2.4-cp311-cp311-macosx_12_0_x86_64.whl", hash = "sha256:a585a56e04a74658585ef36a12abae21b99da834aff888ff317670bbd0f23fbe", size = 30867724, upload-time = "2024-08-20T11:44:38.161Z" },
+    { url = "https://files.pythonhosted.org/packages/93/8e/44546ebaadac170ad906ed6eb068f2a283895843d7d248f60f971656d013/vizdoom-1.2.4-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:8e1937448853fb288ae7bfe1da7e64ebea178143df85bb68ede18c077abd4244", size = 29191733, upload-time = "2024-08-20T11:44:42.323Z" },
+    { url = "https://files.pythonhosted.org/packages/44/e3/48fb3b048bf9ec5fa5b856ed607fdd2f6c4b4543dc8cd0a9c305086be6ae/vizdoom-1.2.4-cp311-cp311-manylinux_2_28_aarch64.whl", hash = "sha256:6247cca5e3a5d2e7db0239a9528a13c372ac9da70c84ea472b72ed94cac622ac", size = 27862740, upload-time = "2024-08-20T11:44:45.22Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/2a/fb6d8dffa72cc84fc965f6a5c5c0265575a43edf5f25175c0603816404be/vizdoom-1.2.4-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:ce3ecb23abb5c3e58213f1ce12bdf30be9bb856a94b9d86610ac378be712c0fd", size = 28052377, upload-time = "2024-08-20T11:44:49.516Z" },
+    { url = "https://files.pythonhosted.org/packages/52/cf/126a9b27a41ed8d9c5039590e7e0c50b0d78b06265efb530a00619c8bf80/vizdoom-1.2.4-cp311-cp311-win_amd64.whl", hash = "sha256:8eefe39cc38a69c60706ac78b35d92547fd4c5d3d74536da911037762dbdb489", size = 15475733, upload-time = "2024-08-20T10:49:02.457Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/6e/1e489d3a9db1cb083255c6024717f5fa2a7ef67b65247cfc9e116e489375/vizdoom-1.2.4-cp312-cp312-macosx_12_0_x86_64.whl", hash = "sha256:3d9ebc9074157fed67860758158eebacf0646bcea24359acfe7d9ad711528a0c", size = 30869535, upload-time = "2024-08-20T11:44:52.072Z" },
+    { url = "https://files.pythonhosted.org/packages/05/9b/3f7e2a4d79431bcf2eb8d2afc11c125a6efad5127bb778d271ac8cc46055/vizdoom-1.2.4-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:f3f3365f11d99bdb7ef164a78d5f51299947c544faf477384d7bd983fef456fe", size = 29192340, upload-time = "2024-08-20T11:44:54.832Z" },
+    { url = "https://files.pythonhosted.org/packages/35/d8/b4fba3318e4104c0e3fd934269627fc0d68d15c610393b1644c926dd1878/vizdoom-1.2.4-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:bad3f070841395acaf5d1c09cca95d1aa6cc86a6c23ae1477e48f378364acee9", size = 27859058, upload-time = "2024-08-20T11:44:57.87Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/40/8c374710e99fd91d94e9a2885a9c6cecef5414cef44838781797819f2e27/vizdoom-1.2.4-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:c7daa5b1f45ba916b219713de7d80c35f235cec843b161ac080a0c8b4849eee2", size = 28050844, upload-time = "2024-08-20T11:45:00.674Z" },
+    { url = "https://files.pythonhosted.org/packages/58/7f/f81bd4f9f5bd26fa7bc7ccb3a59580a630cdbce3e74a7c3eec8d53e6a00c/vizdoom-1.2.4-cp312-cp312-win_amd64.whl", hash = "sha256:cff1ae7c6d728958e297272b7357060906f59962838790bc82103ed377414786", size = 15475865, upload-time = "2024-08-20T10:49:05.243Z" },
 ]
 
 [[package]]
