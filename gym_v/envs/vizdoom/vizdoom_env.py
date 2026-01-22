@@ -13,6 +13,149 @@ from gym_v import Env, Observation, get_logger
 logger = get_logger()
 
 
+# Scenario-specific descriptions explaining game objectives and rules
+SCENARIO_DESCRIPTIONS = {
+    "basic.cfg": dedent("""
+        ## Game
+        You are in a rectangular room. A monster stands on the opposite wall.
+
+        ## Objective
+        Shoot and kill the monster.
+
+        ## Actions
+        - MOVE_LEFT: Strafe left to aim
+        - MOVE_RIGHT: Strafe right to aim
+        - ATTACK: Fire your weapon
+    """).strip(),
+    "deadly_corridor.cfg": dedent("""
+        ## Game
+        Navigate through a corridor filled with monsters and obstacles.
+
+        ## Objective
+        Reach the end of the corridor while surviving enemy attacks.
+
+        ## Key Info
+        - You have limited HEALTH and AMMO
+        - Enemies will attack and damage you
+        - Episode ends if you die or reach the exit
+    """).strip(),
+    "defend_the_center.cfg": dedent("""
+        ## Game
+        You are in the center of a circular room. Monsters spawn and attack from all directions.
+
+        ## Objective
+        Survive as long as possible by killing monsters before they kill you.
+
+        ## Actions
+        - TURN_LEFT: Rotate view left
+        - TURN_RIGHT: Rotate view right
+        - ATTACK: Fire your weapon
+
+        ## Key Info
+        - Enemies come from all directions
+        - You have limited HEALTH and AMMO
+        - Episode ends when you die
+    """).strip(),
+    "defend_the_line.cfg": dedent("""
+        ## Game
+        You must defend your position from waves of approaching monsters.
+
+        ## Objective
+        Kill as many monsters as possible before they reach you.
+
+        ## Key Info
+        - Enemies approach from the front
+        - You have limited AMMO
+        - Episode ends when you die or time runs out
+    """).strip(),
+    "health_gathering.cfg": dedent("""
+        ## Game
+        You are in a room with health packs (green medkits) and poison vials (red/brown items).
+
+        ## Objective
+        Collect health packs to increase your HEALTH. Avoid poison vials.
+
+        ## Actions
+        - TURN_LEFT: Rotate view left
+        - TURN_RIGHT: Rotate view right
+        - MOVE_FORWARD: Move forward
+
+        ## Key Info
+        - Green items = health packs (good)
+        - Red/brown items = poison (bad)
+        - Episode ends after time limit
+    """).strip(),
+    "health_gathering_supreme.cfg": dedent("""
+        ## Game
+        Advanced health gathering with complex layout and more obstacles.
+
+        ## Objective
+        Collect health packs while navigating the environment and avoiding poison.
+
+        ## Key Info
+        - Green items = health packs (good)
+        - Red/brown items = poison (bad)
+        - More complex layout than basic health gathering
+    """).strip(),
+    "my_way_home.cfg": dedent("""
+        ## Game
+        You are in a maze-like environment with multiple interconnected rooms.
+
+        ## Objective
+        Find and enter the target room marked with a red vest/armor.
+
+        ## Actions
+        - TURN_LEFT: Rotate view left
+        - TURN_RIGHT: Rotate view right
+        - MOVE_FORWARD: Move forward
+        - MOVE_LEFT: Strafe left
+        - MOVE_RIGHT: Strafe right
+
+        ## Key Info
+        - Look for red vest/armor as the target
+        - Episode ends when you find the target room or time runs out
+    """).strip(),
+    "predict_position.cfg": dedent("""
+        ## Game
+        An enemy appears briefly, then disappears.
+
+        ## Objective
+        Predict where the enemy will reappear and shoot them.
+
+        ## Key Info
+        - Observe the enemy's initial position and movement
+        - The enemy will reappear after a brief period
+        - Shoot when the enemy reappears
+    """).strip(),
+    "take_cover.cfg": dedent("""
+        ## Game
+        Enemies shoot projectiles at you.
+
+        ## Objective
+        Survive as long as possible by taking cover behind obstacles.
+
+        ## Key Info
+        - Use walls and obstacles as cover
+        - Enemies will continuously shoot at you
+        - You have limited HEALTH
+        - Episode ends when you die
+    """).strip(),
+    "deathmatch.cfg": dedent("""
+        ## Game
+        Free-for-all deathmatch with multiple enemies in an arena.
+
+        ## Objective
+        Eliminate as many enemies as possible while surviving.
+
+        ## Key Info
+        - Multiple enemies will try to kill you
+        - You have limited HEALTH and AMMO
+        - Collect items and power-ups scattered in the arena
+        - Episode ends when you die or time runs out
+    """).strip(),
+}
+
+
 class ViZDoomGymVEnv(Env):
     """Wrapper for ViZDoom environments.
 
@@ -85,33 +228,44 @@ class ViZDoomGymVEnv(Env):
 
     @property
     def description(self) -> str:
+        # Get scenario-specific description
+        scenario_desc = SCENARIO_DESCRIPTIONS.get(
+            self._scenario,
+            dedent("""
+                ## Game Objective
+                Navigate and interact with the environment to achieve your objective.
+
+                ## Strategy
+                Observe the environment and use available controls to progress.
+            """).strip(),
+        )
+
+        # Combine scenario description with action format instructions
         return dedent(f"""
-            This is a ViZDoom game environment: {self._scenario}.
+            # ViZDoom: {self._scenario}
 
-            Available buttons: {self._button_names}
-            Game variables: {self._game_variable_names}
+            {scenario_desc}
 
-            ## Output Format
+            ## Available Controls
+            - Buttons: {self._button_names}
+            - Game Variables: {self._game_variable_names}
+
+            ## Action Format
             You must output ONLY the action string, nothing else. No explanation, no reasoning, just the action.
 
-            ## Valid Actions
+            **Valid Actions:**
             - Single button: {", ".join(self._button_names)}
-            - Combined buttons: Use "+" to press multiple buttons simultaneously
+            - Combined buttons: Use "+" to press multiple simultaneously (e.g., MOVE_LEFT+ATTACK)
             - No action: NOOP
 
-            ## Examples
-            - Move left: MOVE_LEFT
-            - Move right and attack: MOVE_RIGHT+ATTACK
-            - Turn left while moving forward: TURN_LEFT+MOVE_FORWARD
-            - Attack: ATTACK
-            - No action: NOOP
-
-            ## Your Response
-            Output only one action per step. Example valid responses:
-            MOVE_LEFT
+            **Example Responses:**
+            {self._button_names[0] if self._button_names else "MOVE_LEFT"}
             ATTACK
-            MOVE_FORWARD+ATTACK
+            {self._button_names[0]}+ATTACK
             NOOP
+
+            ## Your Response Format
+            Output exactly one action per step. No explanation, just the action string.
         """).strip()
 
     def reset(
