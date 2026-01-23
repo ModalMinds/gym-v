@@ -792,6 +792,34 @@ register(
     ),
 )
 
+
+register(
+    id="RLVE/Sudoku-v0",
+    entry_point="gym_v.envs.rlve.sudoku:RLVESudokuEnv",
+    max_episode_steps=100,  # Multi-turn: allow up to 100 moves
+    kwargs=dict(
+        max_n=3,
+        max_m=3,
+        sparsity=0.6,
+        cell_px=48,
+        padding=24,
+        num_players=1,
+    ),
+)
+
+register(
+    id="RLVE/Maze-v0",
+    entry_point="gym_v.envs.rlve.maze:RLVEMazeEnv",
+    max_episode_steps=200,  # Multi-turn: allow up to 200 steps
+    kwargs=dict(
+        n=10,
+        density=0.3,
+        cell_px=24,
+        padding=16,
+        num_players=1,
+    ),
+)
+
 # Game-RL Q&A environments (single-turn)
 register(
     id="GameRL/Snake-QA-v0",
