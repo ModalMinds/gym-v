@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from PIL import Image
@@ -18,8 +17,8 @@ logger = get_logger()
 class OfflineSingleTurnEnv(Env):
     """Single-turn QA environment backed by offline data.
 
-    Samples (image, text, answer) from an offline dataset.
-    Each episode presents one sample; the agent responds and receives a graded reward.
+    Multi-agent environment compatible with Ray RLlib API.
+    Each agent receives a different sample from the dataset in parallel.
 
     Args:
         datasource_type: Data source type (e.g., "jsonl")
@@ -27,7 +26,7 @@ class OfflineSingleTurnEnv(Env):
         grader: Grading function name (default: "exact_match")
         description: Custom environment description
         shuffle: Whether to shuffle samples each epoch
-        num_players: Number of players (default: 16)
+        num_players: Number of parallel agents (default: 16)
     """
 
     def __init__(
@@ -43,7 +42,7 @@ class OfflineSingleTurnEnv(Env):
         super().__init__(**kwargs)
 
         self.num_players = num_players
-        self._agent_ids = {f"agent_{i}" for i in range(num_players)}
+        self._agent_ids = [f"agent_{i}" for i in range(num_players)]
 
         self._source: DataSource = self._build_source(
             datasource_type, datasource_kwargs
@@ -61,9 +60,6 @@ class OfflineSingleTurnEnv(Env):
         # Each agent has its own sample
         self._current_samples: dict[str, OfflineSample] = {}
         self._current_indices: dict[str, int] = {}
-
-        # Thread pool for parallel grading
-        self._executor = ThreadPoolExecutor(max_workers=num_players)
 
     def _build_source(
         self, datasource_type: str, datasource_kwargs: dict[str, Any]
@@ -114,26 +110,6 @@ class OfflineSingleTurnEnv(Env):
 
         return obs_dict, info_dict
 
-    def _grade_single(
-        self, agent_id: str, action_str: str
-    ) -> tuple[str, float, dict[str, Any], Observation]:
-        """Grade a single agent's action. Used for parallel execution."""
-        sample = self._current_samples[agent_id]
-        reward, reward_extra_info = self._grader(action_str, sample.answer)
-
-        obs = Observation(
-            image=sample.image,
-            text=sample.text,
-            metadata=sample.metadata or {},
-        )
-        info = {
-            "index": self._current_indices[agent_id],
-            "oracle_answer": sample.answer,
-            "grader": self._grader_name,
-            **reward_extra_info,
-        }
-        return agent_id, reward, info, obs
-
     def inner_step(
         self, action: dict[str, str]
     ) -> tuple[
@@ -147,21 +123,29 @@ class OfflineSingleTurnEnv(Env):
         reward_dict = {}
         info_dict = {}
 
-        # Submit all grading tasks to thread pool
-        futures = [
-            self._executor.submit(self._grade_single, agent_id, action[agent_id])
-            for agent_id in self._agent_ids
-        ]
+        # Grade each agent's action
+        for agent_id in self._agent_ids:
+            sample = self._current_samples[agent_id]
+            reward, reward_extra_info = self._grader(action[agent_id], sample.answer)
 
-        # Collect results
-        for future in futures:
-            agent_id, reward, info, obs = future.result()
-            obs_dict[agent_id] = obs
+            obs_dict[agent_id] = Observation(
+                image=sample.image,
+                text=sample.text,
+                metadata=sample.metadata or {},
+            )
             reward_dict[agent_id] = reward
-            info_dict[agent_id] = info
+            info_dict[agent_id] = {
+                "index": self._current_indices[agent_id],
+                "oracle_answer": sample.answer,
+                "grader": self._grader_name,
+                **reward_extra_info,
+            }
 
+        # Single-turn environment: both terminated and truncated are True
+        # - terminated: task is complete (answered the question)
+        # - truncated: episode ends after one step (no more interactions)
         terminated = True
-        truncated = False
+        truncated = True
 
         return (
             obs_dict,
@@ -177,15 +161,15 @@ class OfflineSingleTurnEnv(Env):
             info_dict,
         )
 
-    def render(self) -> Image.Image | list[Image.Image] | None:
-        images = []
-        for agent_id in sorted(self._agent_ids):
-            sample = self._current_samples[agent_id]
-            if sample.image is not None:
-                images.append(sample.image)
-        return images
+    def render(self) -> list[Image.Image]:
+        """Return list of images for all agents (in agent_id order)."""
+        if not self._current_samples:
+            raise RuntimeError("no current samples, call reset() first")
 
-    def close(self) -> None:
-        """Clean up resources."""
-        self._executor.shutdown(wait=False)
-        super().close()
+        images = []
+        for agent_id in self._agent_ids:
+            sample = self._current_samples[agent_id]
+            if sample.image is None:
+                raise RuntimeError(f"agent {agent_id} has no image in current sample")
+            images.append(sample.image)
+        return images
