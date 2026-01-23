@@ -7,59 +7,42 @@ Reward API.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, MutableMapping
+from collections.abc import Mapping, MutableMapping
 from dataclasses import dataclass
 from importlib import import_module
+import pkgutil
 from typing import Any
 
 import torch
 
 from gym_v.rewards.base import BaseReward
-from gym_v.rewards.utils import _is_video_batch, _parse_device, _parse_dtype
-
-RewardFactory = type[BaseReward] | Callable[..., BaseReward]
-RewardRegistryValue = str | RewardFactory
-
-LOCAL_REWARD_REGISTRY: dict[str, RewardRegistryValue] = {
-    "geneval": "gym_v.rewards.geneval.geneval_reward:GenevalReward",
-}
+from gym_v.rewards.registry import REWARD_REGISTRY, register_reward
+from gym_v.rewards.utils import _parse_device, _parse_dtype
+from gym_v.rewards.geneval.geneval_reward import GenevalReward
 
 
-_LAZY_EXPORTS: dict[str, str] = {
-    "GenevalReward": "gym_v.rewards.geneval.geneval_reward:GenevalReward",
-}
+_AUTO_REGISTERED = False
 
 
-def _load_lazy_export(value: str):
-    module_path, sep, attr = value.partition(":")
-    if not sep:
-        raise ValueError(
-            f"Invalid export import string '{value}', expected 'module.path:AttrName'."
-        )
-    module = import_module(module_path)
-    export = getattr(module, attr)
-    return export
+def _auto_register_rewards() -> None:
+    global _AUTO_REGISTERED
+    if _AUTO_REGISTERED:
+        return
+    import gym_v.rewards as pkg
 
-
-def _load_reward_factory(value: RewardRegistryValue) -> RewardFactory:
-    if not isinstance(value, str):
-        return value
-    module_path, sep, attr = value.partition(":")
-    if not sep:
-        raise ValueError(
-            f"Invalid reward import string '{value}', expected 'module.path:AttrName'."
-        )
-    module = import_module(module_path)
-    factory = getattr(module, attr)
-    return factory
+    for module in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + "."):
+        if module.name.endswith("_reward"):
+            import_module(module.name)
+    _AUTO_REGISTERED = True
 
 
 def build_local_reward(name: str, **kwargs: Any) -> BaseReward:
-    if name not in LOCAL_REWARD_REGISTRY:
+    _auto_register_rewards()
+    if name not in REWARD_REGISTRY:
         raise ValueError(
-            f"Unknown reward '{name}'. Available: {sorted(LOCAL_REWARD_REGISTRY.keys())}"
+            f"Unknown reward '{name}'. Available: {sorted(REWARD_REGISTRY.keys())}"
         )
-    factory = _load_reward_factory(LOCAL_REWARD_REGISTRY[name])
+    factory = REWARD_REGISTRY[name]
     return factory(**kwargs)
 
 
@@ -97,7 +80,7 @@ def _build_reward(
     if dtype is not None:
         kwargs.setdefault("torch_dtype" if name == "deqa" else "dtype", dtype)
 
-    if name in LOCAL_REWARD_REGISTRY:
+    if name in REWARD_REGISTRY:
         if name == "editscore" and "config" not in kwargs:
             raise ValueError("editscore reward requires `config` in reward spec.")
         if name == "deqa":
@@ -181,15 +164,7 @@ class MultiScore:
             )
             self.components.append(_RewardComponent(name=name, reward=reward))
 
-    @staticmethod
-    def _is_video_batch(batch) -> bool:
-        return _is_video_batch(batch)
-
     def __call__(self, images, prompts=None, metadata=None):
-        is_video = self._is_video_batch(images)
-        if is_video:
-            raise ValueError("GenEval reward does not support video inputs.")
-
         # Keep inputs in their original format (tensor / numpy / PIL / list) and let each reward
         # implementation adapt via `rewards/utils.py`. This matches the legacy behavior more closely
         # (e.g. avoids an extra tensor->PIL->tensor quantization hop for CLIP-based rewards).
@@ -199,7 +174,7 @@ class MultiScore:
 
         for component in self.components:
             name = component.name
-            result = component.reward.score(
+            result = component.reward(
                 images_input, prompts=prompt_list, metadata=metadata
             )
             score_details[name] = result
@@ -213,38 +188,11 @@ def multi_score(
     return MultiScore(device=device, score_dict=score_dict)
 
 
-_LAZY_EXPORTS: dict[str, str] = {
-    "GenevalReward": "gym_v.rewards.geneval.geneval_reward:GenevalReward",
-}
-
-
-def _load_lazy_export(value: str):
-    module_path, sep, attr = value.partition(":")
-    if not sep:
-        raise ValueError(
-            f"Invalid export import string '{value}', expected 'module.path:AttrName'."
-        )
-    module = import_module(module_path)
-    export = getattr(module, attr)
-    return export
-
-
-def __getattr__(name: str):
-    if name in _LAZY_EXPORTS:
-        export = _load_lazy_export(_LAZY_EXPORTS[name])
-        globals()[name] = export
-        return export
-    raise AttributeError(name)
-
-
-def __dir__():
-    return sorted(list(globals().keys()) + list(_LAZY_EXPORTS.keys()))
-
-
 __all__ = [
+    "GenevalReward",
     "MultiScore",
     "multi_score",
-    "LOCAL_REWARD_REGISTRY",
     "build_local_reward",
-    *_LAZY_EXPORTS.keys(),
+    "register_reward",
+    "REWARD_REGISTRY",
 ]

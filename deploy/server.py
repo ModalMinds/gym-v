@@ -7,18 +7,17 @@ import json
 import os
 import time
 from typing import Any
-from urllib.parse import urlparse
 import urllib.request
 import uuid
 
 from fastapi import FastAPI, HTTPException
-import numpy as np
 from PIL import Image
 from ray import serve
-import torch
 
 from gym_v.rewards import multi_score
-from gym_v.rewards.base import RewardResult
+from gym_v.logger import get_logger
+
+logger = get_logger()
 
 
 @dataclass
@@ -29,6 +28,58 @@ class _ChatRequest:
     prompts: list[str]
     metadata: Any
 
+    def append_to_batch(
+        self,
+        flat_images: list[Any],
+        flat_prompts: list[str],
+        offsets: list[tuple[int, int, int, str]],
+        cursor: int,
+    ) -> int:
+        count = len(self.images)
+        flat_images.extend(self.images)
+        flat_prompts.extend(self.prompts)
+        offsets.append((self.index, cursor, cursor + count, self.model))
+        return cursor + count
+
+
+@dataclass
+class _ChatBatch:
+    requests: list[_ChatRequest]
+    flat_images: list[Any]
+    flat_prompts: list[str]
+    offsets: list[tuple[int, int, int, str]]
+    merged_metadata: dict[str, Any] | None
+
+    @classmethod
+    def from_requests(cls, requests: list[_ChatRequest]) -> "_ChatBatch":
+        flat_images: list[Any] = []
+        flat_prompts: list[str] = []
+        offsets: list[tuple[int, int, int, str]] = []
+        cursor = 0
+        for req in requests:
+            cursor = req.append_to_batch(flat_images, flat_prompts, offsets, cursor)
+        merged_metadata = _merge_metadata(requests)
+        return cls(
+            requests=requests,
+            flat_images=flat_images,
+            flat_prompts=flat_prompts,
+            offsets=offsets,
+            merged_metadata=merged_metadata,
+        )
+
+    @classmethod
+    def from_payloads(
+        cls, payloads: list[Any], outputs: list[dict[str, Any]]
+    ) -> "_ChatBatch | None":
+        normalized: list[_ChatRequest] = []
+        for idx, payload in enumerate(payloads):
+            try:
+                normalized.append(_parse_chat_request(payload, idx))
+            except Exception as exc:
+                outputs[idx] = {"error": str(exc)}
+        if not normalized:
+            return None
+        return cls.from_requests(normalized)
 
 def _as_list(value: Any) -> list[Any]:
     if value is None:
@@ -79,11 +130,6 @@ def _maybe_decode_base64(value: str) -> bytes | None:
     return decoded if _is_image_header(decoded) else None
 
 
-def _is_url(value: str) -> bool:
-    parsed = urlparse(value)
-    return parsed.scheme in {"http", "https"}
-
-
 def _fetch_url(url: str, *, timeout_s: float = 10.0) -> bytes:
     with urllib.request.urlopen(url, timeout=timeout_s) as resp:
         return resp.read()
@@ -94,47 +140,56 @@ def _read_file(path: str) -> bytes:
         return handle.read()
 
 
-def _normalize_image_value(value: Any, input_format: str | None) -> Any:
-    if not isinstance(value, str):
-        return value
-    if input_format == "base64":
-        return _decode_base64(value)
+def _load_images_from_urls(image_urls: list[str]) -> list[Image.Image]:
+    """Load images from data URLs, raw base64 strings, HTTP(S) URLs, or local paths."""
+    if not image_urls:
+        return []
 
-    decoded = _maybe_decode_base64(value)
-    if decoded is not None:
-        return decoded
+    images: list[Image.Image] = []
+    for idx, url in enumerate(image_urls):
+        try:
+            if url.startswith("data:image/"):
+                log_desc = f"data URI (length: {len(url)})"
+                logger.info("Loading image %d from %s", idx + 1, log_desc)
+                _, _, base64_data = url.partition(",")
+                img_data = base64.b64decode(base64_data)
+                image = Image.open(BytesIO(img_data)).convert("RGB")
+            elif url.startswith(("http://", "https://")):
+                log_desc = f"URL: {url[:80]}{'...' if len(url) > 80 else ''}"
+                logger.info("Downloading image %d from %s", idx + 1, log_desc)
+                img_data = _fetch_url(url)
+                image = Image.open(BytesIO(img_data)).convert("RGB")
+            else:
+                decoded = _maybe_decode_base64(url)
+                if decoded is not None:
+                    log_desc = f"raw base64 string (length: {len(url)})"
+                    logger.info("Loading image %d from %s", idx + 1, log_desc)
+                    image = Image.open(BytesIO(decoded)).convert("RGB")
+                else:
+                    path = os.path.expanduser(url)
+                    log_desc = f"local path: {path}"
+                    logger.info("Loading image %d from %s", idx + 1, log_desc)
+                    image = Image.open(path).convert("RGB")
+            images.append(image)
+            logger.info("Image %d loaded successfully: %s", idx + 1, image.size)
+        except Exception as exc:
+            error_url = f"<data of length {len(url)}>" if len(url) > 100 else url
+            logger.error("Failed to load image %d from %s: %s", idx + 1, error_url, exc)
+            raise RuntimeError(f"Failed to load image {idx + 1}: {exc}") from exc
 
-    if _is_url(value):
-        return _fetch_url(value)
-
-    path = os.path.expanduser(value)
-    if os.path.isfile(path):
-        return _read_file(path)
-
-    raise ValueError(f"Unsupported image string: {value}")
+    return images
 
 
-def _explode_batch(images: Any) -> list[Any]:
+def _normalize_images(images: Any) -> list[Any]:
     if isinstance(images, list | tuple):
-        return list(images)
-    if isinstance(images, bytes | bytearray | memoryview | str | Image.Image):
-        return [images]
-    if torch.is_tensor(images):
-        if images.dim() <= 3:
-            return [images]
-        return [images[i] for i in range(images.shape[0])]
-    if isinstance(images, np.ndarray):
-        if images.ndim <= 3:
-            return [images]
-        return [images[i] for i in range(images.shape[0])]
-    raise TypeError(f"Unsupported images type: {type(images)}")
-
-
-def _normalize_images(images: Any, input_format: str | None) -> list[Any]:
-    if isinstance(images, list | tuple):
-        normalized = [_normalize_image_value(item, input_format) for item in images]
-        return _explode_batch(normalized)
-    return _explode_batch(_normalize_image_value(images, input_format))
+        if not images:
+            return []
+        if not all(isinstance(item, str) for item in images):
+            raise TypeError("images must be a string or list of strings.")
+        return _load_images_from_urls(list(images))
+    if isinstance(images, str):
+        return _load_images_from_urls([images])
+    raise TypeError("images must be a string or list of strings.")
 
 
 def _bytes_to_pil(data: bytes) -> Image.Image | None:
@@ -175,6 +230,30 @@ def _normalize_metadata(value: Any) -> Any:
     return value
 
 
+def _parse_chat_request(payload: Any, index: int) -> _ChatRequest:
+    if not isinstance(payload, dict):
+        raise TypeError(f"Request payload must be dict, got {type(payload)}.")
+    messages = payload.get("messages")
+    images_raw, prompts = _extract_message_items(messages)
+    if not images_raw:
+        raise ValueError("No images found in messages.")
+
+    images = _normalize_images(images_raw)
+
+    metadata = payload.get("metadata")
+    if metadata is not None:
+        metadata = _normalize_metadata(metadata)
+
+    model = str(payload.get("model", "reward"))
+    return _ChatRequest(
+        index=index,
+        model=model,
+        images=images,
+        prompts=prompts,
+        metadata=metadata,
+    )
+
+
 def _merge_metadata(requests: list[_ChatRequest]) -> dict[str, Any] | None:
     items = [req.metadata for req in requests if isinstance(req.metadata, dict)]
     if not items:
@@ -212,8 +291,6 @@ def _merge_metadata(requests: list[_ChatRequest]) -> dict[str, Any] | None:
 def _slice_scores(scores: dict[str, Any], start: int, end: int) -> dict[str, Any]:
     sliced: dict[str, Any] = {}
     for key, values in scores.items():
-        if isinstance(values, RewardResult):
-            values = values.to_item_list()
         if isinstance(values, list):
             sliced[key] = values[start:end]
         else:
@@ -224,10 +301,7 @@ def _slice_scores(scores: dict[str, Any], start: int, end: int) -> dict[str, Any
 def _materialize_scores(scores: dict[str, Any]) -> dict[str, Any]:
     materialized: dict[str, Any] = {}
     for key, values in scores.items():
-        if isinstance(values, RewardResult):
-            materialized[key] = values.to_item_list()
-        else:
-            materialized[key] = values
+        materialized[key] = values
     return materialized
 
 
@@ -348,74 +422,21 @@ def build_reward_service(
         )
         async def chat_batch(self, requests: list[dict[str, Any]]):
             outputs: list[dict[str, Any]] = [{} for _ in requests]
-            normalized: list[_ChatRequest] = []
-
-            for idx, payload in enumerate(requests):
-                try:
-                    if not isinstance(payload, dict):
-                        raise TypeError(
-                            f"Request payload must be dict, got {type(payload)}."
-                        )
-                    messages = payload.get("messages")
-                    images_raw, prompts = _extract_message_items(messages)
-                    if not images_raw:
-                        raise ValueError("No images found in messages.")
-
-                    input_format = payload.get("input_format")
-                    images = _normalize_images(images_raw, input_format)
-                    if len(prompts) != len(images):
-                        if len(prompts) == 1 and len(images) > 1:
-                            prompts = prompts * len(images)
-                        else:
-                            raise ValueError(
-                                f"Expected {len(images)} prompts, got {len(prompts)}."
-                            )
-
-                    metadata = payload.get("metadata")
-                    if metadata is not None:
-                        metadata = _normalize_metadata(metadata)
-
-                    model = str(payload.get("model", "reward"))
-                    normalized.append(
-                        _ChatRequest(
-                            index=idx,
-                            model=model,
-                            images=images,
-                            prompts=prompts,
-                            metadata=metadata,
-                        )
-                    )
-                except Exception as exc:
-                    outputs[idx] = {"error": str(exc)}
-
-            if not normalized:
+            batch = _ChatBatch.from_payloads(requests, outputs)
+            if batch is None:
                 return outputs
-
             try:
-                flat_images: list[Any] = []
-                flat_prompts: list[str] = []
-                offsets: list[tuple[int, int, int, str]] = []
-                cursor = 0
-                for req in normalized:
-                    count = len(req.images)
-                    flat_images.extend(req.images)
-                    flat_prompts.extend(req.prompts)
-                    offsets.append((req.index, cursor, cursor + count, req.model))
-                    cursor += count
-
-                merged_metadata = _merge_metadata(normalized)
                 scores, _ = self.scorer(
-                    flat_images,
-                    prompts=flat_prompts,
-                    metadata=merged_metadata,
+                    batch.flat_images,
+                    prompts=batch.flat_prompts,
+                    metadata=batch.merged_metadata,
                 )
                 scores = _materialize_scores(scores)
-
-                for index, start, end, model in offsets:
+                for index, start, end, model in batch.offsets:
                     payload = _slice_scores(scores, start, end)
                     outputs[index] = _openai_response(model, payload)
             except Exception as exc:
-                for req in normalized:
+                for req in batch.requests:
                     outputs[req.index] = {"error": str(exc)}
 
             return outputs

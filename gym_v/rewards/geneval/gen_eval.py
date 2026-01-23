@@ -1,4 +1,3 @@
-from collections import defaultdict
 import json
 import os
 from pathlib import Path
@@ -416,41 +415,7 @@ def load_geneval(
     POSITION_THRESHOLD = 0.1
 
     @torch.no_grad()
-    def compute_geneval(images, metadatas, only_strict=False):
-        required_keys = [
-            "single_object",
-            "two_object",
-            "counting",
-            "colors",
-            "position",
-            "color_attr",
-        ]
-        scores = []
-        strict_rewards = []
-        grouped_strict_rewards = defaultdict(list)
-        rewards = []
-        grouped_rewards = defaultdict(list)
-        results = evaluate_image(images, metadatas, only_strict=only_strict)
-        for result in results:
-            strict_rewards.append(1.0 if result["strict_correct"] else 0.0)
-            scores.append(result["score"])
-            rewards.append(1.0 if result["correct"] else 0.0)
-            tag = result["tag"]
-            for key in required_keys:
-                if key != tag:
-                    grouped_strict_rewards[key].append(-10.0)
-                    grouped_rewards[key].append(-10.0)
-                else:
-                    grouped_strict_rewards[tag].append(
-                        1.0 if result["strict_correct"] else 0.0
-                    )
-                    grouped_rewards[tag].append(1.0 if result["correct"] else 0.0)
-        return (
-            scores,
-            rewards,
-            strict_rewards,
-            dict(grouped_rewards),
-            dict(grouped_strict_rewards),
-        )
+    def run_geneval(images, metadatas, only_strict=False):
+        return evaluate_image(images, metadatas, only_strict=only_strict)
 
-    return compute_geneval
+    return run_geneval

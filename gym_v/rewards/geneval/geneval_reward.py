@@ -4,11 +4,12 @@ from typing import Any
 
 import torch
 
-from gym_v.rewards.base import BaseReward, RewardResult
+from gym_v.rewards.base import BaseReward
 from gym_v.rewards.geneval.gen_eval import load_geneval
-from gym_v.rewards.utils import to_pil_list
+from gym_v.rewards.registry import register_reward
 
 
+@register_reward("geneval")
 class GenevalReward(BaseReward):
     """
     Local Geneval reward wrapper. Uses vendored gen_eval under rewards/local/geneval.
@@ -30,8 +31,7 @@ class GenevalReward(BaseReward):
             object_names_path=object_names_path,
         )
 
-    def score(self, images, prompts=None, metadata=None) -> RewardResult:
-        pil_images = to_pil_list(images)
+    def __call__(self, images, prompts=None, metadata=None):
         meta_datas = []
         only_strict = True
         if metadata:
@@ -41,13 +41,4 @@ class GenevalReward(BaseReward):
             else:
                 meta_datas = metadata
 
-        scores, rewards, strict_rewards, group_rewards, group_strict_rewards = (
-            self.inference_fn(pil_images, meta_datas, only_strict)
-        )
-        return RewardResult(
-            scores=scores,
-            rewards=rewards,
-            strict_rewards=strict_rewards,
-            group_rewards=group_rewards,
-            group_strict_rewards=group_strict_rewards,
-        )
+        return self.inference_fn(images, meta_datas, only_strict)
