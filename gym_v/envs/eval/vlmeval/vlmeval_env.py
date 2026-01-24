@@ -19,16 +19,32 @@ class VLMEvalEnv(Env):
     On step, it collects predictions, runs VLMEvalKit evaluation, and returns rewards.
     """
 
-    def __init__(self, dataset_name: str = "MMBench_DEV_EN", **kwargs):
+    def __init__(
+        self,
+        dataset_name: str = "MMBench_DEV_EN",
+        judge_kwargs: dict = None,
+        **kwargs,
+    ):
         super().__init__()
         self.dataset_name = dataset_name
         self.dataset = build_dataset(dataset_name)
         self.data = self.dataset.data
 
+        # Default judge kwargs
+        if judge_kwargs is None:
+            self.judge_kwargs = {"model": "exact_matching"}
+        else:
+            self.judge_kwargs = judge_kwargs
+
         # Determine agent IDs based on dataset size
         # We use the index column as the agent identifier suffix
         self.indices = self.data["index"].tolist()
         self._agent_ids = {f"agent_{i}" for i in self.indices}
+
+        # Create index to question mapping for evaluation
+        self.index2question = {
+            row["index"]: row.get("question", "") for _, row in self.data.iterrows()
+        }
 
         self.predictions = {}
 
@@ -93,32 +109,42 @@ class VLMEvalEnv(Env):
     def step(self, action_dict):
         # action_dict maps agent_id -> prediction string
 
-        # Collect predictions
-        current_predictions = {}
+        # Create a copy of the original data to ensure all metadata columns (A, B, C, answer, etc.) are present
+        # VLMEvalKit's evaluate function often requires these columns to be present in the input file
+        df_predictions = self.data.copy()
+
+        # Create a map from index to prediction
+        pred_map = {}
         for agent_id, pred in action_dict.items():
             idx = int(agent_id.split("_")[1])
-            current_predictions[idx] = pred
+            pred_map[idx] = pred
 
-        with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False) as tmp:
+        # Add prediction column
+        # Map predictions to the dataframe based on index
+        df_predictions["prediction"] = df_predictions["index"].map(pred_map)
+
+        # Use .xlsx suffix which is robustly handled by VLMEvalKit
+        with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
             tmp_file = tmp.name
 
         # Dump predictions to file
-        dump(current_predictions, tmp_file)
+        dump(df_predictions, tmp_file)
 
         # Run evaluation
-        judge_kwargs = {"model": "gym_v_agent"}
+        judge_kwargs = self.judge_kwargs
 
         # This is the "copy logic" part - calling the original evaluate
         metrics = self.dataset.evaluate(tmp_file, **judge_kwargs)
 
-        rewards = {f"agent_{k}": 0.0 for k in current_predictions}
+        rewards = {f"agent_{k}": 0.0 for k in action_dict.keys()}
+        # TODO: Parse metrics to populate rewards if needed (usually metrics is aggregate)
 
         if os.path.exists(tmp_file):
             os.remove(tmp_file)
 
         # All done in one step
-        terminated = {f"agent_{k}": True for k in current_predictions}
-        truncated = {f"agent_{k}": False for k in current_predictions}
+        terminated = {f"agent_{k}": True for k in action_dict.keys()}
+        truncated = {f"agent_{k}": False for k in action_dict.keys()}
         terminated["__all__"] = True
         truncated["__all__"] = False
 
