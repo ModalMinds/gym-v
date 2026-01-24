@@ -1613,3 +1613,11 @@ register(
         dataset_name="MMBench_DEV_EN",
     ),
 )
+
+# GenEval T2I environment
+register(
+    id="GenEval-v0",
+    entry_point="gym_v.envs.eval.t2ieval:GenevalEnv",
+    max_episode_steps=1,
+    kwargs=dict(),
+)
