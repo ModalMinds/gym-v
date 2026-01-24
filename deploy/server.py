@@ -14,8 +14,8 @@ from fastapi import FastAPI, HTTPException
 from PIL import Image
 from ray import serve
 
-from gym_v.rewards import multi_score
 from gym_v.logger import get_logger
+from services.rewards import multi_score
 
 logger = get_logger()
 
@@ -51,7 +51,7 @@ class _ChatBatch:
     merged_metadata: dict[str, Any] | None
 
     @classmethod
-    def from_requests(cls, requests: list[_ChatRequest]) -> "_ChatBatch":
+    def from_requests(cls, requests: list[_ChatRequest]) -> _ChatBatch:
         flat_images: list[Any] = []
         flat_prompts: list[str] = []
         offsets: list[tuple[int, int, int, str]] = []
@@ -70,7 +70,7 @@ class _ChatBatch:
     @classmethod
     def from_payloads(
         cls, payloads: list[Any], outputs: list[dict[str, Any]]
-    ) -> "_ChatBatch | None":
+    ) -> _ChatBatch | None:
         normalized: list[_ChatRequest] = []
         for idx, payload in enumerate(payloads):
             try:
@@ -80,6 +80,7 @@ class _ChatBatch:
         if not normalized:
             return None
         return cls.from_requests(normalized)
+
 
 def _as_list(value: Any) -> list[Any]:
     if value is None:

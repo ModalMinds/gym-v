@@ -4,9 +4,9 @@ from typing import Any
 
 import torch
 
-from gym_v.rewards.base import BaseReward
-from gym_v.rewards.geneval.gen_eval import load_geneval
-from gym_v.rewards.registry import register_reward
+from services.rewards.base import BaseReward
+from services.rewards.geneval.gen_eval import load_geneval
+from services.rewards.registry import register_reward
 
 
 @register_reward("geneval")

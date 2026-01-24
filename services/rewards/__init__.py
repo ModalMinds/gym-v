@@ -15,11 +15,10 @@ from typing import Any
 
 import torch
 
-from gym_v.rewards.base import BaseReward
-from gym_v.rewards.registry import REWARD_REGISTRY, register_reward
-from gym_v.rewards.utils import _parse_device, _parse_dtype
-from gym_v.rewards.geneval.geneval_reward import GenevalReward
-
+from services.rewards.base import BaseReward
+from services.rewards.geneval.geneval_reward import GenevalReward
+from services.rewards.registry import REWARD_REGISTRY, register_reward
+from services.rewards.utils import _parse_device, _parse_dtype
 
 _AUTO_REGISTERED = False
 
@@ -28,7 +27,7 @@ def _auto_register_rewards() -> None:
     global _AUTO_REGISTERED
     if _AUTO_REGISTERED:
         return
-    import gym_v.rewards as pkg
+    import services.rewards as pkg
 
     for module in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + "."):
         if module.name.endswith("_reward"):

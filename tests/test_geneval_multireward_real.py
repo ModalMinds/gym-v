@@ -29,7 +29,7 @@ else:
     _GENEVAL_IMPORT_ERROR = None
 
 try:
-    from gym_v.rewards import multi_score
+    from services.rewards import multi_score
 except Exception as exc:  # pragma: no cover - optional dependency
     multi_score = None
     _MULTISCORE_IMPORT_ERROR = exc
@@ -76,9 +76,7 @@ _METADATA_TEMPLATES = [
 class TestGenevalMultiRewardReal(unittest.TestCase):
     def setUp(self):
         if os.environ.get("RUN_GENEVAL_MULTI_REWARD_TEST") != "1":
-            self.skipTest(
-                "Set RUN_GENEVAL_MULTI_REWARD_TEST=1 to enable this test."
-            )
+            self.skipTest("Set RUN_GENEVAL_MULTI_REWARD_TEST=1 to enable this test.")
         if torch is None:
             self.skipTest(f"torch import failed: {_TORCH_IMPORT_ERROR}")
         if DiffusionPipeline is None:
@@ -106,7 +104,9 @@ class TestGenevalMultiRewardReal(unittest.TestCase):
         self.height = int(os.environ.get("DIFFUSION_HEIGHT", "256"))
         self.width = int(os.environ.get("DIFFUSION_WIDTH", "256"))
         self.seed = int(os.environ.get("DIFFUSION_SEED", "1234"))
-        self.only_strict = os.environ.get("GENEVAL_MULTI_REWARD_ONLY_STRICT", "1") != "0"
+        self.only_strict = (
+            os.environ.get("GENEVAL_MULTI_REWARD_ONLY_STRICT", "1") != "0"
+        )
 
         self.reward_device = _resolve_device(os.environ.get("GENEVAL_DEVICE"))
         if self.reward_device.startswith("cuda") and not torch.cuda.is_available():
@@ -129,7 +129,9 @@ class TestGenevalMultiRewardReal(unittest.TestCase):
             )
 
     def _build_prompts_and_metadata(self) -> tuple[list[str], list[dict[str, Any]]]:
-        if (self.dataset_path or self.dataset_root) and GenevalPromptDataset is not None:
+        if (
+            self.dataset_path or self.dataset_root
+        ) and GenevalPromptDataset is not None:
             dataset = GenevalPromptDataset(
                 dataset_root=self.dataset_root, file_path=self.dataset_path
             )
@@ -138,9 +140,7 @@ class TestGenevalMultiRewardReal(unittest.TestCase):
             return prompts, metadatas
 
         templates = _METADATA_TEMPLATES
-        metadatas = [
-            templates[idx % len(templates)] for idx in range(self.max_samples)
-        ]
+        metadatas = [templates[idx % len(templates)] for idx in range(self.max_samples)]
         prompts = [meta.get("prompt", "") for meta in metadatas]
         return prompts, metadatas
 

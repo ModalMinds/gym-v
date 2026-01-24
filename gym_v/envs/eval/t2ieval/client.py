@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import json
-import time
-import threading
+from collections.abc import Iterable
 from io import BytesIO
-from typing import Any, Iterable
+import json
+import threading
+import time
+from typing import Any
 
-import requests
 from PIL import Image
+import requests
 
 
 def ensure_list(value: list[Any] | None, size: int, fill: Any) -> list[Any]:
@@ -101,15 +102,13 @@ class RewardClient:
                     self.endpoint, json=payload, timeout=self.timeout_s
                 )
                 if response.status_code >= 400:
-                    raise RuntimeError(
-                        f"HTTP {response.status_code}: {response.text}"
-                    )
+                    raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
                 return response.json()
             except Exception as exc:
                 last_exc = exc
                 if attempt + 1 >= attempts:
                     raise
-                sleep_s = self.backoff_factor * (2 ** attempt)
+                sleep_s = self.backoff_factor * (2**attempt)
                 if sleep_s > 0:
                     time.sleep(sleep_s)
         raise last_exc or RuntimeError("Reward request failed")

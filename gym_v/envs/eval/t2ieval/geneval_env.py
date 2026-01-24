@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+from collections import defaultdict
 import json
 import os
-from collections import defaultdict
 from typing import Any
 
 from PIL import Image
@@ -18,7 +18,7 @@ from gym_v.envs.eval.t2ieval.client import (
     run_coroutine,
 )
 from gym_v.logger import get_logger
-from gym_v.rewards.utils import to_pil_list
+from gym_v.utils.image import to_pil_list
 
 logger = get_logger()
 
@@ -131,13 +131,14 @@ def _preprocess_geneval_payload(
 def collect_geneval_results(responses: list[dict[str, Any]]) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     for response in responses:
-        item_results = parse_openai_payload(response)['geneval']
+        item_results = parse_openai_payload(response)["geneval"]
         if len(item_results) != 1:
             raise ValueError(
                 f"Expected 1 geneval result per request, got {len(item_results)}."
             )
         results.append(item_results[0])
     return results
+
 
 def geneval_score_async(
     *,
@@ -174,7 +175,7 @@ def geneval_score_async(
                 model=model,
             )
             for image, prompt, metadata in zip(
-                images_list, prompts_list, metadatas_list
+                images_list, prompts_list, metadatas_list, strict=False
             )
         ]
         responses = await client.request_many(payloads)
