@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 
+from dotenv import load_dotenv
 import pandas as pd
 from vlmeval.dataset import build_dataset
 from vlmeval.smp import dump
@@ -11,7 +12,8 @@ from gym_v.envs.eval.vlmeval.vlmeval_env import VLMEvalEnv
 
 class TestVLMEvalEnv(unittest.TestCase):
     def setUp(self):
-        pass
+        # Load environment variables from .env file if it exists
+        load_dotenv()
 
     def _run_consistency_test(self, dataset_name):
         print(f"\n{'='*20}\nTesting dataset: {dataset_name}\n{'='*20}")
@@ -121,7 +123,6 @@ class TestVLMEvalEnv(unittest.TestCase):
         datasets_to_test = [
             "MMBench_DEV_EN",  # Typical MCQ, simple metrics
             "MMMU_DEV_VAL",  # Complex MCQ, DataFrame metrics, requires strict column format
-            # "MathVista_MINI", # Often requires specific judge or has complex evaluation
         ]
 
         for dataset in datasets_to_test:
