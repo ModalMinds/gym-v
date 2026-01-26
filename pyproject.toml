@@ -44,6 +44,11 @@ stable-retro = [
 pettingzoo = [
     "pettingzoo[classic]>=1.25.0",
 ]
+browsergym = [
+    "browsergym-core>=0.14.3",
+    "browsergym-miniwob>=0.14.3",
+    "playwright>=1.44.0",
+]
 
 [dependency-groups]
 dev = [

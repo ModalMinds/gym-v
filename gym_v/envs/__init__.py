@@ -1608,3 +1608,44 @@ register(
     max_episode_steps=1,
     kwargs=dict(),
 )
+
+# BrowserGym MiniWoB environments
+register(
+    id="BrowserGym/ClickTest-v0",
+    entry_point="gym_v.envs.miniwob.click_test:MiniWoBClickTestEnv",
+    max_episode_steps=5,
+    kwargs=dict(
+        headless=True,
+        num_players=1,
+    ),
+)
+
+register(
+    id="BrowserGym/LoginUser-v0",
+    entry_point="gym_v.envs.miniwob.login_user:MiniWoBLoginUserEnv",
+    max_episode_steps=10,
+    kwargs=dict(
+        headless=True,
+        num_players=1,
+    ),
+)
+
+register(
+    id="BrowserGym/ClickButton-v0",
+    entry_point="gym_v.envs.miniwob.click_button:MiniWoBClickButtonEnv",
+    max_episode_steps=5,
+    kwargs=dict(
+        headless=True,
+        num_players=1,
+    ),
+)
+
+register(
+    id="BrowserGym/ChooseList-v0",
+    entry_point="gym_v.envs.miniwob.choose_list:MiniWoBChooseListEnv",
+    max_episode_steps=10,
+    kwargs=dict(
+        headless=True,
+        num_players=1,
+    ),
+)
