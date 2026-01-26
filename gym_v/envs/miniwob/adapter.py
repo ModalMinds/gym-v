@@ -53,6 +53,7 @@ class MiniWoBAdapter(Env):
         )
         self._agent_ids = {"agent_0"}
         self.num_players = num_players
+        self._current_goal = ""  # Store current goal for description
 
     @property
     def description(self) -> str:
@@ -68,17 +69,21 @@ class MiniWoBAdapter(Env):
             with_long_description=False, with_examples=True
         )
 
+        goal_text = f"Goal: {self._current_goal}" if self._current_goal else "Goal: (will be shown after reset)"
+
         return f"""MiniWoB Task: {self._task_name}
 
 You are interacting with a web page to complete a task.
-The specific goal will be shown in each observation.
+
+{goal_text}
 
 Available Actions:
 {action_desc}
 
 Notes:
 - Elements are identified by 'bid' (browser ID) attributes
-- Use the bid from the observation to interact with specific elements
+- The observation text shows all visible element IDs you can interact with
+- Use these element IDs in your actions
 - Actions use Python function call syntax
 - Multiple actions can be chained with newlines
 
@@ -91,6 +96,8 @@ Example action sequences:
 
     def reset(self, **kwargs):
         obs, info = self._env.reset(**kwargs)
+        # Update current goal for description
+        self._current_goal = obs.get("goal", obs.get("last_action_error", ""))
         return {"agent_0": self._to_gym_v_obs(obs)}, info
 
     def inner_step(self, actions):
@@ -101,6 +108,9 @@ Example action sequences:
         """
         action = actions["agent_0"]
         obs, reward, terminated, truncated, info = self._env.step(action)
+
+        # Update current goal for description
+        self._current_goal = obs.get("goal", obs.get("last_action_error", ""))
 
         agent_id = "agent_0"
         return (
@@ -119,21 +129,16 @@ Example action sequences:
         """Convert BrowserGym observation to gym-v Observation format.
 
         Returns observation with:
-        - image: Screenshot of the web page
-        - text: Goal + list of all visible element IDs
-        - metadata: Raw BrowserGym observation
+        - image: Screenshot of the web page (includes goal text at top)
+        - text: List of all visible element IDs
+        - metadata: Raw BrowserGym observation (includes goal)
         """
         # Extract screenshot from base64 data URL
         screenshot_b64 = bg_obs["screenshot"].split(",")[1]
         image = Image.open(BytesIO(base64.b64decode(screenshot_b64)))
 
-        # Extract goal text
-        goal = bg_obs.get("goal", bg_obs.get("last_action_error", ""))
-
-        # Build observation text with goal
-        obs_text = f"Goal: {goal}"
-
-        # Add ALL visible element IDs (no truncation)
+        # Build observation text with ALL visible element IDs (no truncation)
+        obs_text = ""
         if "extra_element_properties" in bg_obs:
             visible_elements = []
             for bid, props in bg_obs["extra_element_properties"].items():
@@ -141,7 +146,11 @@ Example action sequences:
                     visible_elements.append(bid)
 
             if visible_elements:
-                obs_text += f"\n\nVisible elements: {', '.join(visible_elements)}"
+                obs_text = f"Visible elements: {', '.join(visible_elements)}"
+            else:
+                obs_text = "Visible elements: (none)"
+        else:
+            obs_text = "Visible elements: (none)"
 
         return Observation(
             image=image,
