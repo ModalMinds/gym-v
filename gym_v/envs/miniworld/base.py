@@ -7,6 +7,7 @@ from textwrap import dedent
 from typing import Any
 
 import gymnasium as gym
+import miniworld  # noqa: F401 - Required to register MiniWorld environments
 import numpy as np
 from PIL import Image
 
@@ -73,8 +74,8 @@ class MiniWorldBaseEnv(Env):
         self._miniworld_env = gym.make(
             env_id,
             render_mode="rgb_array",
-            width=obs_width,
-            height=obs_height,
+            obs_width=obs_width,
+            obs_height=obs_height,
             **miniworld_kwargs,
         )
 
@@ -160,9 +161,16 @@ class MiniWorldBaseEnv(Env):
         """Reset the environment."""
         super().reset(seed=seed, options=options)
 
-        obs_array, info = self._miniworld_env.reset(seed=seed, options=options)
+        obs_data, info = self._miniworld_env.reset(seed=seed, options=options)
 
         logger.info(f"Reset {self._env_id}")
+
+        # Some environments (e.g., Sign) return a dict observation
+        # Extract the image array from dict or use directly
+        if isinstance(obs_data, dict):
+            obs_array = obs_data.get("obs", obs_data.get("image", obs_data))
+        else:
+            obs_array = obs_data
 
         # Convert numpy array to PIL Image
         obs_image = Image.fromarray(obs_array)
@@ -193,7 +201,12 @@ class MiniWorldBaseEnv(Env):
         if action_str not in ACTION_MAP:
             logger.warning(f"Invalid action: {action_str}")
             # Return current state with zero reward
-            obs_array = self._miniworld_env.unwrapped.render_obs()
+            obs_data = self._miniworld_env.unwrapped.render_obs()
+            # Handle dict observations (e.g., Sign environment)
+            if isinstance(obs_data, dict):
+                obs_array = obs_data.get("obs", obs_data.get("image", obs_data))
+            else:
+                obs_array = obs_data
             obs_image = Image.fromarray(obs_array)
             obs_text = f"Current State:\n{self._get_state_text()}"
             obs = Observation(image=obs_image, text=obs_text)
@@ -216,9 +229,15 @@ class MiniWorldBaseEnv(Env):
         action_int = ACTION_MAP[action_str]
 
         # Execute action in MiniWorld
-        obs_array, reward, terminated, truncated, info = self._miniworld_env.step(
+        obs_data, reward, terminated, truncated, info = self._miniworld_env.step(
             action_int
         )
+
+        # Handle dict observations (e.g., Sign environment)
+        if isinstance(obs_data, dict):
+            obs_array = obs_data.get("obs", obs_data.get("image", obs_data))
+        else:
+            obs_array = obs_data
 
         # Convert observation
         obs_image = Image.fromarray(obs_array)
