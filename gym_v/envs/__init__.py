@@ -1611,29 +1611,8 @@ register(
 
 # MiniWoB environments (from BrowserGym)
 # MiniWoB++ is a benchmark suite of 125 web interaction tasks
-# These are 4 beginner-friendly tasks for initial integration
-MINIWOB_TASKS = {
-    "click-test": {
-        "max_steps": 5,
-        "actions": ["bid", "coord"],
-        "description": "Click on a single button",
-    },
-    "click-button": {
-        "max_steps": 5,
-        "actions": ["bid", "coord"],
-        "description": "Click on a specific button in a form",
-    },
-    "login-user": {
-        "max_steps": 10,
-        "actions": ["bid"],
-        "description": "Enter username/password and login",
-    },
-    "choose-list": {
-        "max_steps": 10,
-        "actions": ["bid"],
-        "description": "Choose an item from a dropdown list",
-    },
-}
+# All tasks are registered automatically from the tasks configuration
+from gym_v.envs.miniwob.tasks import MINIWOB_TASKS
 
 for task_name, config in MINIWOB_TASKS.items():
     # Convert task-name to TaskName format for environment ID
