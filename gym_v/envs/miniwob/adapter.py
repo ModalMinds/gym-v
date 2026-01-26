@@ -93,16 +93,22 @@ Example action sequences:
         obs, info = self._env.reset(**kwargs)
         return {"agent_0": self._to_gym_v_obs(obs)}, info
 
-    def step(self, actions):
+    def inner_step(self, actions):
+        """Execute one step in the environment.
+
+        This implements the actual step logic while the base class `step` method
+        handles episode step counting and automatic truncation.
+        """
         action = actions["agent_0"]
         obs, reward, terminated, truncated, info = self._env.step(action)
 
+        agent_id = "agent_0"
         return (
-            {"agent_0": self._to_gym_v_obs(obs)},
-            {"agent_0": reward},
-            {"agent_0": terminated},
-            {"agent_0": truncated},
-            {"agent_0": info},
+            {agent_id: self._to_gym_v_obs(obs)},
+            {agent_id: reward},
+            {agent_id: terminated, "__all__": terminated},
+            {agent_id: truncated, "__all__": truncated},
+            {agent_id: info},
         )
 
     def close(self):
