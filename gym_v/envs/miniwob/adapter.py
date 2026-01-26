@@ -56,12 +56,12 @@ class MiniWoBAdapter(Env):
 
     @property
     def description(self) -> str:
-        """Return task description and action format.
+        """Return task description and available actions.
 
-        Provides a concise description of:
-        1. What the task is
-        2. Available actions and their format
-        3. How to reference elements
+        This provides static information about:
+        1. Task name and type
+        2. Available actions with signatures and examples
+        3. How to reference and interact with elements
         """
         # Get action descriptions from HighLevelActionSet
         action_desc = self._action_set.describe(
@@ -70,15 +70,23 @@ class MiniWoBAdapter(Env):
 
         return f"""MiniWoB Task: {self._task_name}
 
-Complete the goal shown in the observation by interacting with web elements.
+You are interacting with a web page to complete a task.
+The specific goal will be shown in each observation.
 
 Available Actions:
 {action_desc}
 
 Notes:
 - Elements are identified by 'bid' (browser ID) attributes
+- Use the bid from the observation to interact with specific elements
 - Actions use Python function call syntax
 - Multiple actions can be chained with newlines
+
+Example action sequences:
+  click('a5')
+  fill('username', 'john')
+  fill('password', 'secret123')
+  click('login_button')
 """
 
     def reset(self, **kwargs):
@@ -102,7 +110,13 @@ Notes:
             self._env.close()
 
     def _to_gym_v_obs(self, bg_obs) -> Observation:
-        """Convert BrowserGym observation to gym-v Observation format."""
+        """Convert BrowserGym observation to gym-v Observation format.
+
+        Returns observation with:
+        - image: Screenshot of the web page
+        - text: Goal + list of all visible element IDs
+        - metadata: Raw BrowserGym observation
+        """
         # Extract screenshot from base64 data URL
         screenshot_b64 = bg_obs["screenshot"].split(",")[1]
         image = Image.open(BytesIO(base64.b64decode(screenshot_b64)))
@@ -110,10 +124,10 @@ Notes:
         # Extract goal text
         goal = bg_obs.get("goal", bg_obs.get("last_action_error", ""))
 
-        # Build observation text with goal and available element IDs
+        # Build observation text with goal
         obs_text = f"Goal: {goal}"
 
-        # Add visible element IDs to help with action selection
+        # Add ALL visible element IDs (no truncation)
         if "extra_element_properties" in bg_obs:
             visible_elements = []
             for bid, props in bg_obs["extra_element_properties"].items():
@@ -121,11 +135,7 @@ Notes:
                     visible_elements.append(bid)
 
             if visible_elements:
-                # Limit to first 20 to avoid token overflow
-                elements_str = ", ".join(visible_elements[:20])
-                if len(visible_elements) > 20:
-                    elements_str += f" (and {len(visible_elements) - 20} more)"
-                obs_text += f"\n\nVisible elements: {elements_str}"
+                obs_text += f"\n\nVisible elements: {', '.join(visible_elements)}"
 
         return Observation(
             image=image,
