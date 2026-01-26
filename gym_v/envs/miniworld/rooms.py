@@ -20,9 +20,14 @@ class MiniWorldFourRoomsEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the four connected rooms to find and reach "
-            "the goal. Explore rooms by moving through doorways and use "
-            "turns to orient yourself in each space."
+            "GOAL: Find and reach the RED BOX hidden somewhere in the four connected rooms. "
+            "You are in a layout with FOUR ROOMS connected by DOORWAYS. The red box is located in one of these rooms. "
+            "STRATEGY: (1) EXPLORE your current room by turning to scan for the red box or doorways to other rooms, "
+            "(2) Look for DOORWAYS (openings in walls) that connect rooms to each other, "
+            "(3) Move forward through doorways to enter adjacent rooms, "
+            "(4) Systematically check each of the four rooms by navigating through doorways, "
+            "(5) When you find the red box, move forward to reach it. "
+            "SUCCESS: You win when you reach the red box. You may need to explore multiple rooms through doorways before finding it."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -44,9 +49,14 @@ class MiniWorldThreeRoomsEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the three connected rooms to find and reach "
-            "the goal. Move through doorways to explore each room and "
-            "locate the target."
+            "GOAL: Find and reach the RED BOX hidden somewhere in the three connected rooms. "
+            "You are in a layout with THREE ROOMS connected by DOORWAYS. The red box is located in one of these rooms. "
+            "STRATEGY: (1) EXPLORE your current room by turning to scan for the red box or doorways to other rooms, "
+            "(2) Look for DOORWAYS (openings in walls) that connect rooms to each other, "
+            "(3) Move forward through doorways to enter adjacent rooms, "
+            "(4) Systematically check each of the three rooms by navigating through doorways, "
+            "(5) When you find the red box, move forward to reach it. "
+            "SUCCESS: You win when you reach the red box. You may need to explore multiple rooms before finding it."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -68,9 +78,14 @@ class MiniWorldRoomObjectsEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate to the goal while avoiding objects in the room. "
-            "The room contains various objects that block direct paths, "
-            "requiring you to navigate around them to reach the goal."
+            "GOAL: Reach the RED BOX in this room filled with obstacles. "
+            "You are in a single room containing the red box (your target) and various OBJECTS that act as obstacles blocking direct paths. "
+            "STRATEGY: (1) TURN to scan the room and locate both the red box and the obstacle objects, "
+            "(2) Identify objects blocking your path (boxes, furniture, or other items you cannot walk through), "
+            "(3) Plan a path around the obstacles to reach the red box, "
+            "(4) Turn and move forward to navigate around obstacles, adjusting your direction as needed, "
+            "(5) Keep moving toward the red box while avoiding collisions with obstacles. "
+            "SUCCESS: You win when you reach the red box. The cluttered room requires careful path planning to avoid obstacles."
         )
 
     def get_available_actions(self) -> list[str]:

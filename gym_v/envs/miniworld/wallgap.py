@@ -20,9 +20,14 @@ class MiniWorldWallGapEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Find the gap in the wall and navigate through it to reach the "
-            "goal. Explore along the wall to locate the opening, then "
-            "carefully navigate through the gap to the other side."
+            "GOAL: Find and navigate through the GAP in the wall to reach the goal on the other side. "
+            "There is a WALL blocking your path with a GAP (opening) somewhere in it. The gap may not be visible from your starting position. "
+            "STRATEGY: (1) EXPLORE by turning left or right to scan along the wall and find where the gap is located, "
+            "(2) Move forward along the wall if needed to get a better view of different sections, "
+            "(3) Once you locate the gap, POSITION yourself to face the opening directly, "
+            "(4) Carefully WALK THROUGH the gap by moving forward, "
+            "(5) Continue to the other side of the wall. "
+            "SUCCESS: You win when you successfully pass through the gap to the other side. The gap requires exploration and precise navigation."
         )
 
     def get_available_actions(self) -> list[str]:

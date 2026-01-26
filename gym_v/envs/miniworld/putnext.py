@@ -20,10 +20,16 @@ class MiniWorldPutNextEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Pick up a box and place it next to the target box. First, "
-            "navigate to a movable box and use pickup. Then navigate to "
-            "the target box and use drop to place your box next to it. "
-            "Use done when the task is complete."
+            "GOAL: Pick up a movable box and place it directly next to the TARGET BOX. "
+            "The environment contains at least two boxes: one or more movable boxes you can pick up, and one target box. "
+            "STRATEGY: (1) EXPLORE by turning and moving to locate a movable box (not the target), "
+            "(2) Walk up close to the movable box until you're standing directly next to it, "
+            "(3) Use the PICKUP action to pick up the box (you'll now be carrying it), "
+            "(4) While carrying the box, navigate to find the TARGET BOX, "
+            "(5) Position yourself right next to the target box, "
+            "(6) Use the DROP action to place your carried box on the ground next to the target box, "
+            "(7) Use the DONE action to signal task completion. "
+            "SUCCESS: You win when you've placed a movable box directly adjacent to the target box and called done."
         )
 
     def get_available_actions(self) -> list[str]:

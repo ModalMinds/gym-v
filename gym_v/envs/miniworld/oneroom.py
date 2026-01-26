@@ -20,8 +20,12 @@ class MiniWorldOneRoomEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate across the room to reach the goal. Turn to orient "
-            "yourself toward the goal and move forward to reach it."
+            "GOAL: Reach the RED BOX located somewhere in this single room. "
+            "You are standing in an open room with four walls. The red box is placed somewhere on the floor. "
+            "STRATEGY: (1) TURN left or right to scan the room and locate the red box, "
+            "(2) Once you spot the red box, turn to face it directly, "
+            "(3) Move forward repeatedly to walk straight toward the red box until you reach it. "
+            "SUCCESS: You win when you reach the red box. The box may not be visible from your starting position, so you may need to turn around first."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -42,9 +46,13 @@ class MiniWorldOneRoomS6Env(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate across the 6x6 room to reach the goal. The larger "
-            "room size requires careful orientation and efficient path "
-            "planning to reach the goal."
+            "GOAL: Reach the RED BOX located somewhere in this large 6x6 room. "
+            "You are standing in a large, open room (6x6 units). The red box is placed somewhere on the floor. "
+            "STRATEGY: (1) TURN left or right to scan the room and locate the red box, "
+            "(2) Due to the larger room size, the box might be quite far away, "
+            "(3) Once you spot it, turn to face it directly and move forward repeatedly, "
+            "(4) Keep moving forward until you reach the box. "
+            "SUCCESS: You win when you reach the red box. The larger room means longer travel distances."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -65,9 +73,13 @@ class MiniWorldOneRoomS6FastEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate across the 6x6 room to reach the goal. Movement is "
-            "faster in this variant, requiring quick orientation and "
-            "responsive navigation."
+            "GOAL: Reach the RED BOX located somewhere in this large 6x6 room. "
+            "You are in a large, open room (6x6 units) with FASTER MOVEMENT SPEED than normal. "
+            "STRATEGY: (1) TURN left or right to quickly scan the room and locate the red box, "
+            "(2) Once you spot it, turn to face it directly, "
+            "(3) Move forward repeatedly to walk toward the box (movement is faster than normal), "
+            "(4) The increased speed makes you cover ground quickly but requires responsive adjustments. "
+            "SUCCESS: You win when you reach the red box."
         )
 
     def get_available_actions(self) -> list[str]:

@@ -20,10 +20,13 @@ class MiniWorldMazeEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the maze to find and reach the goal. "
-            "Use turns to explore corridors and move forward to progress "
-            "through the maze. Remember paths you've taken to avoid "
-            "getting lost."
+            "GOAL: Find and reach the RED BOX hidden somewhere in the maze. "
+            "You are inside a maze with multiple corridors and dead ends. The red box could be anywhere. "
+            "STRATEGY: (1) EXPLORE systematically by turning left or right at intersections to check each path, "
+            "(2) Move forward down corridors, backing out of dead ends when you hit walls, "
+            "(3) Remember which paths you've already explored to avoid revisiting the same areas, "
+            "(4) Continue exploring until you find the red box. "
+            "SUCCESS: You win when you reach the red box. The maze is procedurally generated, so the solution differs each time."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -44,9 +47,13 @@ class MiniWorldMazeS2Env(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the 2x2 maze to find and reach the goal. "
-            "This smaller maze requires basic navigation and exploration "
-            "to locate the goal position."
+            "GOAL: Find and reach the RED BOX hidden in this compact 2x2 maze. "
+            "You are inside a small maze (2x2 grid of rooms). The red box is hidden in one of the rooms. "
+            "STRATEGY: (1) Turn left or right to explore each corridor systematically, "
+            "(2) Move forward to navigate through the maze, "
+            "(3) When you hit a dead end, turn around and try a different path, "
+            "(4) The small size means fewer paths to check. "
+            "SUCCESS: You win when you reach the red box."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -67,9 +74,13 @@ class MiniWorldMazeS3Env(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the 3x3 maze to find and reach the goal. "
-            "This larger maze requires systematic exploration and good "
-            "spatial memory to navigate efficiently."
+            "GOAL: Find and reach the RED BOX hidden in this 3x3 maze. "
+            "You are inside a medium-sized maze (3x3 grid of rooms) with more corridors and intersections than the smaller versions. "
+            "STRATEGY: (1) Systematically explore by choosing a direction at each intersection (e.g., always try right first), "
+            "(2) Move forward through corridors, turning when you encounter walls or intersections, "
+            "(3) Keep mental track of areas you've explored to avoid wasting time revisiting them, "
+            "(4) The larger size requires more careful exploration than the 2x2 version. "
+            "SUCCESS: You win when you reach the red box."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -90,9 +101,13 @@ class MiniWorldMazeS3FastEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the 3x3 maze to find and reach the goal. "
-            "Movement is faster in this variant, requiring quick decisions "
-            "and responsive navigation."
+            "GOAL: Find and reach the RED BOX hidden in this 3x3 maze. "
+            "You are inside a medium-sized maze (3x3 grid) with FASTER MOVEMENT SPEED than normal. "
+            "STRATEGY: (1) Explore systematically, but make decisions quickly due to the faster pace, "
+            "(2) Move forward through corridors, turning at intersections to explore each path, "
+            "(3) Be ready to react quickly when you spot the red box or need to change direction, "
+            "(4) The increased speed makes navigation feel more responsive but requires quicker decision-making. "
+            "SUCCESS: You win when you reach the red box."
         )
 
     def get_available_actions(self) -> list[str]:

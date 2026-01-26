@@ -20,9 +20,13 @@ class MiniWorldTMazeEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the T-shaped maze to find the goal. Move "
-            "forward to the T-junction, then decide whether to turn left "
-            "or right to find and reach the goal location."
+            "GOAL: Find and reach the RED BOX located in one of the branches of this T-shaped maze. "
+            "You are at the bottom of a T-SHAPED corridor. The maze has a vertical hallway leading to a T-junction, where it splits into left and right branches. The red box is in either the left OR right branch. "
+            "STRATEGY: (1) Move forward down the initial corridor toward the T-junction, "
+            "(2) When you reach the junction, you must CHOOSE: turn left or turn right, "
+            "(3) Explore the chosen branch by moving forward to see if the red box is there, "
+            "(4) If the red box is not in that branch, backtrack to the junction and try the other branch. "
+            "SUCCESS: You win when you reach the red box. The goal location varies, so you may need to explore both branches."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -44,9 +48,12 @@ class MiniWorldTMazeLeftEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the T-shaped maze to reach the goal on the "
-            "left branch. Move forward to the junction, then turn left and "
-            "continue forward to reach the goal."
+            "GOAL: Reach the RED BOX located in the LEFT BRANCH of this T-shaped maze. "
+            "You are at the bottom of a T-SHAPED corridor. The maze has a vertical hallway leading to a T-junction. The red box is specifically in the LEFT branch. "
+            "STRATEGY: (1) Move forward down the initial corridor toward the T-junction, "
+            "(2) When you reach the junction, TURN LEFT, "
+            "(3) Move forward down the left corridor to reach the red box. "
+            "SUCCESS: You win when you reach the red box in the left branch. In this variant, the goal is always on the left."
         )
 
     def get_available_actions(self) -> list[str]:
@@ -68,9 +75,12 @@ class MiniWorldTMazeRightEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the T-shaped maze to reach the goal on the "
-            "right branch. Move forward to the junction, then turn right "
-            "and continue forward to reach the goal."
+            "GOAL: Reach the RED BOX located in the RIGHT BRANCH of this T-shaped maze. "
+            "You are at the bottom of a T-SHAPED corridor. The maze has a vertical hallway leading to a T-junction. The red box is specifically in the RIGHT branch. "
+            "STRATEGY: (1) Move forward down the initial corridor toward the T-junction, "
+            "(2) When you reach the junction, TURN RIGHT, "
+            "(3) Move forward down the right corridor to reach the red box. "
+            "SUCCESS: You win when you reach the red box in the right branch. In this variant, the goal is always on the right."
         )
 
     def get_available_actions(self) -> list[str]:

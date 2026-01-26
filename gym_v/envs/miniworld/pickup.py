@@ -20,10 +20,15 @@ class MiniWorldPickupObjectsEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate the environment to find and pick up boxes of the "
-            "target color. Use turns to look around, move forward or back "
-            "to navigate, and use pickup when standing next to a target box. "
-            "Identify the correct color before picking up objects."
+            "GOAL: Find and pick up ALL boxes that match the TARGET COLOR. "
+            "The environment contains multiple colored boxes scattered around. You need to collect only the boxes of a specific target color. "
+            "STRATEGY: (1) IDENTIFY the target color you need to collect (this will be specified), "
+            "(2) EXPLORE by turning left or right to scan for boxes, moving forward or backward to navigate, "
+            "(3) When you spot a box, check its color visually, "
+            "(4) If it matches the target color, walk up close to it until you're standing directly next to it, "
+            "(5) Use the PICKUP action to collect the box, "
+            "(6) Continue exploring to find and collect all remaining target-colored boxes. "
+            "SUCCESS: You win when you've picked up all boxes of the target color. Do NOT pick up boxes of other colors."
         )
 
     def get_available_actions(self) -> list[str]:

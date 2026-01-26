@@ -20,10 +20,15 @@ class MiniWorldCollectHealthEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Collect health packs while avoiding lava. Navigate carefully "
-            "to gather health packs without stepping on the lava, which "
-            "will damage you. Use turns to orient yourself and move forward "
-            "along safe paths."
+            "GOAL: Collect as many HEALTH PACKS as possible while avoiding LAVA. "
+            "The environment contains health packs (items to collect) and lava obstacles (dangerous areas that damage you). "
+            "STRATEGY: (1) SCAN the area by turning left or right to identify safe paths and locate health packs, "
+            "(2) Identify LAVA AREAS (typically red/orange colored dangerous zones) that you must NOT step on, "
+            "(3) Plan a safe path to reach health packs by moving forward along areas that are NOT lava, "
+            "(4) Walk over health packs to automatically collect them, "
+            "(5) If you accidentally touch lava, you'll take damage, so navigate carefully around it, "
+            "(6) Continue collecting health packs while maintaining your health above zero. "
+            "SUCCESS: Maximize health pack collection while staying alive. The episode ends if your health reaches zero from lava damage."
         )
 
     def get_available_actions(self) -> list[str]:

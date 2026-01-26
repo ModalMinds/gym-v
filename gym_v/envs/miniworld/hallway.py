@@ -20,9 +20,12 @@ class MiniWorldHallwayEnv(MiniWorldBaseEnv):
 
     def get_task_description(self) -> str:
         return (
-            "Navigate through the hallway to reach the red box at the end. "
-            "Turn left or right to adjust your direction, and move forward "
-            "to progress down the hallway."
+            "GOAL: Reach the RED BOX located at the end of the hallway. "
+            "You are standing in a long, straight corridor. The red box (your target) is at the far end. "
+            "STRATEGY: (1) Face down the hallway by turning left or right to align yourself, "
+            "(2) Move forward repeatedly to walk down the hallway toward the red box, "
+            "(3) Continue moving forward until you reach the box. "
+            "SUCCESS: You win when you reach the red box at the end of the hallway."
         )
 
     def get_available_actions(self) -> list[str]:
