@@ -1609,43 +1609,43 @@ register(
     kwargs=dict(),
 )
 
-# BrowserGym MiniWoB environments
-register(
-    id="BrowserGym/ClickTest-v0",
-    entry_point="gym_v.envs.miniwob.click_test:MiniWoBClickTestEnv",
-    max_episode_steps=5,
-    kwargs=dict(
-        headless=True,
-        num_players=1,
-    ),
-)
+# MiniWoB environments (from BrowserGym)
+# MiniWoB++ is a benchmark suite of 125 web interaction tasks
+# These are 4 beginner-friendly tasks for initial integration
+MINIWOB_TASKS = {
+    "click-test": {
+        "max_steps": 5,
+        "actions": ["bid", "coord"],
+        "description": "Click on a single button",
+    },
+    "click-button": {
+        "max_steps": 5,
+        "actions": ["bid", "coord"],
+        "description": "Click on a specific button in a form",
+    },
+    "login-user": {
+        "max_steps": 10,
+        "actions": ["bid"],
+        "description": "Enter username/password and login",
+    },
+    "choose-list": {
+        "max_steps": 10,
+        "actions": ["bid"],
+        "description": "Choose an item from a dropdown list",
+    },
+}
 
-register(
-    id="BrowserGym/LoginUser-v0",
-    entry_point="gym_v.envs.miniwob.login_user:MiniWoBLoginUserEnv",
-    max_episode_steps=10,
-    kwargs=dict(
-        headless=True,
-        num_players=1,
-    ),
-)
-
-register(
-    id="BrowserGym/ClickButton-v0",
-    entry_point="gym_v.envs.miniwob.click_button:MiniWoBClickButtonEnv",
-    max_episode_steps=5,
-    kwargs=dict(
-        headless=True,
-        num_players=1,
-    ),
-)
-
-register(
-    id="BrowserGym/ChooseList-v0",
-    entry_point="gym_v.envs.miniwob.choose_list:MiniWoBChooseListEnv",
-    max_episode_steps=10,
-    kwargs=dict(
-        headless=True,
-        num_players=1,
-    ),
-)
+for task_name, config in MINIWOB_TASKS.items():
+    # Convert task-name to TaskName format for environment ID
+    env_name = "".join(word.capitalize() for word in task_name.split("-"))
+    register(
+        id=f"MiniWoB/{env_name}-v0",
+        entry_point="gym_v.envs.miniwob.adapter:MiniWoBAdapter",
+        max_episode_steps=config["max_steps"],
+        kwargs=dict(
+            task_name=task_name,
+            action_subsets=config["actions"],
+            headless=True,
+            num_players=1,
+        ),
+    )

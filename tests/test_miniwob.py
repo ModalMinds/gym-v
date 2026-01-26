@@ -31,10 +31,10 @@ if "MINIWOB_URL" not in os.environ:
 
 
 MINIWOB_ENVS = {
-    "BrowserGym/ClickTest-v0": "click_test",
-    "BrowserGym/LoginUser-v0": "login_user",
-    "BrowserGym/ClickButton-v0": "click_button",
-    "BrowserGym/ChooseList-v0": "choose_list",
+    "MiniWoB/ClickTest-v0": "click_test",
+    "MiniWoB/LoginUser-v0": "login_user",
+    "MiniWoB/ClickButton-v0": "click_button",
+    "MiniWoB/ChooseList-v0": "choose_list",
 }
 
 

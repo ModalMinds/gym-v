@@ -1,0 +1,89 @@
+"""Minimal adapter for BrowserGym MiniWoB environments."""
+import base64
+from io import BytesIO
+
+import gymnasium as gym
+import browsergym.miniwob
+from browsergym.core.action.highlevel import HighLevelActionSet
+from PIL import Image
+
+from gym_v import Env, Observation
+
+
+class MiniWoBAdapter(Env):
+    """Lightweight adapter for BrowserGym MiniWoB tasks.
+
+    This adapter converts BrowserGym's MiniWoB environments to the gym-v interface.
+    It handles observation conversion and action mapping while keeping the code minimal.
+
+    Args:
+        task_name: Name of the MiniWoB task (e.g., "click-test", "login-user")
+        headless: Whether to run browser in headless mode
+        action_subsets: List of action subsets to enable (default: ["bid"])
+            - "bid": Browser ID actions (click, fill, etc. by element ID)
+            - "coord": Coordinate actions (mouse_click, keyboard_type, etc.)
+            - "nav": Navigation actions (goto, go_back, go_forward)
+            - "tab": Tab management actions
+        max_episode_steps: Maximum steps per episode
+        num_players: Number of players (always 1 for MiniWoB)
+    """
+
+    def __init__(
+        self,
+        task_name: str,
+        headless: bool = True,
+        action_subsets: list[str] | None = None,
+        max_episode_steps: int | None = None,
+        num_players: int = 1,
+        **kwargs,
+    ):
+        super().__init__(max_episode_steps=max_episode_steps, **kwargs)
+
+        if num_players != 1:
+            raise ValueError(f"MiniWoB only supports 1 player, got {num_players}")
+
+        action_subsets = action_subsets or ["bid"]
+        self._action_set = HighLevelActionSet(subsets=action_subsets, multiaction=True)
+
+        self._env = gym.make(
+            f"browsergym/miniwob.{task_name}",
+            action_mapping=self._action_set.to_python_code,
+            headless=headless,
+        )
+        self._agent_ids = {"agent_0"}
+        self.num_players = num_players
+
+    def reset(self, **kwargs):
+        obs, info = self._env.reset(**kwargs)
+        return {"agent_0": self._to_gym_v_obs(obs)}, info
+
+    def step(self, actions):
+        action = actions["agent_0"]
+        obs, reward, terminated, truncated, info = self._env.step(action)
+
+        return (
+            {"agent_0": self._to_gym_v_obs(obs)},
+            {"agent_0": reward},
+            {"agent_0": terminated},
+            {"agent_0": truncated},
+            {"agent_0": info},
+        )
+
+    def close(self):
+        if hasattr(self, "_env"):
+            self._env.close()
+
+    def _to_gym_v_obs(self, bg_obs) -> Observation:
+        """Convert BrowserGym observation to gym-v Observation format."""
+        # Extract screenshot from base64 data URL
+        screenshot_b64 = bg_obs["screenshot"].split(",")[1]
+        image = Image.open(BytesIO(base64.b64decode(screenshot_b64)))
+
+        # Extract goal text
+        goal = bg_obs.get("goal", bg_obs.get("last_action_error", ""))
+
+        return Observation(
+            image=image,
+            text=goal,
+            metadata={"raw_obs": bg_obs},
+        )
