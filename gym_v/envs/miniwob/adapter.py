@@ -44,6 +44,7 @@ class MiniWoBAdapter(Env):
 
         action_subsets = action_subsets or ["bid"]
         self._action_set = HighLevelActionSet(subsets=action_subsets, multiaction=True)
+        self._task_name = task_name
 
         self._env = gym.make(
             f"browsergym/miniwob.{task_name}",
@@ -52,6 +53,33 @@ class MiniWoBAdapter(Env):
         )
         self._agent_ids = {"agent_0"}
         self.num_players = num_players
+
+    @property
+    def description(self) -> str:
+        """Return task description and action format.
+
+        Provides a concise description of:
+        1. What the task is
+        2. Available actions and their format
+        3. How to reference elements
+        """
+        # Get action descriptions from HighLevelActionSet
+        action_desc = self._action_set.describe(
+            with_long_description=False, with_examples=True
+        )
+
+        return f"""MiniWoB Task: {self._task_name}
+
+Complete the goal shown in the observation by interacting with web elements.
+
+Available Actions:
+{action_desc}
+
+Notes:
+- Elements are identified by 'bid' (browser ID) attributes
+- Actions use Python function call syntax
+- Multiple actions can be chained with newlines
+"""
 
     def reset(self, **kwargs):
         obs, info = self._env.reset(**kwargs)
@@ -82,8 +110,25 @@ class MiniWoBAdapter(Env):
         # Extract goal text
         goal = bg_obs.get("goal", bg_obs.get("last_action_error", ""))
 
+        # Build observation text with goal and available element IDs
+        obs_text = f"Goal: {goal}"
+
+        # Add visible element IDs to help with action selection
+        if "extra_element_properties" in bg_obs:
+            visible_elements = []
+            for bid, props in bg_obs["extra_element_properties"].items():
+                if props.get("visibility", 0) > 0.5:  # Only visible elements
+                    visible_elements.append(bid)
+
+            if visible_elements:
+                # Limit to first 20 to avoid token overflow
+                elements_str = ", ".join(visible_elements[:20])
+                if len(visible_elements) > 20:
+                    elements_str += f" (and {len(visible_elements) - 20} more)"
+                obs_text += f"\n\nVisible elements: {elements_str}"
+
         return Observation(
             image=image,
-            text=goal,
+            text=obs_text,
             metadata={"raw_obs": bg_obs},
         )
