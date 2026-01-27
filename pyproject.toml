@@ -37,6 +37,9 @@ reasoning-gym = [
 minigrid = [
     "minigrid>=2.5.0",
 ]
+miniworld = [
+    "miniworld @ git+https://github.com/Farama-Foundation/Miniworld.git",
+]
 
 stable-retro = [
     "stable-retro>=0.9.8",

@@ -1068,6 +1068,9 @@ browsergym = [
 minigrid = [
     { name = "minigrid" },
 ]
+miniworld = [
+    { name = "miniworld" },
+]
 pettingzoo = [
     { name = "pettingzoo", extra = ["classic"] },
 ]
@@ -1099,6 +1102,7 @@ requires-dist = [
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "matplotlib", specifier = ">=3.10.8" },
     { name = "minigrid", marker = "extra == 'minigrid'", specifier = ">=2.5.0" },
+    { name = "miniworld", marker = "extra == 'miniworld'", git = "https://github.com/Farama-Foundation/Miniworld.git" },
     { name = "networkx", specifier = ">=3.4.2" },
     { name = "orjson", specifier = ">=3.11.5" },
     { name = "pettingzoo", extras = ["classic"], marker = "extra == 'pettingzoo'", specifier = ">=1.25.0" },
@@ -1112,7 +1116,7 @@ requires-dist = [
     { name = "textarena", marker = "extra == 'textarena'", specifier = ">=0.7.4" },
     { name = "vlmeval", marker = "extra == 'vlmeval'", git = "https://github.com/open-compass/VLMEvalKit.git?rev=v0.2" },
 ]
-provides-extras = ["vlmeval", "textarena", "reasoning-gym", "minigrid", "stable-retro", "pettingzoo", "browsergym"]
+provides-extras = ["vlmeval", "textarena", "reasoning-gym", "minigrid", "miniworld", "stable-retro", "pettingzoo", "browsergym"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1848,6 +1852,17 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/da/af/fb1c394b4ab4405efe01c84f4f187c0e1b675ee1bbf263775a4b33ce947c/minigrid-3.0.0.tar.gz", hash = "sha256:272d08242baea8e96f49495ec8d62db1be32e0f7b1e399e1c85c22368c7b0cc5", size = 103654, upload-time = "2024-11-17T14:49:20.633Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/12/44/67f786660ee703c6380353103beddc1a8fd50263efd22cbbf590497bd8b1/minigrid-3.0.0-py3-none-any.whl", hash = "sha256:5b505fcdab7e4306a78e7735f1114285d404a10503e9bfdd60169b49dfa34ccd", size = 136681, upload-time = "2024-11-17T14:49:18.845Z" },
+]
+
+[[package]]
+name = "miniworld"
+version = "2.1.0"
+source = { git = "https://github.com/Farama-Foundation/Miniworld.git#c660156dd73994e55ad81a4e2925582399446aba" }
+dependencies = [
+    { name = "gymnasium" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pyglet" },
 ]
 
 [[package]]
