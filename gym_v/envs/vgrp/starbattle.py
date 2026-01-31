@@ -17,6 +17,38 @@ from .vgrp_base import Constraint, PuzzleFactory
 logger = get_logger()
 
 
+prompt_template = r"""You are given a {size}×{size} Star Battle puzzle with {stars_per_region} star(s) per region.
+
+Rules:
++ Place exactly {stars_per_region} star(s) in each row
++ Place exactly {stars_per_region} star(s) in each column
++ Place exactly {stars_per_region} star(s) in each outlined region
++ Stars cannot touch each other, not even diagonally
+
+Current puzzle state:
+{puzzle_state}
+
+Region boundaries:
+{regions}
+
+Note: '?' represents empty cells. Use '*' to mark star positions.
+
+**Output Format:**
+Your answer should be a {size}×{size} grid where:
+- Use '*' for cells containing stars
+- Use '.' for empty cells
+- Separate values with spaces within rows
+- Separate rows with newlines
+
+Example output for a 5×5 puzzle with 1 star per region:
+* . . . .
+. . * . .
+. . . . *
+. * . . .
+. . . * .
+"""
+
+
 class ConstraintRowStar(Constraint):
     def __init__(self) -> None:
         super().__init__()
@@ -174,6 +206,7 @@ class VGRPStarBattleEnv(Env):
         self._regions: list[list[int]] | None = None  # Grid of region IDs
         self._puzzle_board: list[list[str]] | None = None  # Empty initially
         self._factory = StarBattlePuzzleFactory(size, stars_per_group)
+        self._prompt: str | None = None
 
     @property
     def description(self) -> str:
@@ -255,12 +288,18 @@ class VGRPStarBattleEnv(Env):
             ["e" for _ in range(self._size)] for _ in range(self._size)
         ]
 
+        # Generate text prompt
+        self._prompt = self._prompt_generate()
+
         logger.info("Reset VGRP Star Battle.")
 
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_regions(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -290,7 +329,10 @@ class VGRPStarBattleEnv(Env):
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_regions(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -472,6 +514,27 @@ class VGRPStarBattleEnv(Env):
         # 2. VGRP check
         game_state = {"board": answer_board, "regions": self._regions}
         return self._factory.check(game_state)
+
+    def _prompt_generate(self) -> str:
+        """Generate complete text prompt for the puzzle."""
+        # Format puzzle state with '?' for empty cells
+        puzzle_lines = []
+        for row in self._puzzle_board:
+            puzzle_lines.append(" ".join("?" for _ in row))
+        puzzle_text = "\n".join(puzzle_lines)
+
+        # Format regions
+        region_lines = []
+        for row in self._regions:
+            region_lines.append(" ".join(f"{x:2d}" for x in row))
+        regions_text = "\n".join(region_lines)
+
+        return prompt_template.format(
+            size=self._size,
+            stars_per_region=self._stars_per_group,
+            puzzle_state=puzzle_text,
+            regions=regions_text,
+        )
 
     def _board_to_text(self, board: list[list[str]]) -> str:
         return "\n".join(" ".join(row) for row in board)
