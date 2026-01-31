@@ -22,6 +22,28 @@ from .vgrp_base import (
 logger = get_logger()
 
 
+prompt_template = r"""You are given a {size}×{size} Renzoku puzzle.
+
+Rules:
++ Fill the grid with numbers from 1 to {size}
++ Each row must contain each number from 1 to {size} exactly once
++ Each column must contain each number from 1 to {size} exactly once
++ Cells marked with a white dot between them must contain consecutive numbers
++ Cells with no dot between them must NOT contain consecutive numbers
+
+Current puzzle state:
+{puzzle_state}
+
+White dots (consecutive pairs):
+{dots}
+
+Note: '?' represents empty cells that need to be filled.
+
+**Output Format:**
+Your answer should be a {size}×{size} grid with integers from 1 to {size}, separated by spaces within rows and newlines between rows.
+"""
+
+
 class ConstraintAdjacency(Constraint):
     def __init__(self) -> None:
         super().__init__()
@@ -128,6 +150,7 @@ class VGRPRenzokuEnv(Env):
         )
         self._puzzle_board: list[list[int]] | None = None
         self._factory = RenzokuPuzzleFactory(size)
+        self._prompt: str | None = None
 
     @property
     def description(self) -> str:
@@ -189,12 +212,18 @@ class VGRPRenzokuEnv(Env):
         # 3. Puzzle board (empty)
         self._puzzle_board = [[0 for _ in range(self._size)] for _ in range(self._size)]
 
+        # Generate text prompt
+        self._prompt = self._prompt_generate()
+
         logger.info("Reset VGRP Renzoku.")
 
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_with_hints(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -224,7 +253,10 @@ class VGRPRenzokuEnv(Env):
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_with_hints(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -332,6 +364,50 @@ class VGRPRenzokuEnv(Env):
 
         game_state = {"board": answer_board, "hints": self._hints}
         return self._factory.check(game_state)
+
+    def _prompt_generate(self) -> str:
+        """Generate complete text prompt for the puzzle."""
+        # Format puzzle state with '?' for empty cells
+        puzzle_lines = []
+        for row in self._puzzle_board:
+            puzzle_lines.append(" ".join(str(x) if x > 0 else "?" for x in row))
+        puzzle_text = "\n".join(puzzle_lines)
+
+        # Format dots
+        dots_text = []
+        if self._hints and self._hints.get("row"):
+            row_dots = []
+            for r, row_hint in enumerate(self._hints["row"]):
+                row_items = []
+                for c, dot in enumerate(row_hint):
+                    if dot == "1":
+                        row_items.append(f"cell({r},{c}) ○ cell({r},{c+1})")
+                if row_items:
+                    row_dots.append(f"  Row {r}: {', '.join(row_items)}")
+            if row_dots:
+                dots_text.append("Horizontal dots (between cells in same row):")
+                dots_text.extend(row_dots)
+
+        if self._hints and self._hints.get("col"):
+            col_dots = []
+            for r, col_hint in enumerate(self._hints["col"]):
+                col_items = []
+                for c, dot in enumerate(col_hint):
+                    if dot == "1":
+                        col_items.append(f"cell({r},{c}) ○ cell({r+1},{c})")
+                if col_items:
+                    col_dots.append(f"  Between rows {r} and {r+1}: {', '.join(col_items)}")
+            if col_dots:
+                dots_text.append("Vertical dots (between cells in same column):")
+                dots_text.extend(col_dots)
+
+        dots_str = "\n".join(dots_text) if dots_text else "None"
+
+        return prompt_template.format(
+            size=self._size,
+            puzzle_state=puzzle_text,
+            dots=dots_str,
+        )
 
     def _board_to_text(self, board: list[list[int]]) -> str:
         return "\n".join(" ".join(str(x) for x in row) for row in board)
