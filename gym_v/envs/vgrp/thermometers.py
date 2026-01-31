@@ -17,6 +17,30 @@ from .vgrp_base import Constraint, PuzzleFactory
 logger = get_logger()
 
 
+prompt_template = r"""You are given a {size}×{size} Thermometers puzzle.
+
+Rules:
++ Fill thermometers with mercury (shade cells)
++ Each thermometer must be filled from the bulb end
++ Numbers outside the grid indicate how many cells are shaded in that row/column
++ A thermometer can be partially filled, fully filled, or empty
+
+Current puzzle state:
+{puzzle_state}
+
+Thermometer shapes:
+{thermometers}
+
+Row counts (shaded cells): {row_counts}
+Column counts (shaded cells): {col_counts}
+
+Note: '?' = empty, 'X' = shaded
+
+**Output Format:**
+Your answer should be a {size}×{size} grid where 'X' marks shaded cells and '?' marks empty cells, separated by spaces within rows and newlines between rows.
+"""
+
+
 class ConstraintThermometerFill(Constraint):
     def __init__(self) -> None:
         super().__init__()
@@ -147,6 +171,7 @@ class VGRPThermometersEnv(Env):
         self._row_counts: list[int] | None = None
         self._col_counts: list[int] | None = None
         self._factory = ThermometersPuzzleFactory(size)
+        self._prompt: str | None = None
 
     @property
     def description(self) -> str:
@@ -240,12 +265,18 @@ class VGRPThermometersEnv(Env):
 
         self._puzzle_board = [[0 for _ in range(self._size)] for _ in range(self._size)]
 
+        # Generate text prompt
+        self._prompt = self._prompt_generate()
+
         logger.info("Reset VGRP Thermometers.")
 
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_with_clues(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -337,7 +368,10 @@ class VGRPThermometersEnv(Env):
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_with_clues(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         terminated = True
         truncated = False
@@ -389,6 +423,33 @@ class VGRPThermometersEnv(Env):
             },
         }
         return self._factory.check(game_state)
+
+    def _prompt_generate(self) -> str:
+        """Generate complete text prompt for the puzzle."""
+        # Format puzzle state with '?' for empty cells
+        puzzle_lines = []
+        for row in self._puzzle_board:
+            puzzle_lines.append(" ".join("?" for _ in row))
+        puzzle_text = "\n".join(puzzle_lines)
+
+        # Format thermometers
+        thermo_lines = []
+        for i, thermo in enumerate(self._thermometers):
+            cells_str = " → ".join(f"({r},{c})" for r, c in thermo)
+            thermo_lines.append(f"  Thermometer {i+1}: {cells_str} (bulb at ({thermo[0][0]},{thermo[0][1]}), length {len(thermo)})")
+        thermometers_str = "\n".join(thermo_lines) if thermo_lines else "None"
+
+        # Format row and column counts
+        row_counts_str = ", ".join(f"Row {i}: {count}" for i, count in enumerate(self._row_counts))
+        col_counts_str = ", ".join(f"Col {i}: {count}" for i, count in enumerate(self._col_counts))
+
+        return prompt_template.format(
+            size=self._size,
+            puzzle_state=puzzle_text,
+            thermometers=thermometers_str,
+            row_counts=row_counts_str,
+            col_counts=col_counts_str,
+        )
 
     def _board_to_text_with_clues(self) -> str:
         """Convert board to text with clues."""
