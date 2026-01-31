@@ -136,6 +136,33 @@ class VGRPHitoriEnv(Env):
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 
+    prompt_template = r"""You are given a {size}×{size} Hitori puzzle.
+
+Rules:
++ Shade (mark with 's') some cells so that:
+  - No number appears more than once in any row or column (unshaded cells only)
+  - Shaded cells cannot be adjacent horizontally or vertically
+  - All unshaded cells must be connected (form a single connected region)
+
+Current puzzle state:
+{puzzle_state}
+
+Note: All cells currently contain numbers. You need to determine which to shade.
+
+**Output Format:**
+Your answer should be a {size}×{size} grid where:
+- Use 'e' for empty (unshaded) cells
+- Use 's' for shaded cells
+- Separate values with spaces within rows
+- Separate rows with newlines
+
+Example output for a 4×4 puzzle:
+e e s e
+s e e e
+e s e e
+e e e s
+"""
+
     def __init__(
         self,
         size: int = 6,
@@ -157,6 +184,7 @@ class VGRPHitoriEnv(Env):
         )
         self._number_grid: list[list[int]] | None = None  # The numbers shown to player
         self._factory = HitoriPuzzleFactory(size)
+        self._prompt: str | None = None
 
         # Puzzle state for player is just the numbers. The action is the shading pattern.
         # So we don't store a "puzzle_board" that changes state,
@@ -200,12 +228,18 @@ class VGRPHitoriEnv(Env):
         # 2. Fill Numbers
         self._number_grid = self._generate_numbers(self._solution_board)
 
+        # Generate text prompt
+        self._prompt = self._prompt_generate()
+
         logger.info("Reset VGRP Hitori.")
 
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_numbers(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text_solution(self._solution_board),
@@ -235,7 +269,10 @@ class VGRPHitoriEnv(Env):
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_numbers(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text_solution(self._solution_board),
@@ -408,6 +445,14 @@ class VGRPHitoriEnv(Env):
 
     def _board_to_text_solution(self, board: list[list[str]]) -> str:
         return "\n".join(" ".join(row) for row in board)
+
+    def _prompt_generate(self) -> str:
+        """Generate complete text prompt for the puzzle."""
+        puzzle_text = self._board_to_text_numbers()
+        return self.prompt_template.format(
+            size=self._size,
+            puzzle_state=puzzle_text,
+        )
 
     def _text_to_board(self, text: str) -> list[list[str]]:
         lines = text.strip().split("\n")
