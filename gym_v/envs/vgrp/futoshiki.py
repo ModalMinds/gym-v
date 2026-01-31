@@ -109,6 +109,35 @@ class VGRPFutoshikiEnv(Env):
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 
+    prompt_template = r"""You are given a {size}×{size} Futoshiki puzzle.
+
+Rules:
++ Fill the grid with numbers from 1 to {size}
++ Each row must contain each number from 1 to {size} exactly once
++ Each column must contain each number from 1 to {size} exactly once
++ Satisfy all inequality constraints between adjacent cells (shown as '<' or '>')
+
+Current puzzle state:
+{puzzle_state}
+
+Inequality constraints:
+{constraints}
+
+Note: '?' represents empty cells that need to be filled.
+
+**Output Format:**
+Your answer should be a {size}×{size} grid where:
+- Use integers from 1 to {size}
+- Separate values with spaces within rows
+- Separate rows with newlines
+
+Example output for a 4×4 puzzle:
+1 2 3 4
+3 4 1 2
+2 1 4 3
+4 3 2 1
+"""
+
     def __init__(
         self,
         size: int = 5,
@@ -129,6 +158,7 @@ class VGRPFutoshikiEnv(Env):
         self._inequalities: dict[str, list[list[str]]] | None = None
         self._puzzle_board: list[list[int]] | None = None
         self._factory = FutoshikiPuzzleFactory(size)
+        self._prompt: str | None = None
 
     @property
     def description(self) -> str:
@@ -183,12 +213,18 @@ class VGRPFutoshikiEnv(Env):
             r, c = cells[i]
             self._puzzle_board[r][c] = self._solution_board[r][c]
 
+        # Generate text prompt
+        self._prompt = self._prompt_generate()
+
         logger.info("Reset VGRP Futoshiki.")
 
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_puzzle(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -218,7 +254,10 @@ class VGRPFutoshikiEnv(Env):
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_puzzle(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -313,6 +352,50 @@ class VGRPFutoshikiEnv(Env):
         for row in self._puzzle_board:
             lines.append(" ".join(str(x) if x > 0 else "." for x in row))
         return "\n".join(lines)
+
+    def _prompt_generate(self) -> str:
+        """Generate complete text prompt for the puzzle."""
+        # Format puzzle state with '?' for empty cells
+        puzzle_lines = []
+        for row in self._puzzle_board:
+            puzzle_lines.append(" ".join(str(x) if x > 0 else "?" for x in row))
+        puzzle_text = "\n".join(puzzle_lines)
+
+        # Format constraints
+        constraints_text = []
+        if self._inequalities and self._inequalities.get("row"):
+            row_constraints = []
+            for r, row_ineq in enumerate(self._inequalities["row"]):
+                row_items = []
+                for c, sign in enumerate(row_ineq):
+                    if sign:
+                        row_items.append(f"cell({r},{c}) {sign} cell({r},{c+1})")
+                if row_items:
+                    row_constraints.append(f"  Row {r}: {', '.join(row_items)}")
+            if row_constraints:
+                constraints_text.append("Row constraints (between adjacent cells in same row):")
+                constraints_text.extend(row_constraints)
+
+        if self._inequalities and self._inequalities.get("col"):
+            col_constraints = []
+            for r, col_ineq in enumerate(self._inequalities["col"]):
+                col_items = []
+                for c, sign in enumerate(col_ineq):
+                    if sign:
+                        col_items.append(f"cell({r},{c}) {sign} cell({r+1},{c})")
+                if col_items:
+                    col_constraints.append(f"  Between rows {r} and {r+1}: {', '.join(col_items)}")
+            if col_constraints:
+                constraints_text.append("Column constraints (between adjacent cells in same column):")
+                constraints_text.extend(col_constraints)
+
+        constraints_str = "\n".join(constraints_text) if constraints_text else "None"
+
+        return self.prompt_template.format(
+            size=self._size,
+            puzzle_state=puzzle_text,
+            constraints=constraints_str,
+        )
 
     def _text_to_board(self, text: str) -> list[list[int]]:
         lines = text.strip().split("\n")
