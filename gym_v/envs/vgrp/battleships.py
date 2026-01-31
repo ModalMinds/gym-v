@@ -17,6 +17,31 @@ from .vgrp_base import Constraint, PuzzleFactory
 logger = get_logger()
 
 
+prompt_template = r"""You are given a {size}×{size} Battleships puzzle.
+
+Rules:
++ Place the following ships on the grid:
+{ships_list}
++ Ships cannot touch each other, not even diagonally
++ Numbers on the side indicate how many ship segments are in that row/column
++ Some ship segments or water cells may be pre-filled as hints
+
+Current puzzle state:
+{puzzle_state}
+
+Row counts: {row_counts}
+Column counts: {col_counts}
+
+Legend:
+- '?' = unknown cell
+- 'W' = water
+- Ship segments: '<', '>', '^', 'v', 'O' (for single-cell ships), 'M' (middle segment)
+
+**Output Format:**
+Your answer should be a {size}×{size} grid with ship segments and water cells, separated by spaces within rows and newlines between rows.
+"""
+
+
 class ConstraintBattleships(Constraint):
     def __init__(self) -> None:
         super().__init__()
@@ -232,6 +257,7 @@ class VGRPBattleshipsEnv(Env):
         self._col_hints: list[int] | None = None
         self._ships: dict[int, int] | None = None  # {length: count}
         self._factory = BattleshipsPuzzleFactory(size)
+        self._prompt: str | None = None
 
     @property
     def description(self) -> str:
@@ -309,12 +335,18 @@ class VGRPBattleshipsEnv(Env):
 
         self._puzzle_board = [[0 for _ in range(self._size)] for _ in range(self._size)]
 
+        # Generate text prompt
+        self._prompt = self._prompt_generate()
+
         logger.info("Reset VGRP Battleships.")
 
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_with_clues(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         info = {
             "oracle_answer": self._board_to_text(self._solution_board),
@@ -344,7 +376,10 @@ class VGRPBattleshipsEnv(Env):
         obs = Observation(
             image=self.render(),
             text=self._board_to_text_with_clues(),
-            metadata={"size": self._size},
+            metadata={
+                "text_prompt": self._prompt,
+                "size": self._size,
+            },
         )
         terminated = True
         truncated = False
@@ -396,6 +431,32 @@ class VGRPBattleshipsEnv(Env):
             },
         }
         return self._factory.check(game_state)
+
+    def _prompt_generate(self) -> str:
+        """Generate complete text prompt for the puzzle."""
+        # Format puzzle state with '?' for unknown cells
+        puzzle_lines = []
+        for row in self._puzzle_board:
+            puzzle_lines.append(" ".join("?" for _ in row))
+        puzzle_text = "\n".join(puzzle_lines)
+
+        # Format ships list
+        ships_list = []
+        for length, count in sorted(self._ships.items(), reverse=True):
+            ships_list.append(f"  - {count}x{length}-cell ship(s)")
+        ships_str = "\n".join(ships_list)
+
+        # Format row and column counts
+        row_counts_str = ", ".join(f"Row {i}: {count}" for i, count in enumerate(self._row_hints))
+        col_counts_str = ", ".join(f"Col {i}: {count}" for i, count in enumerate(self._col_hints))
+
+        return prompt_template.format(
+            size=self._size,
+            ships_list=ships_str,
+            puzzle_state=puzzle_text,
+            row_counts=row_counts_str,
+            col_counts=col_counts_str,
+        )
 
     def _board_to_text_with_clues(self) -> str:
         """Convert board to text with clues."""
