@@ -63,12 +63,17 @@ class TextArenaRushHourEnv(Env):
 
         logger.info("Reset RushHour.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -113,12 +118,17 @@ class TextArenaRushHourEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -373,47 +383,12 @@ class TextArenaRushHourEnv(Env):
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_state = self._ta_env.state.game_state
-        vehicles_dict = game_state.get("vehicles", {})
-
-        if not vehicles_dict:
-            return ""
-
-        lines = []
-        lines.append("Current Vehicle Positions:")
-        lines.append("")
-
-        # Create a 6x6 grid to visualize
-        grid = [["." for _ in range(6)] for _ in range(6)]
-
-        for vid, vehicle_obj in vehicles_dict.items():
-            row, col = vehicle_obj.row, vehicle_obj.col
-            length = vehicle_obj.length
-            horizontal = vehicle_obj.horizontal
-
-            if horizontal:
-                for i in range(length):
-                    if col + i < 6:
-                        grid[row][col + i] = vid
-            else:
-                for i in range(length):
-                    if row + i < 6:
-                        grid[row + i][col] = vid
-
-        # Print the grid
-        for row in grid:
-            lines.append(" ".join(row))
-
-        lines.append("")
-        lines.append("Vehicles:")
-        for vid, vehicle_obj in sorted(vehicles_dict.items()):
-            orientation = "H" if vehicle_obj.horizontal else "V"
-            lines.append(f"  {vid}: Row {vehicle_obj.row}, Col {vehicle_obj.col}, Length {vehicle_obj.length}, {orientation}")
-
-        lines.append("")
-        lines.append("Goal: Move vehicle X to the right edge (row 2, col 6)")
-
-        return "\n".join(lines)
