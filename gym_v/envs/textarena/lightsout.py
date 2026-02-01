@@ -63,12 +63,17 @@ class TextArenaLightsOutEnv(Env):
 
         logger.info("Reset LightsOut.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -105,12 +110,17 @@ class TextArenaLightsOutEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -191,27 +201,12 @@ class TextArenaLightsOutEnv(Env):
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_state = self._ta_env.state.game_state
-        grid = game_state.get("grid", [])
-
-        if not grid:
-            return ""
-
-        lines = []
-        lines.append("Current Light States (O=ON, .=OFF):")
-        lines.append("+" + "-" * (self._size * 2 + 1) + "+")
-
-        for row in grid:
-            row_str = "| " + " ".join("O" if light else "." for light in row) + " |"
-            lines.append(row_str)
-
-        lines.append("+" + "-" * (self._size * 2 + 1) + "+")
-
-        # Count lights that are on
-        lights_on = sum(sum(row) for row in grid)
-        lines.append(f"Lights ON: {lights_on} / {self._size * self._size}")
-
-        return "\n".join(lines)
