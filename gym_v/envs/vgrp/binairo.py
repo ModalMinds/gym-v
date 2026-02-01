@@ -242,9 +242,10 @@ b w w b
 
         obs = Observation(
             image=self.render(),
-            text=puzzle_text,
+            text=None,
             metadata={
                 "text_prompt": self._prompt,
+                "state_text": puzzle_text,
                 "size": self._size,
                 "num_hints": self._num_hints,
             },
@@ -280,6 +281,7 @@ b w w b
             text=None,
             metadata={
                 "text_prompt": self._prompt,
+                "state_text": self._board_to_text(self._puzzle_board),
                 "size": self._size,
             },
         )
