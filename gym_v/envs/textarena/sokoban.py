@@ -74,7 +74,14 @@ class TextArenaSokobanEnv(Env):
 
         logger.info("Reset Sokoban.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
         return {agent_id: obs for agent_id in self._agent_ids}, {
             agent_id: info for agent_id in self._agent_ids
@@ -109,7 +116,14 @@ class TextArenaSokobanEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -222,3 +236,52 @@ class TextArenaSokobanEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'room_state'):
+            return ""
+
+        room_state = self._ta_env.room_state
+        initial_room_state = self._initial_room_state if self._initial_room_state is not None else room_state
+
+        rows, cols = room_state.shape
+        lines = []
+        lines.append("Current Sokoban State:")
+        lines.append("")
+
+        # Legend mapping
+        # 0: Wall, 1: Floor, 2: Target, 3: Box on target, 4: Box, 5: Player, 6: Player on target
+        symbols = {
+            0: "#",  # Wall
+            1: " ",  # Floor
+            2: ".",  # Target
+            3: "*",  # Box on target
+            4: "$",  # Box
+            5: "@",  # Player
+            6: "+",  # Player on target
+        }
+
+        for r in range(rows):
+            row_str = ""
+            for c in range(cols):
+                val = int(room_state[r, c])
+                # Special case: player on target
+                if val == 5 and initial_room_state[r, c] == 2:
+                    val = 6
+                row_str += symbols.get(val, "?")
+            lines.append(row_str)
+
+        lines.append("")
+        lines.append("Legend: # = Wall, @ = Player, $ = Box, . = Target, * = Box on Target, + = Player on Target")
+
+        return "\n".join(lines)
