@@ -100,12 +100,17 @@ class TextArenaSudokuEnv(Env):
 
         logger.info("Reset Sudoku.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -142,12 +147,17 @@ class TextArenaSudokuEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -284,45 +294,12 @@ class TextArenaSudokuEnv(Env):
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_state = self._ta_env.state.game_state
-        board = game_state.get("board", [])
-
-        if not board or len(board) != 9:
-            return ""
-
-        lines = []
-        lines.append("Current Sudoku Grid:")
-        lines.append("")
-        lines.append("  1 2 3   4 5 6   7 8 9")
-        lines.append("+-------+-------+-------+")
-
-        for r in range(9):
-            row_str = f"{r+1}|"
-            for c in range(9):
-                if board[r][c] == 0:
-                    row_str += " ."
-                else:
-                    row_str += f" {board[r][c]}"
-
-                # Add separator after columns 3 and 6
-                if c in [2, 5]:
-                    row_str += " |"
-
-            row_str += " |"
-            lines.append(row_str)
-
-            # Add horizontal separator after rows 3 and 6
-            if r in [2, 5]:
-                lines.append("+-------+-------+-------+")
-
-        lines.append("+-------+-------+-------+")
-
-        # Count filled cells
-        filled = sum(1 for row in board for cell in row if cell != 0)
-        lines.append("")
-        lines.append(f"Filled: {filled} / 81 cells")
-
-        return "\n".join(lines)
