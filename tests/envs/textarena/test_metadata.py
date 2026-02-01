@@ -56,14 +56,28 @@ def test_metadata_in_step(env_id):
 
 
 def test_metadata_consistency():
-    """Test that text_prompt remains consistent across steps."""
+    """Test that text_prompt includes both rules and state, and state_text is state-only."""
     env = gym_v.make("TextArena/Wordle-v0")
     obs_dict, _ = env.reset()
-    prompt_initial = obs_dict["agent_0"].metadata["text_prompt"]
 
+    # After reset, text_prompt should contain rules
+    prompt_initial = obs_dict["agent_0"].metadata["text_prompt"]
+    assert len(prompt_initial) > 0, "text_prompt should not be empty after reset"
+    assert "Wordle" in prompt_initial, "text_prompt should contain game rules"
+
+    # After reset, state_text may be empty (no game state yet)
+    state_initial = obs_dict["agent_0"].metadata["state_text"]
+
+    # Take a step
     obs_dict, _, _, _, _ = env.step({"agent_0": "[apple]"})
     prompt_after_step = obs_dict["agent_0"].metadata["text_prompt"]
+    state_after_step = obs_dict["agent_0"].metadata["state_text"]
 
-    assert prompt_initial == prompt_after_step, "text_prompt should be consistent"
+    # text_prompt should now include both rules and state
+    assert len(prompt_after_step) > len(prompt_initial), "text_prompt should include new state after step"
+    assert "Wordle" in prompt_after_step, "text_prompt should still contain rules"
+
+    # state_text should contain the game state
+    assert len(state_after_step) > 0, "state_text should not be empty after step"
 
     env.close()

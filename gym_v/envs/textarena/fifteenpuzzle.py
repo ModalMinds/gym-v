@@ -214,22 +214,38 @@ class TextArenaFifteenPuzzleEnv(Env):
         return obs_text
 
     def _get_text_prompt(self) -> str:
-        """Get the original text prompt from TextArena environment."""
+        """Get complete prompt for LLM (game rules + current state)."""
+        prompt_parts = []
+
+        # Always include cached rules first (if available)
+        if hasattr(self, '_cached_rules') and self._cached_rules:
+            prompt_parts.append(self._cached_rules)
+
+        # Add current game state
         if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
             for player_id, obs_list in self._ta_env.state.observations.items():
                 for sender_id, message, obs_type in obs_list:
+                    # Cache PROMPT for future use
                     if obs_type == ta.ObservationType.PROMPT:
-                        return message
-        return self.description
+                        if not hasattr(self, '_cached_rules'):
+                            self._cached_rules = message
+                        if message not in prompt_parts:
+                            prompt_parts.append(message)
+                    # Include current state
+                    elif obs_type in (ta.ObservationType.GAME_BOARD,
+                                     ta.ObservationType.GAME_MESSAGE):
+                        if message and message not in prompt_parts:
+                            prompt_parts.append(message)
 
+        return "\n\n".join(prompt_parts) if prompt_parts else ""
     def _get_state_text(self) -> str:
-        """Get structured text representation of the game state."""
+        """Get only the current game state text (without rules)."""
         if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
-            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
             for player_id, obs_list in self._ta_env.state.observations.items():
-                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                # Get most recent GAME_BOARD or GAME_MESSAGE
                 for sender_id, message, obs_type in reversed(obs_list):
-                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                    if obs_type in (ta.ObservationType.GAME_BOARD,
+                                   ta.ObservationType.GAME_MESSAGE):
                         return message
         return ""
 
