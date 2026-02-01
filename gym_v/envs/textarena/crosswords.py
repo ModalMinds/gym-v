@@ -68,12 +68,17 @@ class TextArenaCrosswordsEnv(Env):
 
         logger.info("Reset Crosswords.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -110,12 +115,17 @@ class TextArenaCrosswordsEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -223,26 +233,12 @@ class TextArenaCrosswordsEnv(Env):
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_state = self._ta_env.state.game_state
-        board = game_state.get("board", [])
-
-        if not board:
-            return ""
-
-        lines = []
-        lines.append("Current Crossword Grid:")
-        lines.append("")
-
-        # Add column numbers
-        col_header = "   " + " ".join(str(i) for i in range(len(board[0])))
-        lines.append(col_header)
-
-        # Add rows with row numbers
-        for r, row in enumerate(board):
-            row_str = f"{r:2d} " + " ".join(cell if cell != "_" else "." for cell in row)
-            lines.append(row_str)
-
-        return "\n".join(lines)
