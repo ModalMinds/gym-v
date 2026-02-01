@@ -65,7 +65,14 @@ class TextArenaWordleEnv(Env):
 
         logger.info("Reset Wordle.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -108,7 +115,14 @@ class TextArenaWordleEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -227,3 +241,45 @@ class TextArenaWordleEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        # The prompt is stored in the first observation with type PROMPT
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        # Fallback: reconstruct from parameters
+        return (
+            f"You are Playing Wordle.\nA secret {self._word_length}-letter word has been chosen. You have {self._num_guesses} attempts to guess it.\n"
+            "For each guess, wrap your word in square brackets (e.g., '[apple]').\nFeedback for each letter will be given as follows:\n"
+            "  - G (green): correct letter in the correct position\n"
+            "  - Y (yellow): letter exists in the word but in the wrong position\n"
+            "  - X (wrong): letter is not in the word\n"
+            "Enter your guess to begin.\n"
+        )
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        guess_history = game_state.get("guess_history", [])
+
+        if not guess_history:
+            return "No guesses yet."
+
+        lines = []
+        for i, (word, feedback) in enumerate(guess_history):
+            word_str = " ".join(word.upper())
+            feedback_str = " ".join(feedback)
+            lines.append(f"Guess #{i+1}: {word_str}")
+            lines.append(f"Feedback : {feedback_str}")
+            lines.append("")
+
+        remaining_guesses = self._num_guesses - len(guess_history)
+        lines.append(f"Remaining guesses: {remaining_guesses}")
+
+        return "\n".join(lines)
