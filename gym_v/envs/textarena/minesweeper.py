@@ -78,7 +78,14 @@ class TextArenaMinesweeperEnv(Env):
 
         logger.info("Reset Minesweeper.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -113,7 +120,14 @@ class TextArenaMinesweeperEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -232,3 +246,51 @@ class TextArenaMinesweeperEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'grid') or not hasattr(self._ta_env, 'revealed'):
+            return ""
+
+        grid = self._ta_env.grid
+        revealed = self._ta_env.revealed
+
+        lines = []
+        lines.append("Current Minesweeper Grid:")
+        lines.append("")
+
+        # Add column numbers
+        col_header = "   " + " ".join(f"{i:2d}" for i in range(self._cols))
+        lines.append(col_header)
+
+        # Add rows with row numbers
+        for r in range(self._rows):
+            row_str = f"{r:2d} "
+            for c in range(self._cols):
+                if revealed[r][c]:
+                    if grid[r][c] == -1:
+                        row_str += " * "  # Mine
+                    elif grid[r][c] == 0:
+                        row_str += " . "  # Empty
+                    else:
+                        row_str += f" {grid[r][c]} "  # Number
+                else:
+                    row_str += " ? "  # Unrevealed
+            lines.append(row_str)
+
+        # Count revealed cells
+        revealed_count = sum(sum(row) for row in revealed)
+        total_safe = self._rows * self._cols - self._num_mines
+        lines.append("")
+        lines.append(f"Revealed: {revealed_count} / {total_safe} safe cells")
+
+        return "\n".join(lines)
