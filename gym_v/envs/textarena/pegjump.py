@@ -102,7 +102,14 @@ class TextArenaPegJumpEnv(Env):
 
         logger.info("Reset PegJump.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -145,7 +152,14 @@ class TextArenaPegJumpEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -331,3 +345,44 @@ class TextArenaPegJumpEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        board = game_state.get("board", [])
+
+        # board is a list where index 0 is unused, positions 1-15 are used
+        if not board or len(board) < 16:
+            return ""
+
+        lines = []
+        lines.append("Current Peg Board (Triangular):")
+        lines.append("")
+        lines.append("    1")
+        lines.append("   2 3")
+        lines.append("  4 5 6")
+        lines.append(" 7 8 9 10")
+        lines.append("11 12 13 14 15")
+        lines.append("")
+
+        # Show which positions have pegs (board[pos] is True if peg is present)
+        pegs = [pos for pos in range(1, 16) if board[pos]]
+        empty = [pos for pos in range(1, 16) if not board[pos]]
+
+        lines.append(f"Pegs present: {' '.join(map(str, pegs))}")
+        lines.append(f"Empty holes: {' '.join(map(str, empty))}")
+        lines.append(f"Total pegs remaining: {len(pegs)}")
+
+        return "\n".join(lines)
