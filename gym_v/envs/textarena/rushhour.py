@@ -63,7 +63,14 @@ class TextArenaRushHourEnv(Env):
 
         logger.info("Reset RushHour.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -106,7 +113,14 @@ class TextArenaRushHourEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -347,3 +361,59 @@ class TextArenaRushHourEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        vehicles_dict = game_state.get("vehicles", {})
+
+        if not vehicles_dict:
+            return ""
+
+        lines = []
+        lines.append("Current Vehicle Positions:")
+        lines.append("")
+
+        # Create a 6x6 grid to visualize
+        grid = [["." for _ in range(6)] for _ in range(6)]
+
+        for vid, vehicle_obj in vehicles_dict.items():
+            row, col = vehicle_obj.row, vehicle_obj.col
+            length = vehicle_obj.length
+            horizontal = vehicle_obj.horizontal
+
+            if horizontal:
+                for i in range(length):
+                    if col + i < 6:
+                        grid[row][col + i] = vid
+            else:
+                for i in range(length):
+                    if row + i < 6:
+                        grid[row + i][col] = vid
+
+        # Print the grid
+        for row in grid:
+            lines.append(" ".join(row))
+
+        lines.append("")
+        lines.append("Vehicles:")
+        for vid, vehicle_obj in sorted(vehicles_dict.items()):
+            orientation = "H" if vehicle_obj.horizontal else "V"
+            lines.append(f"  {vid}: Row {vehicle_obj.row}, Col {vehicle_obj.col}, Length {vehicle_obj.length}, {orientation}")
+
+        lines.append("")
+        lines.append("Goal: Move vehicle X to the right edge (row 2, col 6)")
+
+        return "\n".join(lines)
