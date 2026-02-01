@@ -63,7 +63,14 @@ class TextArenaLightsOutEnv(Env):
 
         logger.info("Reset LightsOut.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -98,7 +105,14 @@ class TextArenaLightsOutEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -165,3 +179,39 @@ class TextArenaLightsOutEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        grid = game_state.get("grid", [])
+
+        if not grid:
+            return ""
+
+        lines = []
+        lines.append("Current Light States (O=ON, .=OFF):")
+        lines.append("+" + "-" * (self._size * 2 + 1) + "+")
+
+        for row in grid:
+            row_str = "| " + " ".join("O" if light else "." for light in row) + " |"
+            lines.append(row_str)
+
+        lines.append("+" + "-" * (self._size * 2 + 1) + "+")
+
+        # Count lights that are on
+        lights_on = sum(sum(row) for row in grid)
+        lines.append(f"Lights ON: {lights_on} / {self._size * self._size}")
+
+        return "\n".join(lines)
