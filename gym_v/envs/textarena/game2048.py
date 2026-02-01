@@ -67,7 +67,14 @@ class TextArenaGame2048Env(Env):
 
         logger.info("Reset Game2048.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -110,7 +117,14 @@ class TextArenaGame2048Env(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -228,3 +242,37 @@ class TextArenaGame2048Env(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return (
+            f"You are playing 2048 on a {self._ta_env.board_size}x{self._ta_env.board_size} board. "
+            f"Your goal is to reach a {self._target_tile} tile by sliding identical numbers together!\n"
+            "Valid moves: [Up], [Down], [Left], [Right]. Tiles combine when they collide, doubling their value.\n"
+        )
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        board = game_state.get("board", [])
+        score = game_state.get("score", 0)
+
+        if not board:
+            return ""
+
+        # Render board as text
+        cell_w = 6
+        make_cell = lambda v: f"{v:^{cell_w}}" if v else "  .   "
+        rows = [" ".join(make_cell(v) for v in row) for row in board]
+        horiz = "+" + "-" * (len(rows[0])) + "+"
+        framed = [horiz] + [f"|{r}|" for r in rows] + [horiz]
+
+        return f"Score: {score}\n" + "\n".join(framed)
