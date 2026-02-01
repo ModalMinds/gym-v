@@ -115,6 +115,46 @@ class TextArenaOthello(Env):
 
         return obs_text
 
+    def _get_text_prompt(self, player_id: str) -> str:
+        """Get complete prompt for LLM (game rules + current state)."""
+        ta_player_id = self.possible_players.index(player_id)
+        prompt_parts = []
+
+        # Always include cached rules first (if available)
+        cache_key = f'_cached_rules_{ta_player_id}'
+        if hasattr(self, cache_key) and getattr(self, cache_key):
+            prompt_parts.append(getattr(self, cache_key))
+
+        # Add current game state
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            if ta_player_id in self._ta_env.state.observations:
+                for sender_id, message, obs_type in self._ta_env.state.observations[ta_player_id]:
+                    # Cache PROMPT for future use
+                    if obs_type == ta.ObservationType.PROMPT:
+                        if not hasattr(self, cache_key):
+                            setattr(self, cache_key, message)
+                        if message not in prompt_parts:
+                            prompt_parts.append(message)
+                    # Include current state
+                    elif obs_type in (ta.ObservationType.GAME_BOARD,
+                                     ta.ObservationType.GAME_MESSAGE):
+                        if message and message not in prompt_parts:
+                            prompt_parts.append(message)
+
+        return "\n\n".join(prompt_parts) if prompt_parts else ""
+
+    def _get_state_text(self, player_id: str) -> str:
+        """Get only the current game state text (without rules)."""
+        ta_player_id = self.possible_players.index(player_id)
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            if ta_player_id in self._ta_env.state.observations:
+                # Get most recent GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(self._ta_env.state.observations[ta_player_id]):
+                    if obs_type in (ta.ObservationType.GAME_BOARD,
+                                   ta.ObservationType.GAME_MESSAGE):
+                        return message
+        return ""
+
     def _get_observation(self, all_players: bool = False) -> dict[str, Observation]:
         """Get current board observation for the acting player(s)"""
         image = self.render()
@@ -126,8 +166,20 @@ class TextArenaOthello(Env):
         )
 
         for player_id in players_to_observe:
+            # IMPORTANT: Get metadata BEFORE calling _get_ta_observation()
+            # because _get_ta_observation() clears the observations
+            text_prompt = self._get_text_prompt(player_id)
+            state_text = self._get_state_text(player_id)
+
             text_obs = self._get_ta_observation(player_id)
-            obs_dict[player_id] = Observation(image=image, text=text_obs)
+            obs_dict[player_id] = Observation(
+                image=image,
+                text=text_obs,
+                metadata={
+                    "text_prompt": text_prompt,
+                    "state_text": state_text,
+                }
+            )
 
         return obs_dict
 
