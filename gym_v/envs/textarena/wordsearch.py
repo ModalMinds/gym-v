@@ -71,12 +71,17 @@ class TextArenaWordSearchEnv(Env):
 
         logger.info("Reset WordSearch.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -113,12 +118,17 @@ class TextArenaWordSearchEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -294,50 +304,12 @@ class TextArenaWordSearchEnv(Env):
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'game_board'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_board = self._ta_env.game_board
-        highlighted_positions = self._ta_env.highlighted_positions
-        placed_words = self._ta_env.placed_words
-        correct_words = self._ta_env.correct_words
-
-        if not game_board:
-            return ""
-
-        lines = []
-        lines.append("Current Word Search Grid:")
-        lines.append("")
-
-        # Add column numbers
-        grid_height = len(game_board)
-        grid_width = len(game_board[0]) if game_board else 0
-
-        col_header = "   " + " ".join(f"{i:2d}" for i in range(grid_width))
-        lines.append(col_header)
-
-        # Add rows with row numbers
-        for r in range(grid_height):
-            row_str = f"{r:2d} "
-            for c in range(grid_width):
-                letter = game_board[r][c]
-                if (r, c) in highlighted_positions:
-                    row_str += f"[{letter}]"  # Found letter
-                else:
-                    row_str += f" {letter} "
-            lines.append(row_str)
-
-        lines.append("")
-        lines.append("Words to find:")
-        for word in placed_words.keys():
-            if word in correct_words:
-                lines.append(f"  ✓ {word.upper()}")
-            else:
-                lines.append(f"    {word.upper()}")
-
-        found_count = len(correct_words)
-        total_count = len(placed_words)
-        lines.append("")
-        lines.append(f"Found: {found_count} / {total_count} words")
-
-        return "\n".join(lines)
