@@ -77,12 +77,17 @@ class TextArenaFrozenLakeEnv(Env):
 
         logger.info("Reset FrozenLake.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -119,12 +124,17 @@ class TextArenaFrozenLakeEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -243,40 +253,16 @@ class TextArenaFrozenLakeEnv(Env):
                 for sender_id, message, obs_type in obs_list:
                     if obs_type == ta.ObservationType.PROMPT:
                         return message
-        # Fallback: reconstruct from parameters
-        return self.description
+        return ""
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_state = self._ta_env.state.game_state
-        grid = game_state.get("grid", [])
-        player_pos = game_state.get("player_pos", (0, 0))
-
-        if not grid:
-            return ""
-
-        lines = []
-        lines.append("Current Board:")
-        lines.append("+" + "-" * (len(grid[0]) * 2 + 1) + "+")
-
-        for r, row in enumerate(grid):
-            row_str = "| "
-            for c, cell in enumerate(row):
-                if (r, c) == player_pos:
-                    row_str += "P "  # Player position
-                elif cell == "H":
-                    row_str += "H "  # Hole
-                elif cell == "G":
-                    row_str += "G "  # Goal
-                else:
-                    row_str += ". "  # Ice
-            row_str += "|"
-            lines.append(row_str)
-
-        lines.append("+" + "-" * (len(grid[0]) * 2 + 1) + "+")
-        lines.append(f"Player position: ({player_pos[0]}, {player_pos[1]})")
-
-        return "\n".join(lines)
