@@ -68,7 +68,14 @@ class TextArenaCrosswordsEnv(Env):
 
         logger.info("Reset Crosswords.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -103,7 +110,14 @@ class TextArenaCrosswordsEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -197,3 +211,38 @@ class TextArenaCrosswordsEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        board = game_state.get("board", [])
+
+        if not board:
+            return ""
+
+        lines = []
+        lines.append("Current Crossword Grid:")
+        lines.append("")
+
+        # Add column numbers
+        col_header = "   " + " ".join(str(i) for i in range(len(board[0])))
+        lines.append(col_header)
+
+        # Add rows with row numbers
+        for r, row in enumerate(board):
+            row_str = f"{r:2d} " + " ".join(cell if cell != "_" else "." for cell in row)
+            lines.append(row_str)
+
+        return "\n".join(lines)
