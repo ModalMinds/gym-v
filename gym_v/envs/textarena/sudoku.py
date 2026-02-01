@@ -100,7 +100,14 @@ class TextArenaSudokuEnv(Env):
 
         logger.info("Reset Sudoku.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -135,7 +142,14 @@ class TextArenaSudokuEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -258,3 +272,57 @@ class TextArenaSudokuEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
+            return ""
+
+        game_state = self._ta_env.state.game_state
+        board = game_state.get("board", [])
+
+        if not board or len(board) != 9:
+            return ""
+
+        lines = []
+        lines.append("Current Sudoku Grid:")
+        lines.append("")
+        lines.append("  1 2 3   4 5 6   7 8 9")
+        lines.append("+-------+-------+-------+")
+
+        for r in range(9):
+            row_str = f"{r+1}|"
+            for c in range(9):
+                if board[r][c] == 0:
+                    row_str += " ."
+                else:
+                    row_str += f" {board[r][c]}"
+
+                # Add separator after columns 3 and 6
+                if c in [2, 5]:
+                    row_str += " |"
+
+            row_str += " |"
+            lines.append(row_str)
+
+            # Add horizontal separator after rows 3 and 6
+            if r in [2, 5]:
+                lines.append("+-------+-------+-------+")
+
+        lines.append("+-------+-------+-------+")
+
+        # Count filled cells
+        filled = sum(1 for row in board for cell in row if cell != 0)
+        lines.append("")
+        lines.append(f"Filled: {filled} / 81 cells")
+
+        return "\n".join(lines)
