@@ -65,12 +65,17 @@ class TextArenaTowerOfHanoiEnv(Env):
 
         logger.info("Reset TowerofHanoi.")
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
         info = {}
@@ -107,12 +112,17 @@ class TextArenaTowerOfHanoiEnv(Env):
             terminated = False
             truncated = False
 
+        # IMPORTANT: Get metadata BEFORE calling _get_observation_text()
+        # because get_observation() clears the observations
+        text_prompt = self._get_text_prompt()
+        state_text = self._get_state_text()
+
         obs = Observation(
             image=self.render(),
             text=self._get_observation_text(),
             metadata={
-                "text_prompt": self._get_text_prompt(),
-                "state_text": self._get_state_text(),
+                "text_prompt": text_prompt,
+                "state_text": state_text,
             }
         )
 
@@ -258,48 +268,12 @@ class TextArenaTowerOfHanoiEnv(Env):
 
     def _get_state_text(self) -> str:
         """Get structured text representation of the game state."""
-        if not hasattr(self._ta_env, 'state') or not hasattr(self._ta_env.state, 'game_state'):
-            return ""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            # Get the most recent GAME_BOARD or GAME_MESSAGE observation
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                # Search from end to get latest GAME_BOARD or GAME_MESSAGE
+                for sender_id, message, obs_type in reversed(obs_list):
+                    if obs_type in [ta.ObservationType.GAME_BOARD, ta.ObservationType.GAME_MESSAGE]:
+                        return message
+        return ""
 
-        game_state = self._ta_env.state.game_state
-        towers = game_state.get("towers", {})
-
-        if not towers:
-            return ""
-
-        lines = []
-        lines.append("Current Tower of Hanoi State:")
-        lines.append("")
-
-        # Find max height for display
-        max_height = max(len(towers.get(t, [])) for t in ["A", "B", "C"])
-
-        # Display towers from top to bottom
-        for level in range(max_height - 1, -1, -1):
-            row_str = ""
-            for tower_name in ["A", "B", "C"]:
-                tower_disks = towers.get(tower_name, [])
-                if level < len(tower_disks):
-                    disk = tower_disks[level]
-                    row_str += f" [{disk}] "
-                else:
-                    row_str += "  |  "
-            lines.append(row_str)
-
-        # Base
-        lines.append("=" * 18)
-        lines.append("  A    B    C")
-        lines.append("")
-
-        # Disk counts
-        for tower_name in ["A", "B", "C"]:
-            tower_disks = towers.get(tower_name, [])
-            if tower_disks:
-                lines.append(f"Tower {tower_name}: {tower_disks} (bottom to top)")
-            else:
-                lines.append(f"Tower {tower_name}: []")
-
-        lines.append("")
-        lines.append("Goal: Move all disks from Tower A to Tower C")
-
-        return "\n".join(lines)
