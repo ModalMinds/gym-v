@@ -65,7 +65,14 @@ class TextArenaFifteenPuzzleEnv(Env):
 
         logger.info("Reset FifteenPuzzle.")
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
         info = {}
 
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -100,7 +107,14 @@ class TextArenaFifteenPuzzleEnv(Env):
             terminated = False
             truncated = False
 
-        obs = Observation(image=self.render(), text=self._get_observation_text())
+        obs = Observation(
+            image=self.render(),
+            text=self._get_observation_text(),
+            metadata={
+                "text_prompt": self._get_text_prompt(),
+                "state_text": self._get_state_text(),
+            }
+        )
 
         return (
             {agent_id: obs for agent_id in self._agent_ids},
@@ -188,3 +202,35 @@ class TextArenaFifteenPuzzleEnv(Env):
         obs_text = "\n".join(obs_text) if obs_text else None
 
         return obs_text
+
+    def _get_text_prompt(self) -> str:
+        """Get the original text prompt from TextArena environment."""
+        if hasattr(self._ta_env, 'state') and hasattr(self._ta_env.state, 'observations'):
+            for player_id, obs_list in self._ta_env.state.observations.items():
+                for sender_id, message, obs_type in obs_list:
+                    if obs_type == ta.ObservationType.PROMPT:
+                        return message
+        return self.description
+
+    def _get_state_text(self) -> str:
+        """Get structured text representation of the game state."""
+        if not hasattr(self._ta_env, 'board'):
+            return ""
+
+        board = self._ta_env.board
+
+        lines = []
+        lines.append("Current Puzzle State:")
+        lines.append("+----+----+----+----+")
+
+        for row in board:
+            row_str = "|"
+            for cell in row:
+                if cell is None:
+                    row_str += "    |"
+                else:
+                    row_str += f" {cell:2d} |"
+            lines.append(row_str)
+            lines.append("+----+----+----+----+")
+
+        return "\n".join(lines)
