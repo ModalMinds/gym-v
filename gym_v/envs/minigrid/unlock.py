@@ -66,7 +66,14 @@ class MinigridUnlockEnv(Env):
             Walls and closed doors block your vision. You cannot see behind you or outside your field of view.
             You need to explore by turning and moving to find the door and the goal.
 
-            Available actions: left, right, forward, pickup, drop, toggle, done
+            Available actions:
+            - left: Turn left 90 degrees (stay in place, only change facing direction)
+            - right: Turn right 90 degrees (stay in place, only change facing direction)
+            - forward: Move forward one cell in the direction you're facing
+            - pickup: Pick up objects like keys (use when facing an object)
+            - drop: Drop the object you're carrying (rarely needed)
+            - toggle: Interact with object in front (use on door to unlock/open it)
+            - done: Declare task complete (optional)
 
             Output format: Simply output the action name.
             Examples:

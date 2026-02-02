@@ -75,7 +75,12 @@ class MinigridEmptyEnv(Env):
             You cannot see behind you or outside your field of view.
             You need to explore by turning and moving to discover the environment.
 
-            Available actions: left, right, forward, toggle, done
+            Available actions:
+            - left: Turn left 90 degrees (stay in place, only change facing direction)
+            - right: Turn right 90 degrees (stay in place, only change facing direction)
+            - forward: Move forward one cell in the direction you're facing
+            - toggle: Interact with object in front (not needed in this environment)
+            - done: Declare task complete (optional, stepping on goal completes automatically)
 
             Output format: Simply output the action name.
             Examples:

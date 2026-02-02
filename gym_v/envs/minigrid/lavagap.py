@@ -69,7 +69,12 @@ class MinigridLavaGapEnv(Env):
             Walls block your vision. You cannot see behind you or outside your field of view.
             Be careful of lava in your field of view - stepping on it will end the episode.
 
-            Available actions: left, right, forward, toggle, done
+            Available actions:
+            - left: Turn left 90 degrees (stay in place, only change facing direction)
+            - right: Turn right 90 degrees (stay in place, only change facing direction)
+            - forward: Move forward one cell in the direction you're facing (DO NOT step on lava!)
+            - toggle: Interact with object in front (not needed in this environment)
+            - done: Declare task complete (optional)
 
             Output format: Simply output the action name.
             Examples:
