@@ -49,6 +49,7 @@ class MinigridEmptyEnv(Env):
             if size == 8
             else f"MiniGrid-Empty-{size}x{size}-v0",
             render_mode="rgb_array",
+            agent_pov=True,
             agent_start_pos=agent_start_pos,
             max_steps=max_episode_steps,
             tile_size=tile_size,
@@ -69,6 +70,10 @@ class MinigridEmptyEnv(Env):
         return dedent("""
             You are in an empty grid world. Your goal is to reach the green goal square.
             The grid is empty, so you just need to navigate to the goal by turning and moving forward.
+
+            IMPORTANT: You can only see a 7x7 grid in front of you (first-person view).
+            You cannot see behind you or outside your field of view.
+            You need to explore by turning and moving to discover the environment.
 
             Available actions: left, right, forward, toggle, done
 

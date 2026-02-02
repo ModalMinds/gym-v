@@ -42,6 +42,7 @@ class MinigridUnlockEnv(Env):
         self._minigrid_env = gym.make(
             "MiniGrid-Unlock-v0",
             render_mode="rgb_array",
+            agent_pov=True,
             max_steps=max_episode_steps,
             tile_size=tile_size,
         )
@@ -60,6 +61,10 @@ class MinigridUnlockEnv(Env):
     def description(self) -> str:
         return dedent("""
             You are in a simple room with a locked door. Your task is to unlock the door and reach the goal.
+
+            IMPORTANT: You can only see a 7x7 grid in front of you (first-person view).
+            Walls and closed doors block your vision. You cannot see behind you or outside your field of view.
+            You need to explore by turning and moving to find the door and the goal.
 
             Available actions: left, right, forward, pickup, drop, toggle, done
 

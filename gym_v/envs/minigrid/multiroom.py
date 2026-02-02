@@ -50,6 +50,7 @@ class MinigridMultiRoomEnv(Env):
         self._minigrid_env = gym.make(
             "MiniGrid-MultiRoom-N6-v0",
             render_mode="rgb_array",
+            agent_pov=True,
             max_steps=max_episode_steps,
             tile_size=tile_size,
         )
@@ -69,6 +70,10 @@ class MinigridMultiRoomEnv(Env):
         return dedent("""
             You are in a multi-room environment. Your goal is to navigate through multiple rooms to reach the goal.
             Some rooms may be connected by doors that you need to open or unlock.
+
+            IMPORTANT: You can only see a 7x7 grid in front of you (first-person view).
+            Walls and closed doors block your vision. You cannot see behind you or outside your field of view.
+            You need to explore by turning and moving to find the rooms and the goal.
 
             Available actions: left, right, forward, pickup, drop, toggle, done
 

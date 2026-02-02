@@ -44,6 +44,7 @@ class MinigridDoorKeyEnv(Env):
         self._minigrid_env = gym.make(
             f"MiniGrid-DoorKey-{size}x{size}-v0",
             render_mode="rgb_array",
+            agent_pov=True,
             max_steps=max_episode_steps,
             tile_size=tile_size,
         )
@@ -66,6 +67,10 @@ class MinigridDoorKeyEnv(Env):
             2. Go to the door and toggle it to unlock
             3. Walk through the door
             4. Reach the green goal square
+
+            IMPORTANT: You can only see a 7x7 grid in front of you (first-person view).
+            Walls and closed doors block your vision. You cannot see behind you or outside your field of view.
+            You need to explore by turning and moving to find the key and the door.
 
             Available actions: left, right, forward, pickup, drop, toggle, done
 
