@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
+from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
 
 from .utils import generate_puzzle
 from .vgrp_base import (
@@ -144,24 +145,39 @@ Example output for a 5×5 puzzle:
 
     def __init__(
         self,
-        size: int = 5,
+        size: int | None = None,
         cell_px: int = 60,
         padding: int = 30,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._size = size
+        super().__init__(difficulty=difficulty, **kwargs)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
+        # Initialize parameter controller
+        self._parameter_controller = get_controller_for_env(
+            self.__class__.__name__,
+            self._difficulty if self._difficulty is not None else 0,
+        )
+
+        # Determine parameters: explicit > difficulty > defaults
+        if size is not None:
+            self._size = size
+        elif difficulty is not None:
+            params = self._parameter_controller.get_parameters()
+            self._size = params.get("size", 5)
+        else:
+            self._size = 5
+
         self._seed: int | None = None
         self._solution_board: list[list[int]] | None = None
         self._inequalities: dict[str, list[list[str]]] | None = None
         self._puzzle_board: list[list[int]] | None = None
-        self._factory = FutoshikiPuzzleFactory(size)
+        self._factory = FutoshikiPuzzleFactory(self._size)
         self._prompt: str | None = None
 
     @property

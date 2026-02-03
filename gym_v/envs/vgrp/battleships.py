@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
+from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
 
 from .utils import generate_puzzle
 from .vgrp_base import Constraint, PuzzleFactory
@@ -240,19 +241,34 @@ e e e s e e
 
     def __init__(
         self,
-        size: int = 6,
+        size: int | None = None,
         num_hints: int = 0,
         cell_px: int = 55,
         padding: int = 50,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._size = size
+        super().__init__(difficulty=difficulty, **kwargs)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
+
+        # Initialize parameter controller
+        self._parameter_controller = get_controller_for_env(
+            self.__class__.__name__,
+            self._difficulty if self._difficulty is not None else 0,
+        )
+
+        # Determine parameters: explicit > difficulty > defaults
+        if size is not None:
+            self._size = size
+        elif difficulty is not None:
+            params = self._parameter_controller.get_parameters()
+            self._size = params.get("size", 6)
+        else:
+            self._size = 6
 
         self._seed: int | None = None
         self._puzzle_board: list[list[str]] | None = None
@@ -260,7 +276,7 @@ e e e s e e
         self._row_hints: list[int] | None = None
         self._col_hints: list[int] | None = None
         self._ships: dict[int, int] | None = None  # {length: count}
-        self._factory = BattleshipsPuzzleFactory(size)
+        self._factory = BattleshipsPuzzleFactory(self._size)
         self._prompt: str | None = None
 
     @property

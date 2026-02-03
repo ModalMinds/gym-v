@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from gym_v import Env, Observation, get_logger
+from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
 
 from .utils import generate_puzzle
 from .vgrp_base import Constraint, PuzzleFactory
@@ -185,26 +186,45 @@ e e e e e s e e
 
     def __init__(
         self,
-        size: int = 8,
-        stars_per_group: int = 1,
+        size: int | None = None,
+        stars_per_group: int | None = None,
         cell_px: int = 50,
         padding: int = 20,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._size = size
-        self._stars_per_group = stars_per_group
+        super().__init__(difficulty=difficulty, **kwargs)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
+        # Initialize parameter controller
+        self._parameter_controller = get_controller_for_env(
+            self.__class__.__name__,
+            self._difficulty if self._difficulty is not None else 0,
+        )
+
+        # Determine parameters: explicit > difficulty > defaults
+        if size is not None or stars_per_group is not None:
+            self._size = size if size is not None else 8
+            self._stars_per_group = (
+                stars_per_group if stars_per_group is not None else 1
+            )
+        elif difficulty is not None:
+            params = self._parameter_controller.get_parameters()
+            self._size = params.get("size", 8)
+            self._stars_per_group = params.get("stars_per_group", 1)
+        else:
+            self._size = 8
+            self._stars_per_group = 1
+
         self._seed: int | None = None
         self._solution_board: list[list[str]] | None = None  # 's' (star), 'e' (empty)
         self._regions: list[list[int]] | None = None  # Grid of region IDs
         self._puzzle_board: list[list[str]] | None = None  # Empty initially
-        self._factory = StarBattlePuzzleFactory(size, stars_per_group)
+        self._factory = StarBattlePuzzleFactory(self._size, self._stars_per_group)
         self._prompt: str | None = None
 
     @property
