@@ -8,7 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from gym_v.utils.parameter_controller import ParameterController, linear_scale
+from gym_v.utils.parameter_controller import (
+    ParameterController,
+    linear_scale_tight,
+    tight_index,
+)
 
 
 class ReasoningGymDefaultController(ParameterController):
@@ -28,8 +32,8 @@ class ReasoningGymSudokuController(ParameterController):
         # max_empty: 30 -> 55 (step 2)
         return {
             "dataset_kwargs": {
-                "min_empty": int(linear_scale(difficulty, 20, 45, 2)),
-                "max_empty": int(linear_scale(difficulty, 30, 55, 2)),
+                "min_empty": int(linear_scale_tight(difficulty, 20, 45, 2)),
+                "max_empty": int(linear_scale_tight(difficulty, 30, 55, 2)),
             }
         }
 
@@ -39,7 +43,7 @@ class ReasoningGymMazeController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 5, 15, 1))
+        grid_size = int(linear_scale_tight(difficulty, 5, 15, 1))
         return {
             "dataset_kwargs": {
                 "min_grid_size": grid_size,
@@ -53,7 +57,7 @@ class ReasoningGymNQueensController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        n = int(linear_scale(difficulty, 4, 12, 1))
+        n = int(linear_scale_tight(difficulty, 4, 12, 1))
         return {"dataset_kwargs": {"n": n, "min_remove": 1, "max_remove": n - 1}}
 
 
@@ -62,7 +66,7 @@ class ReasoningGymTowerOfHanoiController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        num_disks = int(linear_scale(difficulty, 3, 8, 1))
+        num_disks = int(linear_scale_tight(difficulty, 3, 8, 1))
         return {
             "dataset_kwargs": {
                 "min_disks": num_disks,
@@ -76,7 +80,7 @@ class ReasoningGymGameOfLifeController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 5, 15, 1))
+        grid_size = int(linear_scale_tight(difficulty, 5, 15, 1))
         return {
             "dataset_kwargs": {
                 "grid_size_x": grid_size,
@@ -90,7 +94,7 @@ class ReasoningGymBinaryMatrixController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 3, 10, 1))
+        grid_size = int(linear_scale_tight(difficulty, 3, 10, 1))
         return {
             "dataset_kwargs": {
                 "min_grid_size": grid_size,
@@ -104,7 +108,7 @@ class ReasoningGymRotateMatrixController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        matrix_size = int(linear_scale(difficulty, 2, 8, 1))
+        matrix_size = int(linear_scale_tight(difficulty, 2, 8, 1))
         return {
             "dataset_kwargs": {
                 "min_size": matrix_size,
@@ -118,7 +122,7 @@ class ReasoningGymSpiralMatrixController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        matrix_size = int(linear_scale(difficulty, 3, 10, 1))
+        matrix_size = int(linear_scale_tight(difficulty, 3, 10, 1))
         return {
             "dataset_kwargs": {
                 "min_rows": matrix_size,
@@ -134,7 +138,7 @@ class ReasoningGymLargestIslandController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 4, 12, 1))
+        grid_size = int(linear_scale_tight(difficulty, 4, 12, 1))
         return {
             "dataset_kwargs": {
                 "min_rows": grid_size,
@@ -150,7 +154,7 @@ class ReasoningGymRectangleCountController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 4, 10, 1))
+        grid_size = int(linear_scale_tight(difficulty, 4, 10, 1))
         return {
             "dataset_kwargs": {
                 "min_grid_size": grid_size,
@@ -164,7 +168,7 @@ class ReasoningGymRottenOrangesController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 3, 10, 1))
+        grid_size = int(linear_scale_tight(difficulty, 3, 10, 1))
         return {
             "dataset_kwargs": {
                 "min_n": grid_size,
@@ -178,7 +182,7 @@ class ReasoningGymShortestPathController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 4, 15, 1))
+        grid_size = int(linear_scale_tight(difficulty, 4, 15, 1))
         return {
             "dataset_kwargs": {
                 "min_grid_size": grid_size,
@@ -192,7 +196,7 @@ class ReasoningGymKakurasuController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 3, 8, 1))
+        grid_size = int(linear_scale_tight(difficulty, 3, 8, 1))
         return {
             "dataset_kwargs": {
                 "min_n_rows": grid_size,
@@ -208,7 +212,7 @@ class ReasoningGymSurvoController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid_size = int(linear_scale(difficulty, 3, 8, 1))
+        grid_size = int(linear_scale_tight(difficulty, 3, 8, 1))
         return {
             "dataset_kwargs": {
                 "min_board_size": grid_size,
@@ -248,7 +252,7 @@ class ReasoningGymCircuitLogicController(ParameterController):
                 }
             },
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class ReasoningGymKnightSwapController(ParameterController):
@@ -282,7 +286,7 @@ class ReasoningGymKnightSwapController(ParameterController):
                 }
             },
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class ReasoningGymMiniSudokuController(ParameterController):
@@ -292,8 +296,8 @@ class ReasoningGymMiniSudokuController(ParameterController):
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
             "dataset_kwargs": {
-                "min_empty": int(linear_scale(difficulty, 4, 10, 1)),
-                "max_empty": int(linear_scale(difficulty, 6, 12, 1)),
+                "min_empty": int(linear_scale_tight(difficulty, 4, 10, 1)),
+                "max_empty": int(linear_scale_tight(difficulty, 6, 12, 1)),
             }
         }
 
@@ -308,7 +312,7 @@ class ReasoningGymTsumegoController(ParameterController):
             {"dataset_kwargs": {"board_size": 13, "difficulty": "medium"}},
             {"dataset_kwargs": {"board_size": 19, "difficulty": "hard"}},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class ReasoningGymArc1DController(ParameterController):

@@ -92,3 +92,58 @@ def clamp_index(difficulty: int, options: list[Any]) -> Any:
         raise ValueError("Options list cannot be empty")
     idx = max(0, min(difficulty, len(options) - 1))
     return options[idx]
+
+
+def _require_non_negative(difficulty: int) -> None:
+    if difficulty < 0:
+        raise ValueError(f"difficulty must be >= 0, got {difficulty}")
+
+
+def _max_steps_for_linear(min_val: float, max_val: float, step: float) -> int:
+    if step == 0:
+        raise ValueError("step must be non-zero for tight linear scaling")
+    if step > 0:
+        if max_val < min_val:
+            raise ValueError(
+                f"max_val must be >= min_val for positive step (got {min_val}, {max_val})"
+            )
+        return int((max_val - min_val) // step)
+    # step < 0
+    if max_val > min_val:
+        raise ValueError(
+            f"max_val must be <= min_val for negative step (got {min_val}, {max_val})"
+        )
+    return int((min_val - max_val) // (-step))
+
+
+def linear_scale_tight(
+    difficulty: int, min_val: float, max_val: float, step: float = 1.0
+) -> float:
+    """Linearly scale value with strict, zero-based difficulty range.
+
+    Valid difficulty range is 0..max_d where max_d is derived from min/max/step.
+    Out-of-range difficulty raises ValueError (strict mode).
+    """
+    _require_non_negative(difficulty)
+    max_d = _max_steps_for_linear(min_val, max_val, step)
+    if difficulty > max_d:
+        raise ValueError(
+            f"difficulty out of range for linear scale: 0..{max_d}, got {difficulty}"
+        )
+    return min_val + difficulty * step
+
+
+def tight_index(difficulty: int, options: list[Any]) -> Any:
+    """Return option at index difficulty with strict, zero-based range.
+
+    Valid difficulty range is 0..len(options)-1. Out-of-range raises ValueError.
+    """
+    if not options:
+        raise ValueError("Options list cannot be empty")
+    _require_non_negative(difficulty)
+    max_d = len(options) - 1
+    if difficulty > max_d:
+        raise ValueError(
+            f"difficulty out of range for options: 0..{max_d}, got {difficulty}"
+        )
+    return options[difficulty]

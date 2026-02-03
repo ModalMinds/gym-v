@@ -13,8 +13,8 @@ from typing import Any
 
 from gym_v.utils.parameter_controller import (
     ParameterController,
-    clamp_index,
-    linear_scale,
+    linear_scale_tight,
+    tight_index,
 )
 
 
@@ -32,7 +32,7 @@ class GameRLMinesweeperController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         options = ["Easy", "Medium", "Hard"]
-        return {"game_difficulty": clamp_index(difficulty, options)}
+        return {"game_difficulty": tight_index(difficulty, options)}
 
 
 class GameRLRhythmGameController(ParameterController):
@@ -41,7 +41,7 @@ class GameRLRhythmGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         options = ["Easy", "Medium", "Hard"]
-        return {"difficulty": clamp_index(difficulty, options)}
+        return {"difficulty": tight_index(difficulty, options)}
 
 
 class GameRLSudokuController(ParameterController):
@@ -50,7 +50,7 @@ class GameRLSudokuController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         options = ["Easy", "Medium", "Hard"]
-        return {"game_difficulty": clamp_index(difficulty, options)}
+        return {"game_difficulty": tight_index(difficulty, options)}
 
 
 class GameRLMazeController(ParameterController):
@@ -58,7 +58,7 @@ class GameRLMazeController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"maze_size": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"maze_size": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class GameRLSnakeController(ParameterController):
@@ -66,7 +66,7 @@ class GameRLSnakeController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"grid_size": int(linear_scale(difficulty, 6, 12, 1))}
+        return {"grid_size": int(linear_scale_tight(difficulty, 6, 12, 1))}
 
 
 class GameRLTetrisController(ParameterController):
@@ -74,7 +74,7 @@ class GameRLTetrisController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"cols": int(linear_scale(difficulty, 6, 12, 1))}
+        return {"cols": int(linear_scale_tight(difficulty, 6, 12, 1))}
 
 
 class GameRLRubiksCubeController(ParameterController):
@@ -89,7 +89,7 @@ class GameRLRubiksCubeController(ParameterController):
             {"cube_size": 3, "scramble_depth": 5},
             {"cube_size": 3, "scramble_depth": 8},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class GameRLSokobanController(ParameterController):
@@ -97,13 +97,8 @@ class GameRLSokobanController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        # Increase room size every 2 difficulty levels
-        # min_room_size=6, max_room_size=10
-        room_size = min(10, 6 + difficulty // 2)
-        # Increase boxes every 3 difficulty levels
-        # min_boxes=2, max_boxes=5
-        num_boxes = min(5, 2 + difficulty // 3)
-        return {"level": min(20, 1 + difficulty)}  # Original used 'level' param
+        # Sokoban uses 'level' param directly (1-20)
+        return {"level": min(20, 1 + difficulty)}
 
 
 class GameRLSokobanV2Controller(ParameterController):
@@ -111,19 +106,19 @@ class GameRLSokobanV2Controller(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"level": int(linear_scale(difficulty, 1, 20, 1))}
+        return {"level": int(linear_scale_tight(difficulty, 1, 20, 1))}
 
 
 class GameRLLifegameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"grid_size": int(linear_scale(difficulty, 5, 12, 1))}
+        return {"grid_size": int(linear_scale_tight(difficulty, 5, 12, 1))}
 
 
 class GameRLLangtonAntController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"grid_size": int(linear_scale(difficulty, 5, 12, 1))}
+        return {"grid_size": int(linear_scale_tight(difficulty, 5, 12, 1))}
 
 
 class GameRLFreecellController(ParameterController):
@@ -131,7 +126,7 @@ class GameRLFreecellController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"cascade_number": int(linear_scale(difficulty, 4, 10, 1))}
+        return {"cascade_number": int(linear_scale_tight(difficulty, 4, 10, 1))}
 
 
 class GameRLHueController(ParameterController):
@@ -140,15 +135,15 @@ class GameRLHueController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "board_size": int(linear_scale(difficulty, 4, 10, 1)),
-            "num_lines": int(linear_scale(difficulty, 4, 12, 1)),
+            "board_size": int(linear_scale_tight(difficulty, 4, 10, 1)),
+            "num_lines": int(linear_scale_tight(difficulty, 4, 12, 1)),
         }
 
 
 class GameRLJewel2Controller(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"size": int(linear_scale(difficulty, 4, 10, 1))}
+        return {"size": int(linear_scale_tight(difficulty, 4, 10, 1))}
 
 
 class GameRLPacmanController(ParameterController):
@@ -157,8 +152,8 @@ class GameRLPacmanController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "grid_size": int(linear_scale(difficulty, 12, 20, 1)),
-            "wall_ratio": linear_scale(difficulty, 0.08, 0.2, 0.01),
+            "grid_size": int(linear_scale_tight(difficulty, 12, 20, 1)),
+            "wall_ratio": linear_scale_tight(difficulty, 0.08, 0.2, 0.01),
         }
 
 
@@ -167,7 +162,7 @@ class GameRLSpiderSolitaireController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"num_waste": int(linear_scale(difficulty, 1, 5, 1))}
+        return {"num_waste": int(linear_scale_tight(difficulty, 1, 5, 1))}
 
 
 class GameRLTangramController(ParameterController):
@@ -176,9 +171,9 @@ class GameRLTangramController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "grid_size": int(linear_scale(difficulty, 6, 12, 1)),
-            "num_seeds": int(linear_scale(difficulty, 2, 6, 1)),
-            "num_pieces_to_remove": int(linear_scale(difficulty, 1, 4, 1)),
+            "grid_size": int(linear_scale_tight(difficulty, 6, 12, 1)),
+            "num_seeds": int(linear_scale_tight(difficulty, 2, 6, 1)),
+            "num_pieces_to_remove": int(linear_scale_tight(difficulty, 1, 4, 1)),
         }
 
 
@@ -187,8 +182,8 @@ class GameRLTentsController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid = int(linear_scale(difficulty, 6, 12, 1))
-        trees = int(linear_scale(difficulty, 5, 20, 2))
+        grid = int(linear_scale_tight(difficulty, 6, 12, 1))
+        trees = int(linear_scale_tight(difficulty, 5, 20, 2))
         return {"grid_size": (grid, grid), "num_trees": trees}
 
 
@@ -197,12 +192,12 @@ class GameRLTuringMachineController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        grid = int(linear_scale(difficulty, 5, 12, 1))
+        grid = int(linear_scale_tight(difficulty, 5, 12, 1))
         return {
             "grid_size": (grid, grid),
-            "num_states": int(linear_scale(difficulty, 2, 6, 1)),
-            "num_symbols": int(linear_scale(difficulty, 2, 4, 1)),
-            "max_steps": int(linear_scale(difficulty, 10, 40, 5)),
+            "num_states": int(linear_scale_tight(difficulty, 2, 6, 1)),
+            "num_symbols": int(linear_scale_tight(difficulty, 2, 4, 1)),
+            "max_steps": int(linear_scale_tight(difficulty, 10, 40, 5)),
         }
 
 
@@ -212,9 +207,9 @@ class GameRLSpaceInvadersController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "enemy_rows": int(linear_scale(difficulty, 3, 5, 1)),
-            "enemy_cols": int(linear_scale(difficulty, 4, 8, 1)),
-            "enemy_area_rows": int(linear_scale(difficulty, 6, 8, 1)),
+            "enemy_rows": int(linear_scale_tight(difficulty, 3, 5, 1)),
+            "enemy_cols": int(linear_scale_tight(difficulty, 4, 8, 1)),
+            "enemy_area_rows": int(linear_scale_tight(difficulty, 6, 8, 1)),
         }
 
 
@@ -243,7 +238,7 @@ class GameRLStarBattleController(ParameterController):
 class GameRLWordSearchController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"grid_size": int(linear_scale(difficulty, 8, 16, 1))}
+        return {"grid_size": int(linear_scale_tight(difficulty, 8, 16, 1))}
 
 
 class GameRLZumaController(ParameterController):
@@ -251,7 +246,7 @@ class GameRLZumaController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"num_balls": int(linear_scale(difficulty, 15, 40, 3))}
+        return {"num_balls": int(linear_scale_tight(difficulty, 15, 40, 3))}
 
 
 class GameRLPlotLevelController(ParameterController):
@@ -260,7 +255,7 @@ class GameRLPlotLevelController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         options = ["Easy", "Medium", "Hard"]
-        return {"plot_level": clamp_index(difficulty, options)}
+        return {"plot_level": tight_index(difficulty, options)}
 
 
 class GameRLChessRangerController(ParameterController):
@@ -268,7 +263,7 @@ class GameRLChessRangerController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"num_pieces": int(linear_scale(difficulty, 4, 10, 1))}
+        return {"num_pieces": int(linear_scale_tight(difficulty, 4, 10, 1))}
 
 
 class GameRL3dMazeController(ParameterController):
@@ -276,8 +271,8 @@ class GameRL3dMazeController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        size = int(linear_scale(difficulty, 5, 10, 1))
-        height = int(linear_scale(difficulty, 5, 8, 1))
+        size = int(linear_scale_tight(difficulty, 5, 10, 1))
+        height = int(linear_scale_tight(difficulty, 5, 8, 1))
         return {"grid_size": (size, size, height)}
 
 

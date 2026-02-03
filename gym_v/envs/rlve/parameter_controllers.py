@@ -8,7 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from gym_v.utils.parameter_controller import ParameterController, linear_scale
+from gym_v.utils.parameter_controller import (
+    ParameterController,
+    linear_scale_tight,
+    tight_index,
+)
 
 
 class RLVEDefaultController(ParameterController):
@@ -46,7 +50,7 @@ class RLVENumbrixController(ParameterController):
         ]
         # For difficulty > 11, continue pattern manually or cap?
         # Let's cap at last option for simplicity and strict "tight" mapping
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class RLVEBinarioNoAdjacencyRequirementController(ParameterController):
@@ -66,7 +70,7 @@ class RLVEBinarioNoAdjacencyRequirementController(ParameterController):
             {"max_n_m": 6, "sparsity": 0.6},
             {"max_n_m": 6, "sparsity": 0.7},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class RLVECampsitePuzzleController(ParameterController):
@@ -85,7 +89,7 @@ class RLVECampsitePuzzleController(ParameterController):
             {"max_n_m": 6, "sparsity": 0.6},
             {"max_n_m": 6, "sparsity": 0.7},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class RLVEMagicSquarePuzzleController(ParameterController):
@@ -104,61 +108,61 @@ class RLVEMagicSquarePuzzleController(ParameterController):
             {"max_n": 7, "sparsity": 0.6},
             {"max_n": 7, "sparsity": 0.7},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class RLVEBlockImageController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_m_n": int(linear_scale(difficulty, 2, 6, 1))}
+        return {"max_m_n": int(linear_scale_tight(difficulty, 2, 6, 1))}
 
 
 class RLVECirculatingGridController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_r_c": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"max_r_c": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVEGridBFSController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVEGridComponentController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVEGridLocalMinimumCountingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 10, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 10, 1))}
 
 
 class RLVEHitoriPuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 4, 8, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 4, 8, 1))}
 
 
 class RLVEKloBlocksController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 6, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 6, 1))}
 
 
 class RLVENinePuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 2, 4, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 2, 4, 1))}
 
 
 class RLVESkyscraperPuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 3, 7, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 3, 7, 1))}
 
 
 class RLVEGraphBaseController(ParameterController):
@@ -185,7 +189,7 @@ class RLVEGraphBaseController(ParameterController):
             options.append({"max_n": max_n, "edge_density": current_density})
             current_density += density_step
 
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class RLVEColoringCountingController(RLVEGraphBaseController):
@@ -249,7 +253,7 @@ class RLVETreeBaseController(ParameterController):
 
     @staticmethod
     def _get_tree_params(difficulty: int, min_n: int, max_n: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, min_n, max_n, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, min_n, max_n, 1))}
 
 
 class RLVEBinaryTreeLeafNumExpectationController(RLVETreeBaseController):
@@ -303,121 +307,121 @@ class RLVEPatrolController(RLVETreeBaseController):
 class RLVEEightDigitPuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"steps": int(linear_scale(difficulty, 3, 25, 2))}
+        return {"steps": int(linear_scale_tight(difficulty, 3, 25, 2))}
 
 
 class RLVEAdditionTableController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"min_n": 3, "max_n": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"min_n": 3, "max_n": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class RLVEFaceRightWayController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 4, 15, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 4, 15, 1))}
 
 
 class RLVECoinSquareGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class RLVEConvexHullController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"N": int(linear_scale(difficulty, 5, 20, 1))}
+        return {"N": int(linear_scale_tight(difficulty, 5, 20, 1))}
 
 
 class RLVECardColoringCountingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"N": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"N": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVEGraMinimaGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"n": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVEGridParityConstructionController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVEMatrixPoolingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 10, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 10, 1))}
 
 
 class RLVEGridTriangleCountingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 10, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 10, 1))}
 
 
 class RLVEStoneIntervalsGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 3, 15, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 3, 15, 1))}
 
 
 class RLVEStoneGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_sum": int(linear_scale(difficulty, 10, 50, 1))}
+        return {"max_sum": int(linear_scale_tight(difficulty, 10, 50, 1))}
 
 
 class RLVENewNimGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"N": int(linear_scale(difficulty, 3, 10, 1))}
+        return {"N": int(linear_scale_tight(difficulty, 3, 10, 1))}
 
 
 class RLVELargestRectangleAmongPointsController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class RLVESumTriangleAreaController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 3, 12, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 3, 12, 1))}
 
 
 class RLVEVisibleLineController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 3, 12, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 3, 12, 1))}
 
 
 class RLVEMonochromeBlockCountingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_a_b": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"max_a_b": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class RLVEWarehouseConstructionController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n": int(linear_scale(difficulty, 3, 12, 1))}
+        return {"n": int(linear_scale_tight(difficulty, 3, 12, 1))}
 
 
 class RLVELargestConvexPolygonController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n_points": int(linear_scale(difficulty, 5, 20, 1))}
+        return {"n_points": int(linear_scale_tight(difficulty, 5, 20, 1))}
 
 
 class RLVESmallestCircleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n_points": int(linear_scale(difficulty, 5, 20, 1))}
+        return {"n_points": int(linear_scale_tight(difficulty, 5, 20, 1))}
 
 
 class RLVESpyNetworkController(RLVEGraphBaseController):
@@ -447,7 +451,7 @@ class RLVEMinimumWeightedSpanningTreeController(RLVEGraphBaseController):
 class RLVESumManhattanCurvedSurfaceController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"min_n": 10, "max_n": int(linear_scale(difficulty, 30, 100, 1))}
+        return {"min_n": 10, "max_n": int(linear_scale_tight(difficulty, 30, 100, 1))}
 
 
 class RLVEHamiltonianPathExistenceController(RLVEGraphBaseController):
@@ -467,7 +471,7 @@ class RLVEMinimumDirectedSpanningTreeController(RLVEGraphBaseController):
 class RLVEMixedGraphEulerianCircuitController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVEMaximumIndependentSetTreeController(RLVETreeBaseController):
@@ -497,91 +501,91 @@ class RLVEWeightedBinarytreeController(RLVETreeBaseController):
 class RLVEMaximumIndependentSetGridController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVEMinimumDominatingSetGridController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVEWhackAMoleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n_m": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"max_n_m": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVETwiddlePuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"steps": int(linear_scale(difficulty, 2, 15, 1))}
+        return {"steps": int(linear_scale_tight(difficulty, 2, 15, 1))}
 
 
 class RLVELandformGenerationCountingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVETetrisAttackController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVESkaRockGardenController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class RLVEPipelineArrangementController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_n": int(linear_scale(difficulty, 4, 12, 1))}
+        return {"max_n": int(linear_scale_tight(difficulty, 4, 12, 1))}
 
 
 class RLVEMoneyChargingGameController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n": int(linear_scale(difficulty, 3, 10, 1))}
+        return {"n": int(linear_scale_tight(difficulty, 3, 10, 1))}
 
 
 class RLVEJugPuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_capacity_multiple": int(linear_scale(difficulty, 5, 15, 1))}
+        return {"max_capacity_multiple": int(linear_scale_tight(difficulty, 5, 15, 1))}
 
 
 class RLVEMatrixPermutationMainDiagonalOneController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"N": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"N": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVEMatrixPermutationBothDiagonalOneController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"N": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"N": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class RLVEMatrixRmqCountingController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"H_W_range": int(linear_scale(difficulty, 2, 5, 1))}
+        return {"H_W_range": int(linear_scale_tight(difficulty, 2, 5, 1))}
 
 
 class RLVEMaxGridPathIntersectionController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n": int(linear_scale(difficulty, 3, 10, 1))}
+        return {"n": int(linear_scale_tight(difficulty, 3, 10, 1))}
 
 
 class RLVESkyscraperSumPuzzleController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"n": int(linear_scale(difficulty, 3, 7, 1))}
+        return {"n": int(linear_scale_tight(difficulty, 3, 7, 1))}
 
 
 def get_controller_for_env(

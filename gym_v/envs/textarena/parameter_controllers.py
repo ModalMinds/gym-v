@@ -10,8 +10,8 @@ from typing import Any
 
 from gym_v.utils.parameter_controller import (
     ParameterController,
-    clamp_index,
-    linear_scale,
+    linear_scale_tight,
+    tight_index,
 )
 
 
@@ -32,7 +32,7 @@ class TextArenaSudokuController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         # Clues decrease from 40 to 17
-        clues = int(linear_scale(difficulty, 40, 17, -2))
+        clues = int(linear_scale_tight(difficulty, 40, 17, -2))
         return {"clues": max(17, clues)}
 
 
@@ -41,7 +41,7 @@ class TextArenaLightsOutController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"size": int(linear_scale(difficulty, 3, 7, 1))}
+        return {"size": int(linear_scale_tight(difficulty, 3, 7, 1))}
 
 
 class TextArenaGame2048Controller(ParameterController):
@@ -50,7 +50,7 @@ class TextArenaGame2048Controller(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         target_tiles = [128, 256, 512, 1024, 2048, 4096, 8192]
-        return {"target_tile": clamp_index(difficulty, target_tiles)}
+        return {"target_tile": tight_index(difficulty, target_tiles)}
 
 
 class TextArenaSokobanController(ParameterController):
@@ -71,7 +71,7 @@ class TextArenaTowerOfHanoiController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"num_disks": int(linear_scale(difficulty, 3, 8, 1))}
+        return {"num_disks": int(linear_scale_tight(difficulty, 3, 8, 1))}
 
 
 class TextArenaWordleController(ParameterController):
@@ -79,7 +79,7 @@ class TextArenaWordleController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"word_length": int(linear_scale(difficulty, 4, 7, 1))}
+        return {"word_length": int(linear_scale_tight(difficulty, 4, 7, 1))}
 
 
 class TextArenaFifteenPuzzleController(ParameterController):
@@ -132,7 +132,7 @@ class TextArenaCrosswordsController(ParameterController):
             {"hardcore": False, "num_words": 5},
             {"hardcore": True, "num_words": 7},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class TextArenaPegJumpController(ParameterController):
@@ -141,7 +141,7 @@ class TextArenaPegJumpController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         positions = [1, 4, 5, 13, 8, 7, 11, 12, 14, 15]
-        return {"initial_empty": clamp_index(difficulty, positions)}
+        return {"initial_empty": tight_index(difficulty, positions)}
 
 
 class TextArenaRushHourController(ParameterController):
@@ -150,7 +150,7 @@ class TextArenaRushHourController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         options = ["easy", "medium", "hard"]
-        return {"difficulty": clamp_index(difficulty, options)}
+        return {"difficulty": tight_index(difficulty, options)}
 
 
 def get_controller_for_env(

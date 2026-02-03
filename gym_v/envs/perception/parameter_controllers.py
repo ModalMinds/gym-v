@@ -8,7 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from gym_v.utils.parameter_controller import ParameterController, linear_scale
+from gym_v.utils.parameter_controller import (
+    ParameterController,
+    linear_scale_tight,
+    tight_index,
+)
 
 
 class PerceptionDefaultController(ParameterController):
@@ -24,7 +28,7 @@ class PerceptionChartToTableController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"max_categories": int(linear_scale(difficulty, 5, 12, 1))}
+        return {"max_categories": int(linear_scale_tight(difficulty, 5, 12, 1))}
 
 
 class PerceptionGraphBaseController(ParameterController):
@@ -68,7 +72,7 @@ class PerceptionGraphBaseController(ParameterController):
                 if last_prob >= 0.9:
                     break
 
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 class PerceptionDAGToTopoOrderController(PerceptionGraphBaseController):
@@ -97,9 +101,9 @@ class PerceptionFlowNetworkController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "min_nodes": int(linear_scale(difficulty, 5, 9, 1)),
-            "max_nodes": int(linear_scale(difficulty, 6, 10, 1)),
-            "max_capacity": int(linear_scale(difficulty, 10, 25, 2)),
+            "min_nodes": int(linear_scale_tight(difficulty, 5, 9, 1)),
+            "max_nodes": int(linear_scale_tight(difficulty, 6, 10, 1)),
+            "max_capacity": int(linear_scale_tight(difficulty, 10, 25, 2)),
         }
 
 
@@ -109,9 +113,9 @@ class PerceptionMSTController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "min_nodes": int(linear_scale(difficulty, 5, 9, 1)),
-            "max_nodes": int(linear_scale(difficulty, 6, 10, 1)),
-            "max_weight": int(linear_scale(difficulty, 12, 30, 2)),
+            "min_nodes": int(linear_scale_tight(difficulty, 5, 9, 1)),
+            "max_nodes": int(linear_scale_tight(difficulty, 6, 10, 1)),
+            "max_weight": int(linear_scale_tight(difficulty, 12, 30, 2)),
         }
 
 
@@ -121,8 +125,8 @@ class PerceptionTreeToTraversalController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "min_nodes": int(linear_scale(difficulty, 5, 14, 1)),
-            "max_nodes": int(linear_scale(difficulty, 6, 15, 1)),
+            "min_nodes": int(linear_scale_tight(difficulty, 5, 14, 1)),
+            "max_nodes": int(linear_scale_tight(difficulty, 6, 15, 1)),
         }
 
 

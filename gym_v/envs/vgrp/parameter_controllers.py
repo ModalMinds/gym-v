@@ -7,7 +7,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from gym_v.utils.parameter_controller import ParameterController, linear_scale
+from gym_v.utils.parameter_controller import (
+    ParameterController,
+    linear_scale_tight,
+    tight_index,
+)
 
 
 class VGRPDefaultController(ParameterController):
@@ -15,7 +19,7 @@ class VGRPDefaultController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"size": int(linear_scale(difficulty, 6, 12, 1))}
+        return {"size": int(linear_scale_tight(difficulty, 6, 12, 1))}
 
 
 class VGRPBinairoController(ParameterController):
@@ -23,7 +27,7 @@ class VGRPBinairoController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"size": int(linear_scale(difficulty, 4, 12, 2))}
+        return {"size": int(linear_scale_tight(difficulty, 4, 12, 2))}
 
 
 class VGRPBattleshipsController(ParameterController):
@@ -32,7 +36,7 @@ class VGRPBattleshipsController(ParameterController):
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
         options = [6, 7, 8, 9, 10]
-        return {"size": clamp_index(difficulty, options)}
+        return {"size": tight_index(difficulty, options)}
 
 
 class VGRPSudokuController(ParameterController):
@@ -40,7 +44,7 @@ class VGRPSudokuController(ParameterController):
 
     @staticmethod
     def get_parameters(difficulty: int) -> dict[str, Any]:
-        return {"size": int(linear_scale(difficulty, 4, 9, 1))}
+        return {"size": int(linear_scale_tight(difficulty, 4, 9, 1))}
 
 
 class VGRPStarBattleController(ParameterController):
@@ -55,7 +59,7 @@ class VGRPStarBattleController(ParameterController):
             {"size": 9, "stars_per_group": 1},
             {"size": 10, "stars_per_group": 2},
         ]
-        return clamp_index(difficulty, options)
+        return tight_index(difficulty, options)
 
 
 def get_controller_for_env(
