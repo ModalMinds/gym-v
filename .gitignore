@@ -216,6 +216,9 @@ tests/test_output_*/
 tests/
 scripts/
 
+# Development documentation (not needed in releases)
+difficulty_map.md
+
 *.bak
 docs/plans/
 .worktrees/
