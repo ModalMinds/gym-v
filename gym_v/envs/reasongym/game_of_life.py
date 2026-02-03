@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from reasoning_gym.factory import create_dataset
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.reasongym.parameter_controllers import get_controller_for_env
+from gym_v.utils.difficulty import get_controller_for_env
 
 logger = get_logger()
 
@@ -45,20 +45,10 @@ class ReasoningGymGameOfLifeEnv(Env):
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
-        # Check if explicit params or difficulty is provided
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         # Initialize dataset_kwargs based on priority
         # Parameter resolution: difficulty -> controller -> explicit parameter
         difficulty_kwargs = {}
         if difficulty is not None:
-            from gym_v.envs.reasongym.parameter_controllers import (
-                get_controller_for_env,
-            )
-
             controller = get_controller_for_env(self.__class__.__name__)
             params = controller.get_parameters(difficulty)
             difficulty_kwargs = params.get("dataset_kwargs", {})

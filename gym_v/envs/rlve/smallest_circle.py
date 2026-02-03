@@ -100,7 +100,7 @@ $x$ and $y$ represent the center of the circle, and $r$ represents the radius of
         # Parameter resolution: difficulty -> controller -> explicit parameter
         defaults = {"n_points": 10, "coord_range": None}
         if difficulty is not None:
-            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)

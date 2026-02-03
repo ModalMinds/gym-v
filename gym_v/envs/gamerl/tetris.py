@@ -135,7 +135,7 @@ class GameRLTetrisQAEnv(Env):
             "num_players": 1,
         }
         if difficulty is not None:
-            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)
@@ -153,11 +153,6 @@ class GameRLTetrisQAEnv(Env):
         self._use_explicit_params = rows is not None or cols is not None
         self._use_difficulty = difficulty is not None
 
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         # Initialize grid size based on priority
         if self._use_explicit_params:
             self._rows = rows if rows is not None else 12
@@ -170,18 +165,19 @@ class GameRLTetrisQAEnv(Env):
 
     def _apply_difficulty_parameters(self) -> None:
         """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            if "cols" in params:
-                self._cols = params["cols"]
-                # Adjust rows proportionally
-                self._rows = int(self._cols * 1.5)
-            else:
-                self._rows = 12
-                self._cols = 8
-        else:
-            self._rows = 12
-            self._cols = 8
+        if self._use_difficulty and self._difficulty is not None:
+            from gym_v.utils.difficulty import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            if controller is not None:
+                params = controller.get_parameters(self._difficulty)
+                if "cols" in params:
+                    self._cols = params["cols"]
+                    # Adjust rows proportionally
+                    self._rows = int(self._cols * 1.5)
+                    return
+        self._rows = 12
+        self._cols = 8
 
     @property
     def description(self) -> str:

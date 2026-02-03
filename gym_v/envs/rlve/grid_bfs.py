@@ -10,7 +10,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation
-from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+from gym_v.utils.difficulty import get_controller_for_env
 
 
 class RLVEGridBFSEnv(Env):
@@ -48,17 +48,10 @@ The grid is given as follows:
         self._use_explicit_params = max_n_m is not None
         self._use_difficulty = difficulty is not None
 
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         if self._use_explicit_params:
             # Parameter resolution: difficulty -> controller -> explicit parameter
             defaults = {"max_n_m": None}
             if difficulty is not None:
-                from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
-
                 controller = get_controller_for_env(self.__class__.__name__)
                 defaults = controller.get_parameters(difficulty)
 

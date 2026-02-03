@@ -160,7 +160,7 @@ Example output for a 5×5 puzzle:
         # Parameter resolution: difficulty -> controller -> explicit parameter
         defaults = {"size": 5}
         if difficulty is not None:
-            from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)

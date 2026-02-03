@@ -28,25 +28,18 @@ class TextArenaPegJumpEnv(Env):
         peg_size: Size of each peg in pixels for rendering
     """
 
-    assets_dir | None = None) / "assets"
+    assets_dir = resources.files("gym_v.envs") / "assets"
 
     def __init__(
         self,
-        initial_empty: int | None = None,
-        peg_size: int | None = None,
+        initial_empty: int = 1,
+        peg_size: int = 80,
         num_players: int = 1,
-        difficulty: int | None = None, **kwargs,
+        **kwargs,
     ):
-        super().__init__(difficulty=difficulty, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"initial_empty": 1, "peg_size": 80}
-        if difficulty is not None:
-            from gym_v.envs.textarena.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._initial_empty = initial_empty if initial_empty is not None else defaults.get("initial_empty", 1)
-        self._peg_size = peg_size if peg_size is not None else defaults.get("peg_size", 80)
+        super().__init__(**kwargs)
+        self._initial_empty = initial_empty
+        self._peg_size = peg_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

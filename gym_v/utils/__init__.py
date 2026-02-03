@@ -1,4 +1,4 @@
-from gym_v.utils.parameter_controller import ParameterController
+from gym_v.utils.difficulty import ParameterController
 from gym_v.utils.passive_env_checker import (
     env_render_passive_checker,
     env_reset_passive_checker,

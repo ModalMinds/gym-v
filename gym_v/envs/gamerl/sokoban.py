@@ -97,7 +97,7 @@ class GameRLSokobanQAEnv(Env):
             "num_players": 1,
         }
         if difficulty is not None:
-            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)
@@ -114,11 +114,6 @@ class GameRLSokobanQAEnv(Env):
         self._use_explicit_params = size is not None
         self._use_difficulty = difficulty is not None
 
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         # Initialize size based on priority
         if self._use_explicit_params:
             self._size = size if size is not None else defaults.get("size", None)
@@ -129,16 +124,18 @@ class GameRLSokobanQAEnv(Env):
 
     def _apply_difficulty_parameters(self) -> None:
         """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            if "level" in params:
-                # Map level to size: level 1-5 -> size 5, level 6-10 -> size 6, etc.
-                level = params["level"]
-                self._size = 5 + (level - 1) // 5
-            else:
-                self._size = 5
-        else:
-            self._size = 5
+        if self._use_difficulty and self._difficulty is not None:
+            from gym_v.utils.difficulty import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            if controller is not None:
+                params = controller.get_parameters(self._difficulty)
+                if "level" in params:
+                    # Map level to size: level 1-5 -> size 5, level 6-10 -> size 6, etc.
+                    level = params["level"]
+                    self._size = 5 + (level - 1) // 5
+                    return
+        self._size = 5
 
     GAME_RULES = dedent("""
         Sokoban Game Rules:

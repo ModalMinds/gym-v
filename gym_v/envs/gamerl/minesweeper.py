@@ -132,7 +132,7 @@ class GameRLMinesweeperQAEnv(Env):
             "num_players": 1,
         }
         if difficulty is not None:
-            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)
@@ -149,11 +149,6 @@ class GameRLMinesweeperQAEnv(Env):
         # Check if explicit game_difficulty or difficulty is provided
         self._use_explicit_params = game_difficulty is not None
         self._use_difficulty = difficulty is not None
-
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
 
         # Initialize game_difficulty_override
         self._game_difficulty_override = None
@@ -182,10 +177,14 @@ class GameRLMinesweeperQAEnv(Env):
 
     def _apply_difficulty_parameters(self) -> None:
         """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            if "game_difficulty" in params:
-                self._game_difficulty_override = params["game_difficulty"]
+        if self._use_difficulty and self._difficulty is not None:
+            from gym_v.utils.difficulty import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            if controller is not None:
+                params = controller.get_parameters(self._difficulty)
+                if "game_difficulty" in params:
+                    self._game_difficulty_override = params["game_difficulty"]
 
     @property
     def description(self) -> str:

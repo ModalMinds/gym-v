@@ -27,23 +27,16 @@ class TextArenaTowerOfHanoiEnv(Env):
         num_disks: Number of disks to move
     """
 
-    assets_dir | None = None) / "assets"
+    assets_dir = resources.files("gym_v.envs") / "assets"
 
     def __init__(
         self,
-        num_disks: int | None = None,
+        num_disks: int = 3,
         num_players: int = 1,
-        difficulty: int | None = None, **kwargs,
+        **kwargs,
     ):
-        super().__init__(difficulty=difficulty, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"num_disks": 3}
-        if difficulty is not None:
-            from gym_v.envs.textarena.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._num_disks = num_disks if num_disks is not None else defaults.get("num_disks", 3)
+        super().__init__(**kwargs)
+        self._num_disks = num_disks
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

@@ -28,22 +28,14 @@ class SphinxSymmetryFillBaseEnv(Env):
 
     def __init__(
         self,
-        option_size: int | None = None,
-        padding: int | None = None,
+        option_size: int = 200,
+        padding: int = 15,
         num_players: int = 1,
-        difficulty: int | None = None,
-        difficulty: int | None = None, **kwargs: Any,
+        **kwargs: Any,
     ):
-        super().__init__(difficulty=difficulty, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"option_size": 200, "padding": 15}
-        if difficulty is not None:
-            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._option_size = option_size if option_size is not None else defaults.get("option_size", 200)
-        self._padding = padding if padding is not None else defaults.get("padding", 15)
+        super().__init__(**kwargs)
+        self._option_size = option_size
+        self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
@@ -253,24 +245,17 @@ class SphinxSymmetryFillEnv(SphinxSymmetryFillBaseEnv):
 
     def __init__(
         self,
-        cell_grid_size: int | None = None,
-        num_colors: int | None = None,
-        cell_size: int | None = None,
-        option_size: int | None = None,
-        padding: int | None = None,
-        difficulty: int | None = None, **kwargs: Any,
+        cell_grid_size: int = 4,
+        num_colors: int = 3,
+        cell_size: int = 100,
+        option_size: int = 200,
+        padding: int = 15,
+        **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"cell_grid_size": 4, "num_colors": 3, "cell_size": 100, "option_size": 200, "padding": 15}
-        if difficulty is not None:
-            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._cell_grid_size = cell_grid_size if cell_grid_size is not None else defaults.get("cell_grid_size", 4)
-        self._num_colors = num_colors if num_colors is not None else defaults.get("num_colors", 3)
-        self._cell_size = cell_size if cell_size is not None else defaults.get("cell_size", 100)
+        self._cell_grid_size = cell_grid_size
+        self._num_colors = num_colors
+        self._cell_size = cell_size
 
     def _generate_cells(self) -> tuple[list[Image.Image], int]:
         return generate_symmetric_2x2_grid(
@@ -307,24 +292,17 @@ class SphinxSymmetryFillPolyEnv(SphinxSymmetryFillBaseEnv):
 
     def __init__(
         self,
-        cell_size: int | None = None,
-        line_width: int | None = None,
-        option_size: int | None = None,
-        padding: int | None = None,
+        cell_size: int = 200,
+        line_width: int = 4,
+        option_size: int = 200,
+        padding: int = 15,
         style: str | None = None,
-        difficulty: int | None = None, **kwargs: Any,
+        **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"cell_size": 200, "line_width": 4, "option_size": 200, "padding": 15, "style": None}
-        if difficulty is not None:
-            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._cell_size = cell_size if cell_size is not None else defaults.get("cell_size", 200)
-        self._line_width = line_width if line_width is not None else defaults.get("line_width", 4)
-        self._style = style if style is not None else defaults.get("style", None)
+        self._cell_size = cell_size
+        self._line_width = line_width
+        self._style = style
         self._current_style: str | None = None
 
     def _generate_cells(self) -> tuple[list[Image.Image], int]:

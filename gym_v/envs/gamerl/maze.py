@@ -136,7 +136,7 @@ class GameRLMazeQAEnv(Env):
             "num_players": 1,
         }
         if difficulty is not None:
-            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)
@@ -154,11 +154,6 @@ class GameRLMazeQAEnv(Env):
         self._use_explicit_params = size is not None
         self._use_difficulty = difficulty is not None
 
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         # Initialize size based on priority
         if self._use_explicit_params:
             assert (
@@ -174,24 +169,25 @@ class GameRLMazeQAEnv(Env):
 
     def _apply_difficulty_parameters(self) -> None:
         """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            if "maze_size" in params:
-                maze_size = params["maze_size"]
-                # Map maze_size to size name and grid_size
-                if maze_size <= 9:
-                    self._size_name = "small"
-                elif maze_size <= 11:
-                    self._size_name = "medium"
-                else:
-                    self._size_name = "large"
-                self._grid_size = maze_size
-            else:
-                self._size_name = "small"
-                self._grid_size = self.SIZE_CONFIG["small"]
-        else:
-            self._size_name = "small"
-            self._grid_size = self.SIZE_CONFIG["small"]
+        if self._use_difficulty and self._difficulty is not None:
+            from gym_v.utils.difficulty import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            if controller is not None:
+                params = controller.get_parameters(self._difficulty)
+                if "maze_size" in params:
+                    maze_size = params["maze_size"]
+                    # Map maze_size to size name and grid_size
+                    if maze_size <= 9:
+                        self._size_name = "small"
+                    elif maze_size <= 11:
+                        self._size_name = "medium"
+                    else:
+                        self._size_name = "large"
+                    self._grid_size = maze_size
+                    return
+        self._size_name = "small"
+        self._grid_size = self.SIZE_CONFIG["small"]
 
     @property
     def description(self) -> str:

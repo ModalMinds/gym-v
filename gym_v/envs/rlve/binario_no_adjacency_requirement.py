@@ -9,8 +9,8 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation
-from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
 from gym_v.logger import get_logger
+from gym_v.utils.difficulty import get_controller_for_env
 
 logger = get_logger()
 
@@ -51,33 +51,17 @@ The matrix is given in **row-major order**, with each row represented as a strin
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
-        # Check if explicit parameters or difficulty is provided
-        self._use_explicit_params = max_n_m is not None or sparsity is not None
-        self._use_difficulty = difficulty is not None
-
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
-        if self._use_explicit_params:
-            self._max_n_m = max_n_m
         # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"max_n_m": , "sparsity": 0.5}
+        defaults = {"max_n_m": 4, "sparsity": 0.5}
         if difficulty is not None:
-            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
             controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
+            if controller is not None:
+                defaults = controller.get_parameters(difficulty)
 
-        self._max_n_m = max_n_m         # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"max_n_m": max_n_m if max_n_m is not None else defaults.get("max_n_m", ), "sparsity": sparsity if sparsity is not None else defaults.get("sparsity", 0.5)}
-        if difficulty is not None:
-            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._max_n_m = max_n_m if max_n_m is not None else defaults.get("max_n_m", max_n_m if max_n_m is not None else defaults.get("max_n_m", ))
-        self._sparsity = sparsity if sparsity is not None else defaults.get("sparsity", sparsity if sparsity is not None else defaults.get("sparsity", 0.5))
+        self._max_n_m = max_n_m if max_n_m is not None else defaults.get("max_n_m", 4)
+        self._sparsity = (
+            sparsity if sparsity is not None else defaults.get("sparsity", 0.5)
+        )
 
         self._matrix: list[str] | None = None
         self._N: int | None = None
@@ -85,13 +69,6 @@ The matrix is given in **row-major order**, with each row represented as a strin
         self._prompt: str | None = None
         self._oracle_answer: str | None = None
         self._last_image: Image.Image | None = None
-
-    def _apply_difficulty_parameters(self) -> None:
-        """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            self._max_n_m = params.get("max_n_m", 4)
-            self._sparsity = params.get("sparsity", 0.5)
 
     @property
     def description(self) -> str:

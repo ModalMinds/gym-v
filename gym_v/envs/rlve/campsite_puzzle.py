@@ -43,7 +43,7 @@ The matrix is given in **row-major order**, with each row represented as a strin
         # Parameter resolution: difficulty -> controller -> explicit parameter
         defaults = {"max_n_m": 4, "sparsity": 0.5}
         if difficulty is not None:
-            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)

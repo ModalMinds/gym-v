@@ -28,26 +28,19 @@ class TextArenaSokobanEnv(Env):
         tile_size: Size of each tile in pixels for rendering
     """
 
-    assets_dir | None = None) / "assets" / "sokoban"
+    assets_dir = resources.files("gym_v.envs.textarena") / "assets" / "sokoban"
 
     def __init__(
         self,
         dim_room: tuple[int, int] = (6, 6),
-        num_boxes: int | None = None,
+        num_boxes: int = 3,
         tile_size: int = 48,
         num_players: int = 1,
-        difficulty: int | None = None, **kwargs,
+        **kwargs,
     ):
-        super().__init__(difficulty=difficulty, **kwargs)
+        super().__init__(**kwargs)
         self._dim_room = dim_room
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"int]": (6, "num_boxes": 3}
-        if difficulty is not None:
-            from gym_v.envs.textarena.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._num_boxes = num_boxes if num_boxes is not None else defaults.get("num_boxes", 3)
+        self._num_boxes = num_boxes
         self._tile_size = tile_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

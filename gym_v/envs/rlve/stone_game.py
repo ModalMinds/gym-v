@@ -49,7 +49,7 @@ If both players always play optimally, who will win — Stan or Ollie?
         # Parameter resolution: difficulty -> controller -> explicit parameter
         defaults = {"max_sum": 30, "pile_width": 60, "pile_max_height": 200}
         if difficulty is not None:
-            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)

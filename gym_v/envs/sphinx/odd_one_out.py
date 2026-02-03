@@ -31,22 +31,14 @@ class SphinxOddOneOutBaseEnv(Env):
 
     def __init__(
         self,
-        option_size: int | None = None,
-        padding: int | None = None,
+        option_size: int = 200,
+        padding: int = 15,
         num_players: int = 1,
-        difficulty: int | None = None,
-        difficulty: int | None = None, **kwargs: Any,
+        **kwargs: Any,
     ):
-        super().__init__(difficulty=difficulty, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"option_size": 200, "padding": 15}
-        if difficulty is not None:
-            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._option_size = option_size if option_size is not None else defaults.get("option_size", 200)
-        self._padding = padding if padding is not None else defaults.get("padding", 15)
+        super().__init__(**kwargs)
+        self._option_size = option_size
+        self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
@@ -230,24 +222,17 @@ class SphinxOddOneOutEnv(SphinxOddOneOutBaseEnv):
 
     def __init__(
         self,
-        grid_size: int | None = None,
-        num_colors: int | None = None,
-        cell_size: int | None = None,
-        option_size: int | None = None,
-        padding: int | None = None,
-        difficulty: int | None = None, **kwargs: Any,
+        grid_size: int = 5,
+        num_colors: int = 4,
+        cell_size: int = 40,
+        option_size: int = 200,
+        padding: int = 15,
+        **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"grid_size": 5, "num_colors": 4, "cell_size": 40, "option_size": 200, "padding": 15}
-        if difficulty is not None:
-            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._grid_size = grid_size if grid_size is not None else defaults.get("grid_size", 5)
-        self._num_colors = num_colors if num_colors is not None else defaults.get("num_colors", 4)
-        self._cell_size = cell_size if cell_size is not None else defaults.get("cell_size", 40)
+        self._grid_size = grid_size
+        self._num_colors = num_colors
+        self._cell_size = cell_size
 
     def _generate_shape(self) -> Image.Image:
         return generate_random_grid(
@@ -287,28 +272,21 @@ class SphinxOddOneOutPolyEnv(SphinxOddOneOutBaseEnv):
 
     def __init__(
         self,
-        img_size: int | None = None,
-        num_points: int | None = None,
-        line_width: int | None = None,
-        grid_divisions: int | None = None,
-        option_size: int | None = None,
-        padding: int | None = None,
+        img_size: int = 200,
+        num_points: int = 8,
+        line_width: int = 3,
+        grid_divisions: int = 8,
+        option_size: int = 200,
+        padding: int = 15,
         style: str | None = None,
-        difficulty: int | None = None, **kwargs: Any,
+        **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"img_size": 200, "num_points": 8, "line_width": 3, "grid_divisions": 8, "option_size": 200, "padding": 15, "style": None}
-        if difficulty is not None:
-            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self._img_size = img_size if img_size is not None else defaults.get("img_size", 200)
-        self._num_points = num_points if num_points is not None else defaults.get("num_points", 8)
-        self._line_width = line_width if line_width is not None else defaults.get("line_width", 3)
-        self._grid_divisions = grid_divisions if grid_divisions is not None else defaults.get("grid_divisions", 8)
-        self._style = style if style is not None else defaults.get("style", None)
+        self._img_size = img_size
+        self._num_points = num_points
+        self._line_width = line_width
+        self._grid_divisions = grid_divisions
+        self._style = style
         self._current_style: str | None = None
 
     def _prepare_reset(self) -> None:

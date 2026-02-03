@@ -10,8 +10,8 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation
-from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
 from gym_v.logger import get_logger
+from gym_v.utils.difficulty import get_controller_for_env
 
 logger = get_logger()
 
@@ -55,17 +55,10 @@ Try your best to **minimize** dist(0, r) * C[0] + dist(1, r) * C[1] + ... + dist
         self._use_explicit_params = max_n is not None
         self._use_difficulty = difficulty is not None
 
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         if self._use_explicit_params:
             # Parameter resolution: difficulty -> controller -> explicit parameter
             defaults = {"max_n": None}
             if difficulty is not None:
-                from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
-
                 controller = get_controller_for_env(self.__class__.__name__)
                 defaults = controller.get_parameters(difficulty)
 
@@ -86,9 +79,11 @@ Try your best to **minimize** dist(0, r) * C[0] + dist(1, r) * C[1] + ... + dist
 
     def _apply_difficulty_parameters(self) -> None:
         """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            self._max_n = params.get("max_n", 10)
+        if self._use_difficulty and self._difficulty is not None:
+            controller = get_controller_for_env(self.__class__.__name__)
+            if controller is not None:
+                params = controller.get_parameters(self._difficulty)
+                self._max_n = params.get("max_n", 10)
 
     @property
     def description(self) -> str:

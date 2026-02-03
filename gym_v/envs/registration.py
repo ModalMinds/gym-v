@@ -241,28 +241,20 @@ def _get_env_class_name(entry_point: EnvCreator | str | None) -> str | None:
     return entry_point.split(":", maxsplit=1)[1]
 
 
-def _get_difficulty_controller(
-    namespace: str | None, env_class_name: str | None
-) -> Any | None:
-    if namespace is None or env_class_name is None:
+def _get_difficulty_controller(env_class_name: str | None) -> Any | None:
+    """Get the difficulty controller for an environment (domain-agnostic).
+
+    Args:
+        env_class_name: The environment class name.
+
+    Returns:
+        The ParameterController subclass, or None if not found.
+    """
+    if env_class_name is None:
         return None
-    module_map = {
-        "RLVE": "gym_v.envs.rlve.parameter_controllers",
-        "GameRL": "gym_v.envs.gamerl.parameter_controllers",
-        "ReasoningGym": "gym_v.envs.reasongym.parameter_controllers",
-        "Perception": "gym_v.envs.perception.parameter_controllers",
-        "Sphinx": "gym_v.envs.sphinx.parameter_controllers",
-        "VGRP": "gym_v.envs.vgrp.parameter_controllers",
-        "TextArena": "gym_v.envs.textarena.parameter_controllers",
-    }
-    module_path = module_map.get(namespace)
-    if module_path is None:
-        return None
-    module = importlib.import_module(module_path)
-    get_controller = getattr(module, "get_controller_for_env", None)
-    if get_controller is None:
-        return None
-    return get_controller(env_class_name)
+    from gym_v.utils.difficulty import get_controller_for_env
+
+    return get_controller_for_env(env_class_name)
 
 
 def _get_accepted_kwargs(env_creator: EnvCreator, fallback_keys: set[str]) -> set[str]:
@@ -705,7 +697,7 @@ def make(
         and env_class_name is not None
         and env_class_name not in _NATIVE_DIFFICULTY_ENVS
     ):
-        controller = _get_difficulty_controller(env_spec.namespace, env_class_name)
+        controller = _get_difficulty_controller(env_class_name)
         if controller is not None:
             controller_params = controller.get_parameters(difficulty)
             for key, value in controller_params.items():

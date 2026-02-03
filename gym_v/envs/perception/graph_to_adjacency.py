@@ -36,29 +36,21 @@ class PerceptionGraphToAdjacencyEnv(Env):
     def __init__(
         self,
         img_size: tuple[int, int] = (640, 480),
-        min_nodes: int | None = None,
-        max_nodes: int | None = None,
-        edge_probability: float | None = None,
-        allow_directed: bool | None = None,
-        allow_weighted: bool | None = None,
+        min_nodes: int = 4,
+        max_nodes: int = 8,
+        edge_probability: float = 0.4,
+        allow_directed: bool = True,
+        allow_weighted: bool = True,
         num_players: int = 1,
-        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(difficulty=difficulty, **kwargs)
+        super().__init__(**kwargs)
         self.img_size = img_size
-        # Parameter resolution: difficulty -> controller -> explicit parameter
-        defaults = {"int]": (640, "min_nodes": 4, "max_nodes": 8, "edge_probability": 0.4, "allow_directed": True, "allow_weighted": True}
-        if difficulty is not None:
-            from gym_v.envs.perception.parameter_controllers import get_controller_for_env
-            controller = get_controller_for_env(self.__class__.__name__)
-            defaults = controller.get_parameters(difficulty)
-
-        self.min_nodes = min_nodes if min_nodes is not None else defaults.get("min_nodes", 4)
-        self.max_nodes = max_nodes if max_nodes is not None else defaults.get("max_nodes", 8)
-        self.edge_probability = edge_probability if edge_probability is not None else defaults.get("edge_probability", 0.4)
-        self.allow_directed = allow_directed if allow_directed is not None else defaults.get("allow_directed", True)
-        self.allow_weighted = allow_weighted if allow_weighted is not None else defaults.get("allow_weighted", True)
+        self.min_nodes = min_nodes
+        self.max_nodes = max_nodes
+        self.edge_probability = edge_probability
+        self.allow_directed = allow_directed
+        self.allow_weighted = allow_weighted
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
@@ -207,8 +199,9 @@ class PerceptionGraphToAdjacencyEnv(Env):
                     continue
                 if i == j:
                     continue
-                if random.random() < self.edge_probability: if self._is_weighted:
-                        weight | None = None, 20)
+                if random.random() < self.edge_probability:
+                    if self._is_weighted:
+                        weight = random.randint(1, 20)
                         G.add_edge(u, v, weight=weight)
                     else:
                         G.add_edge(u, v)

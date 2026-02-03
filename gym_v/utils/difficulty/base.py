@@ -1,4 +1,4 @@
-"""Parameter controllers for difficulty-based environment configuration.
+"""Base classes and utilities for difficulty-based environment configuration.
 
 This module provides base classes for managing environment parameters that
 change based on difficulty levels. Controllers implement progressive
@@ -123,6 +123,18 @@ def linear_scale_tight(
 
     Valid difficulty range is 0..max_d where max_d is derived from min/max/step.
     Out-of-range difficulty raises ValueError (strict mode).
+
+    Args:
+        difficulty: Current difficulty level (must be non-negative).
+        min_val: Minimum value (at difficulty 0).
+        max_val: Maximum value at max difficulty.
+        step: Increment per difficulty level (default 1.0).
+
+    Returns:
+        Scaled value based on difficulty.
+
+    Raises:
+        ValueError: If difficulty is negative or exceeds the valid range.
     """
     _require_non_negative(difficulty)
     max_d = _max_steps_for_linear(min_val, max_val, step)
@@ -137,6 +149,16 @@ def tight_index(difficulty: int, options: list[Any]) -> Any:
     """Return option at index difficulty with strict, zero-based range.
 
     Valid difficulty range is 0..len(options)-1. Out-of-range raises ValueError.
+
+    Args:
+        difficulty: Current difficulty level (0-based).
+        options: List of possible parameter configurations.
+
+    Returns:
+        The configuration at the given difficulty index.
+
+    Raises:
+        ValueError: If options is empty or difficulty is out of range.
     """
     if not options:
         raise ValueError("Options list cannot be empty")

@@ -2480,7 +2480,7 @@ register(
 # MiniWoB environments (from BrowserGym)
 # MiniWoB++ is a benchmark suite of 125 web interaction tasks
 # All tasks are registered automatically from the tasks configuration
-from gym_v.envs.miniwob.tasks import MINIWOB_TASKS
+from gym_v.envs.miniwob.tasks import MINIWOB_TASKS  # noqa: E402
 
 for task_name, config in MINIWOB_TASKS.items():
     # Convert task-name to TaskName format for environment ID

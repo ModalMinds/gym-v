@@ -46,7 +46,7 @@ We say a line is **visible** if any portion of it can be seen when viewed from y
         # Parameter resolution: difficulty -> controller -> explicit parameter
         defaults = {"max_n": 10, "canvas_width": 800, "canvas_height": 600}
         if difficulty is not None:
-            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)

@@ -120,7 +120,7 @@ class GameRLSudokuQAEnv(Env):
             "num_players": 1,
         }
         if difficulty is not None:
-            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+            from gym_v.utils.difficulty import get_controller_for_env
 
             controller = get_controller_for_env(self.__class__.__name__)
             defaults = controller.get_parameters(difficulty)
@@ -137,11 +137,6 @@ class GameRLSudokuQAEnv(Env):
         # Check if explicit size or difficulty is provided
         self._use_explicit_params = size is not None
         self._use_difficulty = difficulty is not None
-
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
 
         # Initialize size_override based on priority
         if self._use_explicit_params:
@@ -167,12 +162,16 @@ class GameRLSudokuQAEnv(Env):
 
     def _apply_difficulty_parameters(self) -> None:
         """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            if "game_difficulty" in params:
-                # Map game_difficulty to size: Easy | None = None, Medium/Hard=9
-                game_diff = params["game_difficulty"]
-                self._size_override = 4 if game_diff == "Easy" else 9
+        if self._use_difficulty and self._difficulty is not None:
+            from gym_v.utils.difficulty import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            if controller is not None:
+                params = controller.get_parameters(self._difficulty)
+                if "game_difficulty" in params:
+                    # Map game_difficulty to size: Easy | None = None, Medium/Hard=9
+                    game_diff = params["game_difficulty"]
+                    self._size_override = 4 if game_diff == "Easy" else 9
 
     @property
     def description(self) -> str:
