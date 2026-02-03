@@ -212,6 +212,10 @@ __marimo__/
 # Test output directories
 tests/test_output_*/
 
+# Ignore tests and scripts directories (not needed in releases)
+tests/
+scripts/
+
 *.bak
 docs/plans/
 .worktrees/
