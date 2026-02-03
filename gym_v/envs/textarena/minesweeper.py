@@ -28,21 +28,28 @@ class TextArenaMinesweeperEnv(Env):
         cell_size: Size of each cell in pixels for rendering
     """
 
-    assets_dir = resources.files("gym_v.envs") / "assets"
+    assets_dir | None = None) / "assets"
 
     def __init__(
         self,
-        rows: int = 8,
-        cols: int = 8,
-        num_mines: int = 10,
+        rows: int | None = None,
+        cols: int | None = None,
+        num_mines: int | None = None,
         cell_size: int = 64,
         num_players: int = 1,
-        **kwargs,
+        difficulty: int | None = None, **kwargs,
     ):
-        super().__init__(**kwargs)
-        self._rows = rows
-        self._cols = cols
-        self._num_mines = num_mines
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"rows": 8, "cols": 8, "num_mines": 10}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._rows = rows if rows is not None else defaults.get("rows", 8)
+        self._cols = cols if cols is not None else defaults.get("cols", 8)
+        self._num_mines = num_mines if num_mines is not None else defaults.get("num_mines", 10)
         self._cell_size = cell_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

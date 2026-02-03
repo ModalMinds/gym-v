@@ -54,7 +54,17 @@ The grid is given as follows:
         )
 
         if self._use_explicit_params:
-            self._max_n_m = max_n_m
+            # Parameter resolution: difficulty -> controller -> explicit parameter
+            defaults = {"max_n_m": None}
+            if difficulty is not None:
+                from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+                controller = get_controller_for_env(self.__class__.__name__)
+                defaults = controller.get_parameters(difficulty)
+
+            self._max_n_m = (
+                max_n_m if max_n_m is not None else defaults.get("max_n_m", None)
+            )
         elif self._use_difficulty:
             self._apply_difficulty_parameters()
         else:

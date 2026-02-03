@@ -33,21 +33,36 @@ Let's add **exactly one undirected edge** with weight {L} to the tree. Our goal 
 
     def __init__(
         self,
-        max_n: int = 10,
+        max_n: int | None = None,
         node_radius: int = 20,
-        image_width: int = 800,
-        image_height: int = 700,
+        image_width: int | None = None,
+        image_height: int | None = None,
         num_players: int = 1,
         rewarding_strategy: str = "(gold/answer)^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 5.0,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 10, "image_width": 800, "image_height": 700}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 10)
         self._node_radius = node_radius
-        self._image_width = image_width
-        self._image_height = image_height
+        self._image_width = (
+            image_width if image_width is not None else defaults.get("image_width", 800)
+        )
+        self._image_height = (
+            image_height
+            if image_height is not None
+            else defaults.get("image_height", 700)
+        )
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

@@ -103,8 +103,9 @@ class GameRLZumaQAEnv(Env):
         question_type: int | None = None,
         curve_type: str | None = None,
         num_balls: int | None = None,
-        ball_radius: float = 0.3,
-        num_players: int = 1,
+        ball_radius: float | None = None,
+        num_players: int | None = None,
+        difficulty: int | None = None,
         **kwargs,
     ):
         """Initialize Zuma QA environment.
@@ -115,12 +116,34 @@ class GameRLZumaQAEnv(Env):
             num_balls: Number of balls on track (default: random 10-130)
             ball_radius: Radius of each ball
         """
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self._question_type_param = question_type
-        self._curve_type = curve_type
-        self._num_balls = num_balls
-        self._ball_radius = ball_radius
-        self.num_players = num_players
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "question_type": None,
+            "curve_type": None,
+            "num_balls": None,
+            "ball_radius": 0.3,
+            "num_players": 1,
+        }
+        if difficulty is not None:
+            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._curve_type = (
+            curve_type if curve_type is not None else defaults.get("curve_type", None)
+        )
+        self._num_balls = (
+            num_balls if num_balls is not None else defaults.get("num_balls", None)
+        )
+        self._ball_radius = (
+            ball_radius if ball_radius is not None else defaults.get("ball_radius", 0.3)
+        )
+        self.num_players = (
+            num_players if num_players is not None else defaults.get("num_players", 1)
+        )
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Game state

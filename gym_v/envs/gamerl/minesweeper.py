@@ -13,7 +13,6 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
 from gym_v.envs.gamerl.utils import build_description
 
 logger = get_logger()
@@ -118,16 +117,33 @@ class GameRLMinesweeperQAEnv(Env):
         self,
         question_type: int | None = None,
         game_difficulty: str | None = None,
-        cell_size: int = 60,
-        num_players: int = 1,
+        cell_size: int | None = None,
+        num_players: int | None = None,
         difficulty: int | None = None,
         **kwargs,
     ):
         super().__init__(difficulty=difficulty, **kwargs)
         self._question_type_param = question_type
-        self._cell_size = cell_size
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "question_type": None,
+            "game_difficulty": None,
+            "cell_size": 60,
+            "num_players": 1,
+        }
+        if difficulty is not None:
+            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._cell_size = (
+            cell_size if cell_size is not None else defaults.get("cell_size", 60)
+        )
         self._margin = 40
-        self.num_players = num_players
+        self.num_players = (
+            num_players if num_players is not None else defaults.get("num_players", 1)
+        )
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Check if explicit game_difficulty or difficulty is provided

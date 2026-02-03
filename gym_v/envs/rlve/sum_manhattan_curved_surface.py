@@ -29,14 +29,23 @@ class RLVESumManhattanCurvedSurfaceEnv(Env):
 
     def __init__(
         self,
-        max_a_b: int = 100,
+        max_a_b: int | None = None,
         cell_px: int = 80,
         padding: int = 32,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_a_b = max_a_b
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_a_b": 100}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_a_b = max_a_b if max_a_b is not None else defaults.get("max_a_b", 100)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

@@ -38,8 +38,8 @@ Your final answer should be a single line containing the color of each vertex in
 
     def __init__(
         self,
-        max_n: int = 8,
-        edge_density: float = 0.5,
+        max_n: int | None = None,
+        edge_density: float | None = None,
         node_radius: int = 20,
         image_size: int = 700,
         padding: int = 60,
@@ -47,11 +47,24 @@ Your final answer should be a single line containing the color of each vertex in
         rewarding_strategy: str = "(answer/gold)^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 5.0,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._edge_density = edge_density
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 8, "edge_density": 0.5}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 8)
+        self._edge_density = (
+            edge_density
+            if edge_density is not None
+            else defaults.get("edge_density", 0.5)
+        )
         self._node_radius = node_radius
         self._image_size = image_size
         self._padding = padding

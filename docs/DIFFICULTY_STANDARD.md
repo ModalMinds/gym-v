@@ -23,19 +23,16 @@
   1) 显式参数（如 `max_n_m`, `steps`, `grid_size`）
   2) difficulty
   3) 环境默认逻辑
-- `set_difficulty()` 不应覆盖显式参数。
-- 对于未实现动态难度的环境，difficulty 仅在创建时生效（make-time 参数映射）。
+- difficulty 仅在创建时生效（make-time 参数映射或环境内部初始化）。
+- 若环境不支持 difficulty，应给出 warning 并回退到传统参数逻辑。
 
 ## Controller 设计
 
-难度逻辑集中在 `ParameterController` 家族：
-- `LinearController`: 线性增长（规模、步数、密度等）。
-- `StageController`: 分段档位（Easy/Medium/Hard）。
-- `CompositeController`: 组合多个控制器。
-- DefaultController: 无可控参数时，仅记录 difficulty。
+难度逻辑集中在 `ParameterController`（静态映射）：
+- `ParameterController.get_parameters(difficulty)`：无状态、纯函数式映射。
+- 辅助函数：`linear_scale(...)`、`staged_value(...)`。
 
-环境应通过 `_apply_difficulty_parameters()` 应用参数；若无法应用，返回默认行为。
-对于未实现 `_apply_difficulty_parameters()` 的环境，统一通过 `make()` 侧参数映射应用难度。
+优先通过 `make()` 侧参数映射注入难度；若环境内部需要处理，也应在构造时完成。
 
 ## Mapping 指南
 
@@ -137,6 +134,6 @@
 
 ## 测试要求
 
-- controller 单元测试（单调性/上限/分段逻辑）。
+- helper 函数与 controller 映射的单元测试（单调性/上限/分段逻辑）。
 - 关键环境在 difficulty 下的参数是否生效。
 - 显式参数优先级测试。

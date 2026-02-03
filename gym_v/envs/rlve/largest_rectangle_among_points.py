@@ -35,16 +35,24 @@ Your task is to find four **distinct** points such that they form a rectangle (N
 
     def __init__(
         self,
-        max_n: int = 15,
+        max_n: int | None = None,
         rewarding_strategy: str = "(answer/gold)^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 5.0,
         fig_size: tuple[int, int] = (8, 8),
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 15, "int]": (8}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 15)
         self._rewarding_strategy = rewarding_strategy
         self._rewarding_weight = rewarding_weight
         self._rewarding_beta = rewarding_beta

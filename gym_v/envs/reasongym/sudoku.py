@@ -45,29 +45,29 @@ class ReasoningGymSudokuEnv(Env):
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Check if explicit params or difficulty is provided
-        self._use_explicit_params = dataset_kwargs is not None
-        self._use_difficulty = difficulty is not None
-
         self._parameter_controller = get_controller_for_env(
             self.__class__.__name__,
             self._difficulty if self._difficulty is not None else 0,
         )
 
         # Initialize dataset_kwargs based on priority
-        if self._use_explicit_params:
-            self._dataset_kwargs = dataset_kwargs
-        elif self._use_difficulty:
-            self._apply_difficulty_parameters()
-        else:
-            self._dataset_kwargs = {}
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        difficulty_kwargs = {}
+        if difficulty is not None:
+            from gym_v.envs.reasongym.parameter_controllers import (
+                get_controller_for_env,
+            )
 
-    def _apply_difficulty_parameters(self) -> None:
-        """Apply parameters from the controller."""
-        if self._use_difficulty and self._parameter_controller is not None:
-            params = self._parameter_controller.get_parameters()
-            self._dataset_kwargs = params.get("dataset_kwargs", {})
-        else:
-            self._dataset_kwargs = {}
+            controller = get_controller_for_env(self.__class__.__name__)
+            params = controller.get_parameters(difficulty)
+            difficulty_kwargs = params.get("dataset_kwargs", {})
+
+        # Start with difficulty defaults
+        self._dataset_kwargs = difficulty_kwargs.copy()
+
+        # Override with explicit kwargs if provided
+        if dataset_kwargs is not None:
+            self._dataset_kwargs.update(dataset_kwargs)
 
     @property
     def description(self) -> str:

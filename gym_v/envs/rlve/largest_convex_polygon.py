@@ -36,12 +36,23 @@ Find a subset of distinct points that forms the vertices of a **convex polygon**
 
     def __init__(
         self,
-        n_points: int = 10,
+        n_points: int | None = None,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._n_points = n_points
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"n_points": 10}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._n_points = (
+            n_points if n_points is not None else defaults.get("n_points", 10)
+        )
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

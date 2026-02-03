@@ -31,9 +31,10 @@ class ReasoningGymCircuitLogicEnv(Env):
         dataset_kwargs: dict[str, Any] | None = None,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self._dataset_kwargs = dataset_kwargs or {}
         self._padding = padding
         self.num_players = num_players

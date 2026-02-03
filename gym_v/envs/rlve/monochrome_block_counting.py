@@ -36,8 +36,9 @@ Please compute the total number of distinct ways to build such a tower with the 
 
     def __init__(
         self,
-        max_a_b: int = 10,
+        max_a_b: int | None = None,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
         """Initialize the monochrome block counting environment.
@@ -47,8 +48,16 @@ Please compute the total number of distinct ways to build such a tower with the 
             num_players: Number of players (default 1).
             **kwargs: Additional arguments for the base Env class.
         """
-        super().__init__(**kwargs)
-        self._max_a_b = max_a_b
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_a_b": 10}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_a_b = max_a_b if max_a_b is not None else defaults.get("max_a_b", 10)
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

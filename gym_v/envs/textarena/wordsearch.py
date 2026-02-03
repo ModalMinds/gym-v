@@ -21,13 +21,26 @@ class TextArenaWordSearchEnv(Env):
 
     def __init__(
         self,
-        hardcore: bool = False,
+        hardcore: bool | None = None,
         cell_size: int = 60,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs,
     ):
-        super().__init__(**kwargs)
-        self._hardcore = hardcore
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"hardcore": False}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import (
+                get_controller_for_env,
+            )
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._hardcore = (
+            hardcore if hardcore is not None else defaults.get("hardcore", False)
+        )
         self._num_words = 5
         self._cell_size = cell_size
         self.num_players = num_players

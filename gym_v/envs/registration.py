@@ -242,7 +242,7 @@ def _get_env_class_name(entry_point: EnvCreator | str | None) -> str | None:
 
 
 def _get_difficulty_controller(
-    namespace: str | None, env_class_name: str | None, difficulty: int
+    namespace: str | None, env_class_name: str | None
 ) -> Any | None:
     if namespace is None or env_class_name is None:
         return None
@@ -262,7 +262,7 @@ def _get_difficulty_controller(
     get_controller = getattr(module, "get_controller_for_env", None)
     if get_controller is None:
         return None
-    return get_controller(env_class_name, difficulty)
+    return get_controller(env_class_name)
 
 
 def _get_accepted_kwargs(env_creator: EnvCreator, fallback_keys: set[str]) -> set[str]:
@@ -697,16 +697,17 @@ def make(
     env_class_name = _get_env_class_name(env_spec.entry_point)
     accepted_keys = _get_accepted_kwargs(env_creator, set(env_spec_kwargs.keys()))
     difficulty = env_spec_kwargs.get("difficulty")
+    difficulty_used = False
+    if "difficulty" in accepted_keys and difficulty is not None:
+        difficulty_used = True
     if (
         isinstance(difficulty, int)
         and env_class_name is not None
         and env_class_name not in _NATIVE_DIFFICULTY_ENVS
     ):
-        controller = _get_difficulty_controller(
-            env_spec.namespace, env_class_name, difficulty
-        )
+        controller = _get_difficulty_controller(env_spec.namespace, env_class_name)
         if controller is not None:
-            controller_params = controller.get_parameters()
+            controller_params = controller.get_parameters(difficulty)
             for key, value in controller_params.items():
                 if key not in accepted_keys:
                     continue
@@ -726,6 +727,13 @@ def make(
                         }
                 else:
                     env_spec_kwargs[key] = value
+                difficulty_used = True
+
+    if difficulty is not None and not difficulty_used:
+        logger.warn(
+            f"Difficulty was provided but `{env_spec.id}` does not support difficulty. "
+            "Proceeding without difficulty overrides."
+        )
 
     if "difficulty" in env_spec_kwargs and "difficulty" not in accepted_keys:
         env_spec_kwargs.pop("difficulty")

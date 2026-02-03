@@ -36,14 +36,23 @@ Matrix A is given as follows:
 
     def __init__(
         self,
-        N: int = 4,
+        N: int | None = None,
         cell_px: int = 64,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._N = N
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"N": 4}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._N = N if N is not None else defaults.get("N", 4)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

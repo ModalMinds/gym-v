@@ -44,23 +44,47 @@ Example: `0 1 {N_minus_1}` (do **NOT** include the backticks or quotes); this me
 
     def __init__(
         self,
-        max_n: int = 10,
-        edge_density: float = 0.3,
-        dominated_probability: float = 0.5,
-        wrong_format: float = -1.0,
-        invalid_solution: float = -0.5,
-        unsuccessful_solution: float = -0.3,
+        max_n: int | None = None,
+        edge_density: float | None = None,
+        dominated_probability: float | None = None,
+        wrong_format: float | None = None,
+        invalid_solution: float | None = None,
+        unsuccessful_solution: float | None = None,
         rewarding_strategy: str = "(gold/answer)^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 3.0,
         padding: int = 40,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._edge_density = edge_density
-        self._dominated_probability = dominated_probability
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "max_n": 10,
+            "edge_density": 0.3,
+            "dominated_probability": 0.5,
+            "wrong_format": -1.0,
+            "invalid_solution": -0.5,
+            "unsuccessful_solution": -0.3,
+        }
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 10)
+        self._edge_density = (
+            edge_density
+            if edge_density is not None
+            else defaults.get("edge_density", 0.3)
+        )
+        self._dominated_probability = (
+            dominated_probability
+            if dominated_probability is not None
+            else defaults.get("dominated_probability", 0.5)
+        )
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

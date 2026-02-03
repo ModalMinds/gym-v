@@ -42,19 +42,34 @@ What is the expected number of **leaf** nodes (nodes whose left and right childr
 
     def __init__(
         self,
-        max_n: int = 15,
-        image_width: int = 800,
-        image_height: int = 600,
+        max_n: int | None = None,
+        image_width: int | None = None,
+        image_height: int | None = None,
         node_radius: int = 20,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
-        self._max_n = max_n
-        self._image_width = image_width
-        self._image_height = image_height
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 15, "image_width": 800, "image_height": 600}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 15)
+        self._image_width = (
+            image_width if image_width is not None else defaults.get("image_width", 800)
+        )
+        self._image_height = (
+            image_height
+            if image_height is not None
+            else defaults.get("image_height", 600)
+        )
         self._node_radius = node_radius
 
         self._N: int | None = None

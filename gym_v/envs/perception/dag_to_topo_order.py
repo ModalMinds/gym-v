@@ -32,17 +32,25 @@ class PerceptionDAGToTopoOrderEnv(Env):
     def __init__(
         self,
         img_size: tuple[int, int] = (640, 480),
-        min_nodes: int = 5,
-        max_nodes: int = 9,
-        edge_probability: float = 0.35,
+        min_nodes: int | None = None,
+        max_nodes: int | None = None,
+        edge_probability: float | None = None,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self.img_size = img_size
-        self.min_nodes = min_nodes
-        self.max_nodes = max_nodes
-        self.edge_probability = edge_probability
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"int]": (640, "min_nodes": 5, "max_nodes": 9, "edge_probability": 0.35}
+        if difficulty is not None:
+            from gym_v.envs.perception.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self.min_nodes = min_nodes if min_nodes is not None else defaults.get("min_nodes", 5)
+        self.max_nodes = max_nodes if max_nodes is not None else defaults.get("max_nodes", 9)
+        self.edge_probability = edge_probability if edge_probability is not None else defaults.get("edge_probability", 0.35)
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

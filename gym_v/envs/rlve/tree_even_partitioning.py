@@ -28,17 +28,26 @@ Partition all vertices into {N} **disjoint** sets such that: (1) each set contai
 
     def __init__(
         self,
-        max_n: int = 4,
-        max_k: int = 3,
+        max_n: int | None = None,
+        max_k: int | None = None,
         node_radius: int = 20,
         image_size: int = 800,
         padding: int = 80,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._max_k = max_k
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 4, "max_k": 3}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 4)
+        self._max_k = max_k if max_k is not None else defaults.get("max_k", 3)
         self._node_radius = node_radius
         self._image_size = image_size
         self._padding = padding

@@ -191,8 +191,7 @@ e e e e e s e e
         cell_px: int = 50,
         padding: int = 20,
         num_players: int = 1,
-        difficulty: int | None = None,
-        **kwargs: Any,
+        difficulty: int | None = None, **kwargs: Any,
     ):
         super().__init__(difficulty=difficulty, **kwargs)
         self._cell_px = cell_px
@@ -201,15 +200,16 @@ e e e e e s e e
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Initialize parameter controller
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         # Determine parameters: explicit > difficulty > defaults
-        if size is not None or stars_per_group is not None:
-            self._size = size if size is not None else 8
-            self._stars_per_group = (
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"size": None, "stars_per_group": None}
+        if difficulty is not None:
+            from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._size = size if size is not None else defaults.get("size", None)
+        self._stars_per_group = stars_per_group if stars_per_group is not None else defaults.get("stars_per_group", None)
                 stars_per_group if stars_per_group is not None else 1
             )
         elif difficulty is not None:

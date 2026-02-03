@@ -1,7 +1,7 @@
 """Minimal adapter for BrowserGym MiniWoB environments."""
-import gymnasium as gym
-import browsergym.miniwob
+
 from browsergym.core.action.highlevel import HighLevelActionSet
+import gymnasium as gym
 from PIL import Image
 
 from gym_v import Env, Observation
@@ -66,7 +66,11 @@ class MiniWoBAdapter(Env):
             with_long_description=False, with_examples=True
         )
 
-        goal_text = f"Goal: {self._current_goal}" if self._current_goal else "Goal: (will be shown after reset)"
+        goal_text = (
+            f"Goal: {self._current_goal}"
+            if self._current_goal
+            else "Goal: (will be shown after reset)"
+        )
 
         return f"""MiniWoB Task: {self._task_name}
 

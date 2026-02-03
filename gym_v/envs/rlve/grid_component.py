@@ -28,14 +28,23 @@ The grid is given as follows:
 
     def __init__(
         self,
-        max_n_m: int = 8,
+        max_n_m: int | None = None,
         cell_px: int = 56,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n_m = max_n_m
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n_m": 8}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n_m = max_n_m if max_n_m is not None else defaults.get("max_n_m", 8)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

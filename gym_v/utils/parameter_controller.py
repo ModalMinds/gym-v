@@ -71,37 +71,24 @@ def linear_scale(
     return min(max_val, min_val + difficulty * step)
 
 
-def staged_value(difficulty: int, stages: list[tuple[int, Any]]) -> Any:
-    """Return value from highest stage where difficulty >= threshold.
+def clamp_index(difficulty: int, options: list[Any]) -> Any:
+    """Return option at index min(difficulty, len(options)-1).
 
-    This is useful for discrete difficulty levels (Easy/Medium/Hard)
-    rather than continuous scaling.
+    This maps difficulty levels directly to a list of options.
+    If difficulty exceeds the number of options, the last option is used.
+
+    This enforces a "tight" difficulty mapping where every increment
+    in difficulty (0, 1, 2...) corresponds to a distinct configuration,
+    until the configurations are exhausted.
 
     Args:
-        difficulty: Current difficulty level.
-        stages: List of (threshold, value) tuples, sorted by threshold ascending.
-                Format: [(min_difficulty, value), ...]
+        difficulty: Current difficulty level (0-based).
+        options: List of possible parameter configurations.
 
     Returns:
-        Value from the highest applicable stage.
-
-    Examples:
-        >>> # Typical game difficulty mapping
-        >>> stages = [(0, "Easy"), (3, "Medium"), (6, "Hard")]
-        >>> staged_value(0, stages)
-        'Easy'
-        >>> staged_value(4, stages)  # >= 3, so Medium
-        'Medium'
-        >>> staged_value(10, stages)  # >= 6, so Hard
-        'Hard'
-
-        >>> # Works with any value type
-        >>> stages = [(0, 5), (3, 10), (6, 20)]
-        >>> staged_value(4, stages)
-        10
+        The configuration corresponding to the difficulty level.
     """
-    result = stages[0][1]
-    for threshold, value in stages:
-        if difficulty >= threshold:
-            result = value
-    return result
+    if not options:
+        raise ValueError("Options list cannot be empty")
+    idx = max(0, min(difficulty, len(options) - 1))
+    return options[idx]

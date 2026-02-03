@@ -31,17 +31,34 @@ class TextArenaFrozenLakeEnv(Env):
 
     def __init__(
         self,
-        size: int = 4,
-        num_holes: int = 3,
-        randomize_start_goal: bool = False,
+        size: int | None = None,
+        num_holes: int | None = None,
+        randomize_start_goal: bool | None = None,
         tile_size: int = 64,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs,
     ):
-        super().__init__(**kwargs)
-        self._size = size
-        self._num_holes = num_holes
-        self._randomize_start_goal = randomize_start_goal
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"size": 4, "num_holes": 3, "randomize_start_goal": False}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import (
+                get_controller_for_env,
+            )
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._size = size if size is not None else defaults.get("size", 4)
+        self._num_holes = (
+            num_holes if num_holes is not None else defaults.get("num_holes", 3)
+        )
+        self._randomize_start_goal = (
+            randomize_start_goal
+            if randomize_start_goal is not None
+            else defaults.get("randomize_start_goal", False)
+        )
         self._tile_size = tile_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

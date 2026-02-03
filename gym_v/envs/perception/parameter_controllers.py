@@ -8,244 +8,141 @@ from __future__ import annotations
 
 from typing import Any
 
-from gym_v.utils.parameter_controller import ParameterController
+from gym_v.utils.parameter_controller import ParameterController, linear_scale
 
 
 class PerceptionDefaultController(ParameterController):
     """Default controller for Perception environments."""
 
-    def _initialize_parameters(self) -> None:
-        self._params: dict[str, Any] = {}
-
-    def update(self) -> None:
-        pass
-
-    def get_parameters(self) -> dict[str, Any]:
-        return dict(self._params)
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
+        return {}
 
 
 class PerceptionChartToTableController(ParameterController):
     """Controller for ChartToTable (category count)."""
 
-    def _initialize_parameters(self) -> None:
-        self._max_categories = 5
-
-    def update(self) -> None:
-        self._max_categories = min(12, self._max_categories + 1)
-
-    def get_parameters(self) -> dict[str, Any]:
-        return {"max_categories": self._max_categories}
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
+        return {"max_categories": int(linear_scale(difficulty, 5, 12, 1))}
 
 
-class PerceptionGraphController(ParameterController):
-    """Controller for graph-based perception tasks."""
+class PerceptionGraphBaseController(ParameterController):
+    """Base logic for graph-based perception tasks."""
 
-    def __init__(
-        self,
-        initial_difficulty: int = 0,
-        min_nodes: int = 4,
-        max_nodes: int = 10,
+    @staticmethod
+    def _get_graph_params(
+        difficulty: int,
+        min_nodes: int,
+        max_nodes: int,
         edge_probability: float | None = None,
         edge_step: float = 0.05,
-    ) -> None:
-        self._min_nodes = min_nodes
-        self._max_nodes = max_nodes
-        self._edge_probability = edge_probability
-        self._edge_step = edge_step
-        super().__init__(initial_difficulty)
+    ) -> dict[str, Any]:
+        options = []
 
-    def _initialize_parameters(self) -> None:
-        self._min_nodes_val = self._min_nodes
-        self._max_nodes_val = self._min_nodes + 1
-        self._edge_prob_val = self._edge_probability
+        # Determine number of steps for node scaling
+        # Assuming linear_scale would effectively step by 1
+        node_steps = (max_nodes - 1) - min_nodes
 
-    def update(self) -> None:
-        self._min_nodes_val = min(self._max_nodes - 1, self._min_nodes_val + 1)
-        self._max_nodes_val = min(self._max_nodes, self._max_nodes_val + 1)
-        if self._edge_prob_val is not None:
-            self._edge_prob_val = min(0.9, self._edge_prob_val + self._edge_step)
+        for i in range(node_steps + 1):
+            current_min = min_nodes + i
+            current_max = min_nodes + 1 + i
+            params = {"min_nodes": current_min, "max_nodes": current_max}
+            if edge_probability is not None:
+                params["edge_probability"] = min(0.9, edge_probability + i * edge_step)
+            options.append(params)
 
-    def get_parameters(self) -> dict[str, Any]:
-        params = {
-            "min_nodes": self._min_nodes_val,
-            "max_nodes": self._max_nodes_val,
-        }
-        if self._edge_prob_val is not None:
-            params["edge_probability"] = self._edge_prob_val
-        return params
+        # Continue increasing edge_probability if we reached max nodes but probability < 0.9?
+        # The original code continued increasing probability linearly with difficulty.
+        # Let's add a few more steps for edge probability only
+        if edge_probability is not None:
+            last_prob = min(0.9, edge_probability + node_steps * edge_step)
+            while last_prob < 0.9:
+                last_prob = min(0.9, last_prob + edge_step)
+                params = {
+                    "min_nodes": max_nodes - 1,
+                    "max_nodes": max_nodes,
+                    "edge_probability": last_prob,
+                }
+                options.append(params)
+                if last_prob >= 0.9:
+                    break
+
+        return clamp_index(difficulty, options)
+
+
+class PerceptionDAGToTopoOrderController(PerceptionGraphBaseController):
+    """Controller for DAGToTopoOrder."""
+
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
+        return PerceptionGraphBaseController._get_graph_params(
+            difficulty, min_nodes=5, max_nodes=12, edge_probability=0.35
+        )
+
+
+class PerceptionGraphToAdjacencyController(PerceptionGraphBaseController):
+    """Controller for GraphToAdjacency."""
+
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
+        return PerceptionGraphBaseController._get_graph_params(
+            difficulty, min_nodes=4, max_nodes=10, edge_probability=0.4
+        )
 
 
 class PerceptionFlowNetworkController(ParameterController):
     """Controller for flow network capacity + nodes."""
 
-    def __init__(
-        self,
-        initial_difficulty: int = 0,
-        min_nodes: int = 5,
-        max_nodes: int = 10,
-        max_capacity: int = 25,
-    ) -> None:
-        self._min_nodes = min_nodes
-        self._max_nodes = max_nodes
-        self._max_capacity = max_capacity
-        super().__init__(initial_difficulty)
-
-    def _initialize_parameters(self) -> None:
-        self._min_nodes_val = self._min_nodes
-        self._max_nodes_val = self._min_nodes + 1
-        self._max_capacity_val = 10
-
-    def update(self) -> None:
-        self._min_nodes_val = min(self._max_nodes - 1, self._min_nodes_val + 1)
-        self._max_nodes_val = min(self._max_nodes, self._max_nodes_val + 1)
-        self._max_capacity_val = min(self._max_capacity, self._max_capacity_val + 2)
-
-    def get_parameters(self) -> dict[str, Any]:
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "min_nodes": self._min_nodes_val,
-            "max_nodes": self._max_nodes_val,
-            "max_capacity": self._max_capacity_val,
+            "min_nodes": int(linear_scale(difficulty, 5, 9, 1)),
+            "max_nodes": int(linear_scale(difficulty, 6, 10, 1)),
+            "max_capacity": int(linear_scale(difficulty, 10, 25, 2)),
         }
 
 
 class PerceptionMSTController(ParameterController):
     """Controller for MST (nodes + weights)."""
 
-    def __init__(
-        self,
-        initial_difficulty: int = 0,
-        min_nodes: int = 5,
-        max_nodes: int = 10,
-        max_weight: int = 30,
-    ) -> None:
-        self._min_nodes = min_nodes
-        self._max_nodes = max_nodes
-        self._max_weight = max_weight
-        super().__init__(initial_difficulty)
-
-    def _initialize_parameters(self) -> None:
-        self._min_nodes_val = self._min_nodes
-        self._max_nodes_val = self._min_nodes + 1
-        self._max_weight_val = 12
-
-    def update(self) -> None:
-        self._min_nodes_val = min(self._max_nodes - 1, self._min_nodes_val + 1)
-        self._max_nodes_val = min(self._max_nodes, self._max_nodes_val + 1)
-        self._max_weight_val = min(self._max_weight, self._max_weight_val + 2)
-
-    def get_parameters(self) -> dict[str, Any]:
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "min_nodes": self._min_nodes_val,
-            "max_nodes": self._max_nodes_val,
-            "max_weight": self._max_weight_val,
+            "min_nodes": int(linear_scale(difficulty, 5, 9, 1)),
+            "max_nodes": int(linear_scale(difficulty, 6, 10, 1)),
+            "max_weight": int(linear_scale(difficulty, 12, 30, 2)),
         }
 
 
-class PerceptionVectorFieldController(ParameterController):
-    """Controller for vector field grid density."""
-
-    def _initialize_parameters(self) -> None:
-        self._grid_density = 9
-        self._range = 3.0
-
-    def update(self) -> None:
-        self._grid_density = min(25, self._grid_density + 2)
-        self._range = min(6.0, self._range + 0.5)
-
-    def get_parameters(self) -> dict[str, Any]:
-        return {
-            "grid_density": self._grid_density,
-            "xy_range": (-self._range, self._range),
-        }
-
-
-class PerceptionRangeController(ParameterController):
-    """Controller for range-based perception tasks."""
-
-    def __init__(
-        self,
-        initial_difficulty: int = 0,
-        min_range: float = 3.0,
-        max_range: float = 6.0,
-        step: float = 0.5,
-        range_key: str = "x_range",
-    ) -> None:
-        self._min_range = min_range
-        self._max_range = max_range
-        self._step = step
-        self._range_key = range_key
-        super().__init__(initial_difficulty)
-
-    def _initialize_parameters(self) -> None:
-        self._range = self._min_range
-
-    def update(self) -> None:
-        self._range = min(self._max_range, self._range + self._step)
-
-    def get_parameters(self) -> dict[str, Any]:
-        return {self._range_key: (-self._range, self._range)}
-
-
-class PerceptionTreeController(ParameterController):
+class PerceptionTreeToTraversalController(ParameterController):
     """Controller for tree traversal (node counts)."""
 
-    def __init__(
-        self, initial_difficulty: int = 0, min_nodes: int = 5, max_nodes: int = 15
-    ) -> None:
-        self._min_nodes = min_nodes
-        self._max_nodes = max_nodes
-        super().__init__(initial_difficulty)
-
-    def _initialize_parameters(self) -> None:
-        self._min_nodes_val = self._min_nodes
-        self._max_nodes_val = self._min_nodes + 1
-
-    def update(self) -> None:
-        self._min_nodes_val = min(self._max_nodes - 1, self._min_nodes_val + 1)
-        self._max_nodes_val = min(self._max_nodes, self._max_nodes_val + 1)
-
-    def get_parameters(self) -> dict[str, Any]:
+    @staticmethod
+    def get_parameters(difficulty: int) -> dict[str, Any]:
         return {
-            "min_nodes": self._min_nodes_val,
-            "max_nodes": self._max_nodes_val,
+            "min_nodes": int(linear_scale(difficulty, 5, 14, 1)),
+            "max_nodes": int(linear_scale(difficulty, 6, 15, 1)),
         }
 
 
 def get_controller_for_env(
-    env_class_name: str, difficulty: int = 0
-) -> ParameterController:
+    env_class_name: str,
+) -> type[ParameterController]:
     """Get the appropriate controller for a Perception environment."""
     controllers = {
-        "PerceptionChartToTableEnv": lambda d: PerceptionChartToTableController(d),
-        "PerceptionDAGToTopoOrderEnv": lambda d: PerceptionGraphController(
-            d, min_nodes=5, max_nodes=12, edge_probability=0.35
-        ),
-        "PerceptionGraphToAdjacencyEnv": lambda d: PerceptionGraphController(
-            d, min_nodes=4, max_nodes=10, edge_probability=0.4
-        ),
-        "PerceptionGraphToMSTEnv": lambda d: PerceptionMSTController(
-            d, min_nodes=5, max_nodes=10, max_weight=30
-        ),
-        "PerceptionFlowNetworkEnv": lambda d: PerceptionFlowNetworkController(
-            d, min_nodes=5, max_nodes=10, max_capacity=25
-        ),
-        "PerceptionVectorFieldEnv": lambda d: PerceptionVectorFieldController(d),
-        "PerceptionFunctionGraphEnv": lambda d: PerceptionRangeController(
-            d, min_range=3.0, max_range=8.0, step=0.5, range_key="x_range"
-        ),
-        "PerceptionContourPlotEnv": lambda d: PerceptionRangeController(
-            d, min_range=3.0, max_range=6.0, step=0.5, range_key="xy_range"
-        ),
-        "PerceptionTreeToTraversalEnv": lambda d: PerceptionTreeController(
-            d, min_nodes=5, max_nodes=15
-        ),
-        # Parametric/Polar plots use expression generation without clear difficulty param
-        # Using default controller since complexity is in the expression, not parameters
-        "PerceptionParametricCurveEnv": lambda d: PerceptionDefaultController(d),
-        "PerceptionPolarPlotEnv": lambda d: PerceptionDefaultController(d),
+        "PerceptionChartToTableEnv": PerceptionChartToTableController,
+        "PerceptionDAGToTopoOrderEnv": PerceptionDAGToTopoOrderController,
+        "PerceptionGraphToAdjacencyEnv": PerceptionGraphToAdjacencyController,
+        "PerceptionGraphToMSTEnv": PerceptionMSTController,
+        "PerceptionFlowNetworkEnv": PerceptionFlowNetworkController,
+        "PerceptionTreeToTraversalEnv": PerceptionTreeToTraversalController,
+        # Math function environments use default (empty) controller
+        "PerceptionVectorFieldEnv": PerceptionDefaultController,
+        "PerceptionFunctionGraphEnv": PerceptionDefaultController,
+        "PerceptionContourPlotEnv": PerceptionDefaultController,
+        "PerceptionParametricCurveEnv": PerceptionDefaultController,
+        "PerceptionPolarPlotEnv": PerceptionDefaultController,
     }
 
-    factory = controllers.get(env_class_name)
-    if factory:
-        return factory(difficulty)
-    return PerceptionDefaultController(difficulty)
+    return controllers.get(env_class_name, PerceptionDefaultController)

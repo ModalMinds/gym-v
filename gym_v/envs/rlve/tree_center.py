@@ -61,7 +61,15 @@ Try your best to **minimize** dist(0, r) * C[0] + dist(1, r) * C[1] + ... + dist
         )
 
         if self._use_explicit_params:
-            self._max_n = max_n
+            # Parameter resolution: difficulty -> controller -> explicit parameter
+            defaults = {"max_n": None}
+            if difficulty is not None:
+                from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+                controller = get_controller_for_env(self.__class__.__name__)
+                defaults = controller.get_parameters(difficulty)
+
+            self._max_n = max_n if max_n is not None else defaults.get("max_n", None)
         elif self._use_difficulty:
             self._apply_difficulty_parameters()
         else:

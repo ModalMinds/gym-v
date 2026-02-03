@@ -41,17 +41,30 @@ Try your best to **minimize the time** when the **last product finishes** on mac
 
     def __init__(
         self,
-        max_n: int = 8,
-        cell_height: int = 60,
-        cell_width: int = 100,
+        max_n: int | None = None,
+        cell_height: int | None = None,
+        cell_width: int | None = None,
         padding: int = 40,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._cell_height = cell_height
-        self._cell_width = cell_width
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 8, "cell_height": 60, "cell_width": 100}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 8)
+        self._cell_height = (
+            cell_height if cell_height is not None else defaults.get("cell_height", 60)
+        )
+        self._cell_width = (
+            cell_width if cell_width is not None else defaults.get("cell_width", 100)
+        )
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

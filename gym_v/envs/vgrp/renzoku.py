@@ -34,8 +34,7 @@ class ConstraintAdjacency(Constraint):
         if not hints:
             return True
 
-        if len(hints.get("row", [])) < size:
-            hints["row"] = [["0" for _ in range(size - 1)] for _ in range(size)]
+        if len(hints.get("row", [])) < size: hints["row"] | None = None)] for _ in range(size)]
         if len(hints.get("col", [])) < size - 1:
             hints["col"] = [["0" for _ in range(size)] for _ in range(size - 1)]
 
@@ -138,14 +137,21 @@ Example output for a 9×9 puzzle:
 
     def __init__(
         self,
-        size: int = 9,
+        size: int | None = None,
         cell_px: int = 50,
         padding: int = 30,
         num_players: int = 1,
-        **kwargs: Any,
+        difficulty: int | None = None, **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._size = size
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"size": 6}
+        if difficulty is not None:
+            from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._size = size if size is not None else defaults.get("size", 6)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

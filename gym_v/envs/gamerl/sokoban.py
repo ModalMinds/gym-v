@@ -11,7 +11,6 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
 from gym_v.envs.gamerl.utils import build_description, score_number_choice
 
 logger = get_logger()
@@ -74,8 +73,8 @@ class GameRLSokobanQAEnv(Env):
         self,
         question_type: int | None = None,
         size: int | None = None,
-        num_boxes: int = 1,
-        num_players: int = 1,
+        num_boxes: int | None = None,
+        num_players: int | None = None,
         difficulty: int | None = None,
         **kwargs,
     ):
@@ -90,8 +89,25 @@ class GameRLSokobanQAEnv(Env):
         super().__init__(difficulty=difficulty, **kwargs)
         self._question_type_param = question_type
         self._question_type_idx: int = 0
-        self._num_boxes = num_boxes
-        self.num_players = num_players
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "question_type": None,
+            "size": None,
+            "num_boxes": 1,
+            "num_players": 1,
+        }
+        if difficulty is not None:
+            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._num_boxes = (
+            num_boxes if num_boxes is not None else defaults.get("num_boxes", 1)
+        )
+        self.num_players = (
+            num_players if num_players is not None else defaults.get("num_players", 1)
+        )
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Check if explicit params or difficulty is provided
@@ -105,7 +121,7 @@ class GameRLSokobanQAEnv(Env):
 
         # Initialize size based on priority
         if self._use_explicit_params:
-            self._size = size
+            self._size = size if size is not None else defaults.get("size", None)
         elif self._use_difficulty:
             self._apply_difficulty_parameters()
         else:

@@ -31,23 +31,31 @@ Please maximize the length of the longest contiguous subarray where each item is
 
     def __init__(
         self,
-        N: int = 10,
+        N: int | None = None,
         cell_px: int = 60,
         padding: int = 30,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
         """Initialize the KloBlocks environment.
 
         Args:
-            N: Size of the array (must be >= 3).
+            N: Size of the array (must be > | None = None).
             cell_px: Cell width in pixels for rendering.
             padding: Padding around the rendered image.
             num_players: Number of players (default 1).
             **kwargs: Additional arguments passed to parent class.
         """
-        super().__init__(**kwargs)
-        self._N = N
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"N": 10}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._N = N if N is not None else defaults.get("N", 10)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players
@@ -205,13 +213,7 @@ Please maximize the length of the longest contiguous subarray where each item is
                     ans = max(ans, i - stack[-1])
                     stack.pop()
 
-            if ans != 1 and ans != N:
-                self._A = A
-                self._K = K
-                self._oracle_answer = ans
-                break
-
-    def _prompt_generate(self) -> str:
+            if ans != 1 and ans != N: self._A | None = None) -> str:
         """Generate the problem prompt."""
         if self._A is None or self._K is None:
             raise RuntimeError("No problem generated")

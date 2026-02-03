@@ -41,8 +41,8 @@ Output a single line containing the root and the endpoints of the selected edges
 
     def __init__(
         self,
-        max_n: int = 10,
-        edge_density: float = 0.5,
+        max_n: int | None = None,
+        edge_density: float | None = None,
         node_radius: int = 18,
         image_size: int = 700,
         padding: int = 60,
@@ -50,13 +50,31 @@ Output a single line containing the root and the endpoints of the selected edges
         rewarding_strategy: str = "(gold/answer)^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 5.0,
-        wrong_format: float = -1.0,
-        invalid_solution: float = -0.5,
+        wrong_format: float | None = None,
+        invalid_solution: float | None = None,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._edge_density = edge_density
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "max_n": 10,
+            "edge_density": 0.5,
+            "wrong_format": -1.0,
+            "invalid_solution": -0.5,
+        }
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 10)
+        self._edge_density = (
+            edge_density
+            if edge_density is not None
+            else defaults.get("edge_density", 0.5)
+        )
         self._node_radius = node_radius
         self._image_size = image_size
         self._padding = padding

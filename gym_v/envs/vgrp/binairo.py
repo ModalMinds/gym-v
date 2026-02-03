@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
 
 from .utils import generate_puzzle
 from .vgrp_base import Constraint, PuzzleFactory
@@ -180,19 +179,17 @@ b w w b
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Initialize parameter controller
-        self._parameter_controller = get_controller_for_env(
-            self.__class__.__name__,
-            self._difficulty if self._difficulty is not None else 0,
-        )
-
         # Determine parameters: explicit > difficulty > defaults
-        if size is not None:
-            self._size = size
-        elif difficulty is not None:
-            params = self._parameter_controller.get_parameters()
-            self._size = params.get("size", 6)
-        else:
-            self._size = 6
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"size": 6}
+        if difficulty is not None:
+            from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._size = size if size is not None else defaults.get("size", 6)
 
         self._seed: int | None = None
         self._factory = BinairoPuzzleFactory(self._size)

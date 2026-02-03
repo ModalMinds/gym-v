@@ -13,7 +13,6 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
 from gym_v.envs.gamerl.utils import build_description
 
 logger = get_logger()
@@ -106,16 +105,33 @@ class GameRLSudokuQAEnv(Env):
         self,
         question_type: int | None = None,
         size: int | None = None,
-        cell_size: int = 50,
-        num_players: int = 1,
+        cell_size: int | None = None,
+        num_players: int | None = None,
         difficulty: int | None = None,
         **kwargs,
     ):
         super().__init__(difficulty=difficulty, **kwargs)
         self._question_type_param = question_type
-        self._cell_size = cell_size
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "question_type": None,
+            "size": None,
+            "cell_size": 50,
+            "num_players": 1,
+        }
+        if difficulty is not None:
+            from gym_v.envs.gamerl.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._cell_size = (
+            cell_size if cell_size is not None else defaults.get("cell_size", 50)
+        )
         self._margin = 30
-        self.num_players = num_players
+        self.num_players = (
+            num_players if num_players is not None else defaults.get("num_players", 1)
+        )
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         # Check if explicit size or difficulty is provided
@@ -154,7 +170,7 @@ class GameRLSudokuQAEnv(Env):
         if self._use_difficulty and self._parameter_controller is not None:
             params = self._parameter_controller.get_parameters()
             if "game_difficulty" in params:
-                # Map game_difficulty to size: Easy=4, Medium/Hard=9
+                # Map game_difficulty to size: Easy | None = None, Medium/Hard=9
                 game_diff = params["game_difficulty"]
                 self._size_override = 4 if game_diff == "Easy" else 9
 

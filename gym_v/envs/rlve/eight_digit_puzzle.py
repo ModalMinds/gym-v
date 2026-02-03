@@ -42,18 +42,27 @@ Your goal is to reach the following grid:
 
     def __init__(
         self,
-        n: int = 3,
-        m: int = 3,
-        steps: int = 10,
+        n: int | None = None,
+        m: int | None = None,
+        steps: int | None = None,
         cell_px: int = 72,
         padding: int = 32,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._n = n
-        self._m = m
-        self._steps = steps
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"n": 3, "m": 3, "steps": 10}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._n = n if n is not None else defaults.get("n", 3)
+        self._m = m if m is not None else defaults.get("m", 3)
+        self._steps = steps if steps is not None else defaults.get("steps", 10)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

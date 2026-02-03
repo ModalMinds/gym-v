@@ -32,18 +32,26 @@ class SphinxSequenceCompletionBaseEnv(Env):
 
     def __init__(
         self,
-        sequence_length: int = 4,
+        sequence_length: int | None = None,
         pattern: str | None = None,
-        option_size: int = 150,
-        padding: int = 10,
+        option_size: int | None = None,
+        padding: int | None = None,
         num_players: int = 1,
-        **kwargs: Any,
+        difficulty: int | None = None,
+        difficulty: int | None = None, **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._sequence_length = sequence_length
-        self._pattern = pattern
-        self._option_size = option_size
-        self._padding = padding
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"sequence_length": 4, "pattern": None, "option_size": 150, "padding": 10}
+        if difficulty is not None:
+            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._sequence_length = sequence_length if sequence_length is not None else defaults.get("sequence_length", 4)
+        self._pattern = pattern if pattern is not None else defaults.get("pattern", None)
+        self._option_size = option_size if option_size is not None else defaults.get("option_size", 150)
+        self._padding = padding if padding is not None else defaults.get("padding", 10)
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
@@ -274,14 +282,14 @@ class SphinxSequenceCompletionEnv(SphinxSequenceCompletionBaseEnv):
 
     def __init__(
         self,
-        grid_size: int = 4,
-        num_colors: int = 3,
-        cell_size: int = 35,
-        sequence_length: int = 4,
+        grid_size: int | None = None,
+        num_colors: int | None = None,
+        cell_size: int | None = None,
+        sequence_length: int | None = None,
         pattern: str | None = None,
-        option_size: int = 150,
-        padding: int = 10,
-        **kwargs: Any,
+        option_size: int | None = None,
+        padding: int | None = None,
+        difficulty: int | None = None, **kwargs: Any,
     ):
         super().__init__(
             sequence_length=sequence_length,
@@ -290,9 +298,16 @@ class SphinxSequenceCompletionEnv(SphinxSequenceCompletionBaseEnv):
             padding=padding,
             **kwargs,
         )
-        self._grid_size = grid_size
-        self._num_colors = num_colors
-        self._cell_size = cell_size
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"grid_size": 4, "num_colors": 3, "cell_size": 35, "sequence_length": 4, "pattern": None, "option_size": 150, "padding": 10}
+        if difficulty is not None:
+            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._grid_size = grid_size if grid_size is not None else defaults.get("grid_size", 4)
+        self._num_colors = num_colors if num_colors is not None else defaults.get("num_colors", 3)
+        self._cell_size = cell_size if cell_size is not None else defaults.get("cell_size", 35)
 
     def _generate_base_shape(self) -> Image.Image:
         return generate_random_grid(
@@ -335,16 +350,16 @@ class SphinxSequenceCompletionPolyEnv(SphinxSequenceCompletionBaseEnv):
 
     def __init__(
         self,
-        img_size: int = 200,
-        num_points: int = 6,
-        line_width: int = 3,
-        grid_divisions: int = 8,
-        sequence_length: int = 4,
+        img_size: int | None = None,
+        num_points: int | None = None,
+        line_width: int | None = None,
+        grid_divisions: int | None = None,
+        sequence_length: int | None = None,
         pattern: str | None = None,
-        option_size: int = 150,
-        padding: int = 10,
+        option_size: int | None = None,
+        padding: int | None = None,
         style: str | None = None,
-        **kwargs: Any,
+        difficulty: int | None = None, **kwargs: Any,
     ):
         super().__init__(
             sequence_length=sequence_length,
@@ -353,11 +368,18 @@ class SphinxSequenceCompletionPolyEnv(SphinxSequenceCompletionBaseEnv):
             padding=padding,
             **kwargs,
         )
-        self._img_size = img_size
-        self._num_points = num_points
-        self._line_width = line_width
-        self._grid_divisions = grid_divisions
-        self._style = style
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"img_size": 200, "num_points": 6, "line_width": 3, "grid_divisions": 8, "sequence_length": 4, "pattern": None, "option_size": 150, "padding": 10, "style": None}
+        if difficulty is not None:
+            from gym_v.envs.sphinx.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._img_size = img_size if img_size is not None else defaults.get("img_size", 200)
+        self._num_points = num_points if num_points is not None else defaults.get("num_points", 6)
+        self._line_width = line_width if line_width is not None else defaults.get("line_width", 3)
+        self._grid_divisions = grid_divisions if grid_divisions is not None else defaults.get("grid_divisions", 8)
+        self._style = style if style is not None else defaults.get("style", None)
         self._current_style: str | None = None
 
     def _prepare_reset(self) -> None:

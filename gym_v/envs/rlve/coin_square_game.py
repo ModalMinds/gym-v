@@ -39,16 +39,29 @@ Assuming both players play optimally, what is the **maximum total value** Alice 
 
     def __init__(
         self,
-        max_n: int = 10,
-        weight_multiple: int = 2,
+        max_n: int | None = None,
+        weight_multiple: int | None = None,
         cell_px: int = 70,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._weight_multiple = weight_multiple
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 10, "weight_multiple": 2}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 10)
+        self._weight_multiple = (
+            weight_multiple
+            if weight_multiple is not None
+            else defaults.get("weight_multiple", 2)
+        )
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

@@ -33,15 +33,24 @@ Please compute the number of three-vertex sets (a triad of vertices A, B, and C 
 
     def __init__(
         self,
-        max_n: int = 10,
+        max_n: int | None = None,
         node_radius: int = 22,
         image_size: int = 700,
         padding: int = 60,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 10}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 10)
         self._node_radius = node_radius
         self._image_size = image_size
         self._padding = padding

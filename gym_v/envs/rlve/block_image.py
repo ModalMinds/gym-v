@@ -149,22 +149,39 @@ The output is (do **NOT** include the backticks or quotes — use the format bel
 
     def __init__(
         self,
-        max_m_n: int = 4,
-        max_height: int = 5,
+        max_m_n: int | None = None,
+        max_height: int | None = None,
         cell_px: int = 48,
         padding: int = 32,
         num_players: int = 1,
-        wrong_format: float = -1.0,
-        invalid_answer: float = -0.5,
-        wrong_size: float = 0.0,
+        wrong_format: float | None = None,
+        invalid_answer: float | None = None,
+        wrong_size: float | None = None,
         rewarding_strategy: str = "mean([gold=answer])^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 2.0,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_m_n = max_m_n
-        self._max_height = max_height
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "max_m_n": 4,
+            "max_height": 5,
+            "wrong_format": -1.0,
+            "invalid_answer": -0.5,
+            "wrong_size": 0.0,
+        }
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_m_n = max_m_n if max_m_n is not None else defaults.get("max_m_n", 4)
+        self._max_height = (
+            max_height if max_height is not None else defaults.get("max_height", 5)
+        )
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

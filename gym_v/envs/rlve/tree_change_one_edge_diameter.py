@@ -33,15 +33,24 @@ You may remove one edge from the tree and add a new edge (possibly the same edge
 
     def __init__(
         self,
-        N: int = 8,
+        N: int | None = None,
         node_radius: int = 22,
         image_size: int = 700,
         padding: int = 60,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._N = N
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"N": 8}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._N = N if N is not None else defaults.get("N", 8)
         self._node_radius = node_radius
         self._image_size = image_size
         self._padding = padding

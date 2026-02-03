@@ -35,19 +35,37 @@ Please fill a jug (you pick the one) with exactly {target_volume} liters of wate
 
     def __init__(
         self,
-        max_capacity_multiple: int = 10,
+        max_capacity_multiple: int | None = None,
         operation_probabilities: list[float] | None = None,
-        wrong_format: float = -1.0,
-        invalid_solution: float = -0.5,
-        wrong_solution: float = 0.0,
-        correct_solution: float = 1.0,
-        jug_width: int = 80,
-        jug_height: int = 200,
+        wrong_format: float | None = None,
+        invalid_solution: float | None = None,
+        wrong_solution: float | None = None,
+        correct_solution: float | None = None,
+        jug_width: int | None = None,
+        jug_height: int | None = None,
         padding: int = 40,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "max_capacity_multiple": 10,
+            "operation_probabilities": None,
+            "wrong_format": -1.0,
+            "invalid_solution": -0.5,
+            "wrong_solution": 0.0,
+            "correct_solution": 1.0,
+            "jug_width": 80,
+            "jug_height": 200,
+        }
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
         self._max_capacity_multiple = max_capacity_multiple
 
         if operation_probabilities is None:
@@ -60,7 +78,11 @@ Please fill a jug (you pick the one) with exactly {target_volume} liters of wate
         if sum(operation_probabilities) <= 0:
             raise ValueError("operation_probabilities should sum to a positive value")
 
-        self._operation_probabilities = operation_probabilities
+        self._operation_probabilities = (
+            operation_probabilities
+            if operation_probabilities is not None
+            else defaults.get("operation_probabilities", None)
+        )
         self._rewards = {
             "wrong_format": wrong_format,
             "invalid_solution": invalid_solution,
@@ -68,8 +90,12 @@ Please fill a jug (you pick the one) with exactly {target_volume} liters of wate
             "correct_solution": correct_solution,
         }
 
-        self._jug_width = jug_width
-        self._jug_height = jug_height
+        self._jug_width = (
+            jug_width if jug_width is not None else defaults.get("jug_width", 80)
+        )
+        self._jug_height = (
+            jug_height if jug_height is not None else defaults.get("jug_height", 200)
+        )
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

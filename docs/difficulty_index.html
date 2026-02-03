@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym-V Difficulty Reports Index</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --error: #dc2626;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .report-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .report-card .icon {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .report-card.gamerl .icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .report-card.rlve .icon { background: linear-gradient(135deg, #10b981, #059669); }
+        .report-card.perception .icon { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .report-card.sphinx .icon { background: linear-gradient(135deg, #ec4899, #db2777); }
+        .report-card.vgrp .icon { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .report-card.full .icon { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+
+        .report-card .content {
+            padding: 20px;
+        }
+
+        .report-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .report-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .report-card .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+        }
+
+        .report-card .stats span {
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .report-card .stats .working {
+            background: #dcfce7;
+            color: var(--success);
+        }
+
+        .report-card .stats .total {
+            background: #e0e7ff;
+            color: var(--primary);
+        }
+
+        .report-card a {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: var(--bg);
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            border-top: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .report-card a:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .summary {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+
+        .summary-item .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .summary-item .label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Difficulty Reports</h1>
+            <p>Comprehensive testing of difficulty parameter across all gym-v environment domains</p>
+        </header>
+
+        <div class="summary">
+            <h2>Overview</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="number">123+</div>
+                    <div class="label">Environments Tested</div>
+                </div>
+                <div class="summary-item">
+                    <div class="number">6</div>
+                    <div class="label">Domains</div>
+                </div>
+                <div class="summary-item">
+                    <div class="number">0-9</div>
+                    <div class="label">Difficulty Range</div>
+                </div>
+                <div class="summary-item">
+                    <div class="number">7</div>
+                    <div class="label">Controller Types</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reports-grid">
+            <div class="report-card full">
+                <div class="icon">&#128202;</div>
+                <div class="content">
+                    <h3>Full Comparison Report</h3>
+                    <p>Comprehensive comparison of all environments at difficulty 0 vs 9</p>
+                    <div class="stats">
+                        <span class="total">All Domains</span>
+                    </div>
+                </div>
+                <a href="difficulty_comparison_full.html">View Full Report &#8594;</a>
+            </div>
+
+            <div class="report-card gamerl">
+                <div class="icon">&#127918;</div>
+                <div class="content">
+                    <h3>GameRL</h3>
+                    <p>Classic games: Minesweeper, Sudoku, Snake, Tetris, etc.</p>
+                    <div class="stats">
+                        <span class="working">7 working</span>
+                        <span class="total">29 total</span>
+                    </div>
+                </div>
+                <a href="difficulty_gamerl.html">View GameRL Report &#8594;</a>
+            </div>
+
+            <div class="report-card rlve">
+                <div class="icon">&#129302;</div>
+                <div class="content">
+                    <h3>RLVE</h3>
+                    <p>Reasoning and logic verification environments</p>
+                    <div class="stats">
+                        <span class="working">4 working</span>
+                        <span class="total">68 total</span>
+                    </div>
+                </div>
+                <a href="difficulty_rlve.html">View RLVE Report &#8594;</a>
+            </div>
+
+            <div class="report-card perception">
+                <div class="icon">&#128065;</div>
+                <div class="content">
+                    <h3>Perception</h3>
+                    <p>Visual perception and graph understanding tasks</p>
+                    <div class="stats">
+                        <span class="working">0 working</span>
+                        <span class="total">11 total</span>
+                    </div>
+                </div>
+                <a href="difficulty_perception.html">View Perception Report &#8594;</a>
+            </div>
+
+            <div class="report-card sphinx">
+                <div class="icon">&#128302;</div>
+                <div class="content">
+                    <h3>Sphinx</h3>
+                    <p>Visual transformation and pattern recognition</p>
+                    <div class="stats">
+                        <span class="working">0 working</span>
+                        <span class="total">8 total</span>
+                    </div>
+                </div>
+                <a href="difficulty_sphinx.html">View Sphinx Report &#8594;</a>
+            </div>
+
+            <div class="report-card vgrp">
+                <div class="icon">&#127922;</div>
+                <div class="content">
+                    <h3>VGRP</h3>
+                    <p>Visual grid reasoning puzzles</p>
+                    <div class="stats">
+                        <span class="working">0 working</span>
+                        <span class="total">7 total</span>
+                    </div>
+                </div>
+                <a href="difficulty_vgrp.html">View VGRP Report &#8594;</a>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h2>Difficulty System Overview</h2>
+            <p style="margin-bottom: 20px;">The difficulty parameter (0-10) controls environment complexity through parameter controllers:</p>
+            <ul style="margin-left: 20px; color: var(--text-muted);">
+                <li><strong>LinearController</strong>: Parameters increase linearly with difficulty</li>
+                <li><strong>StageController</strong>: Parameters change at specific difficulty thresholds</li>
+                <li><strong>GridSizeController</strong>: Grid dimensions scale with difficulty</li>
+                <li><strong>GraphController</strong>: Node count and edge density scale</li>
+                <li><strong>TreeController</strong>: Tree size and complexity increase</li>
+                <li><strong>PuzzleStepsController</strong>: Number of scrambling steps increase</li>
+                <li><strong>DefaultController</strong>: Fixed parameters, no scaling</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>Generated by gym-v difficulty testing suite | PR #64 merged</p>
+        </footer>
+    </div>
+</body>
+</html>

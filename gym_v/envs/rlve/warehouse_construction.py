@@ -44,17 +44,30 @@ You can choose to build warehouses at any subset of factories.
 
     def __init__(
         self,
-        n: int = 6,
-        cell_height: int = 80,
-        cell_width: int = 120,
+        n: int | None = None,
+        cell_height: int | None = None,
+        cell_width: int | None = None,
         padding: int = 40,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._n = n
-        self._cell_height = cell_height
-        self._cell_width = cell_width
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"n": 6, "cell_height": 80, "cell_width": 120}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._n = n if n is not None else defaults.get("n", 6)
+        self._cell_height = (
+            cell_height if cell_height is not None else defaults.get("cell_height", 80)
+        )
+        self._cell_width = (
+            cell_width if cell_width is not None else defaults.get("cell_width", 120)
+        )
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

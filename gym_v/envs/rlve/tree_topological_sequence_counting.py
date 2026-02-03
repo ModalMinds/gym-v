@@ -27,17 +27,28 @@ You should output the number of valid permutations modulo {MOD}."""
 
     def __init__(
         self,
-        max_n: int = 10,
-        max_mod: int = 1000000,
+        max_n: int | None = None,
+        max_mod: int | None = None,
         node_radius: int = 22,
         image_size: int = 700,
         padding: int = 60,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n = max_n
-        self._max_mod = max_mod
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n": 10, "max_mod": 1000000}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 10)
+        self._max_mod = (
+            max_mod if max_mod is not None else defaults.get("max_mod", 1000000)
+        )
         self._node_radius = node_radius
         self._image_size = image_size
         self._padding = padding

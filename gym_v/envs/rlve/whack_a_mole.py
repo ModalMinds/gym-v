@@ -40,16 +40,27 @@ You may swing the hammer multiple times, but you cannot change its size after ch
 
     def __init__(
         self,
-        max_n_m: int = 4,
-        max_beat: int = 3,
+        max_n_m: int | None = None,
+        max_beat: int | None = None,
         cell_px: int = 80,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_n_m = max_n_m
-        self._max_beat = max_beat
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_n_m": 4, "max_beat": 3}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n_m = max_n_m if max_n_m is not None else defaults.get("max_n_m", 4)
+        self._max_beat = (
+            max_beat if max_beat is not None else defaults.get("max_beat", 3)
+        )
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

@@ -37,17 +37,32 @@ If both players always play optimally, who will win — Stan or Ollie?
 
     def __init__(
         self,
-        max_sum: int = 30,
-        pile_width: int = 60,
-        pile_max_height: int = 200,
+        max_sum: int | None = None,
+        pile_width: int | None = None,
+        pile_max_height: int | None = None,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_sum = max_sum
-        self._pile_width = pile_width
-        self._pile_max_height = pile_max_height
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_sum": 30, "pile_width": 60, "pile_max_height": 200}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_sum = max_sum if max_sum is not None else defaults.get("max_sum", 30)
+        self._pile_width = (
+            pile_width if pile_width is not None else defaults.get("pile_width", 60)
+        )
+        self._pile_max_height = (
+            pile_max_height
+            if pile_max_height is not None
+            else defaults.get("pile_max_height", 200)
+        )
         self._padding = padding
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

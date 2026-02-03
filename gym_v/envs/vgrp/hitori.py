@@ -166,14 +166,23 @@ s e e e s e
 
     def __init__(
         self,
-        size: int = 6,
+        size: int | None = None,
         cell_px: int = 50,
         padding: int = 20,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._size = size
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"size": 6}
+        if difficulty is not None:
+            from gym_v.envs.vgrp.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._size = size if size is not None else defaults.get("size", 6)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

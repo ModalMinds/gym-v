@@ -26,19 +26,26 @@ class TextArenaCrosswordsEnv(Env):
         cell_size: Size of each cell in pixels for rendering
     """
 
-    assets_dir = resources.files("gym_v.envs") / "assets"
+    assets_dir | None = None) / "assets"
 
     def __init__(
         self,
-        hardcore: bool = False,
-        num_words: int = 5,
+        hardcore: bool | None = None,
+        num_words: int | None = None,
         cell_size: int = 48,
         num_players: int = 1,
-        **kwargs,
+        difficulty: int | None = None, **kwargs,
     ):
-        super().__init__(**kwargs)
-        self._hardcore = hardcore
-        self._num_words = num_words
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"hardcore": False, "num_words": 5}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._hardcore = hardcore if hardcore is not None else defaults.get("hardcore", False)
+        self._num_words = num_words if num_words is not None else defaults.get("num_words", 5)
         self._cell_size = cell_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

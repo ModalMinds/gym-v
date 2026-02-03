@@ -76,12 +76,13 @@ $x$ and $y$ represent the center of the circle, and $r$ represents the radius of
 
     def __init__(
         self,
-        n_points: int = 10,
+        n_points: int | None = None,
         coord_range: int | None = None,
         rewarding_strategy: str = "(gold/answer)^beta",
         rewarding_weight: float = 1.0,
         rewarding_beta: float = 10.0,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
         """Initialize the Smallest Circle environment.
@@ -95,8 +96,18 @@ $x$ and $y$ represent the center of the circle, and $r$ represents the radius of
             num_players: Number of players.
             **kwargs: Additional arguments for Env base class.
         """
-        super().__init__(**kwargs)
-        self._n_points = n_points
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"n_points": 10, "coord_range": None}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._n_points = (
+            n_points if n_points is not None else defaults.get("n_points", 10)
+        )
         self._coord_range = coord_range if coord_range is not None else 2 * n_points
         self._rewarding_strategy = rewarding_strategy
         self._rewarding_weight = rewarding_weight

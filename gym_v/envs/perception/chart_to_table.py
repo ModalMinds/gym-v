@@ -31,13 +31,22 @@ class PerceptionChartToTableEnv(Env):
     def __init__(
         self,
         img_size: tuple[int, int] = (640, 480),
-        max_categories: int = 12,  # Increased for more complex tables
+        max_categories: int | None = None,  # Increased for more complex tables
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self.img_size = img_size
-        self.max_categories = max_categories
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"int]": (640, "max_categories": 12, "# Increased for more complex tables
+        num_players": 1}
+        if difficulty is not None:
+            from gym_v.envs.perception.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self.max_categories = max_categories if max_categories is not None else defaults.get("max_categories", 12)
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 

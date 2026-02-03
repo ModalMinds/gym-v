@@ -27,13 +27,24 @@ class TextArenaLightsOutEnv(Env):
 
     def __init__(
         self,
-        size: int = 5,
+        size: int | None = None,
         cell_size: int = 80,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs,
     ):
-        super().__init__(**kwargs)
-        self._size = size
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"size": 5}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import (
+                get_controller_for_env,
+            )
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._size = size if size is not None else defaults.get("size", 5)
         self._cell_size = cell_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

@@ -31,17 +31,32 @@ class TextArenaGame2048Env(Env):
 
     def __init__(
         self,
-        target_tile: int = 2048,
+        target_tile: int | None = None,
         tile_size: int = 100,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         ALLOWED_TARGET_TILES = {2**i for i in range(2, 14)}  # 4~8192
         assert (
             target_tile in ALLOWED_TARGET_TILES
         ), f"Target tile must be one of {sorted(ALLOWED_TARGET_TILES)}"
-        self._target_tile = target_tile
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"target_tile": 2048}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import (
+                get_controller_for_env,
+            )
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._target_tile = (
+            target_tile
+            if target_tile is not None
+            else defaults.get("target_tile", 2048)
+        )
         self._tile_size = tile_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}

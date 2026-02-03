@@ -47,9 +47,10 @@ class ReasoningGymArc1DEnv(Env):
         cell_px: int = 24,
         padding: int = 20,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self._dataset_kwargs = dataset_kwargs or {}
         self._cell_px = cell_px
         self._padding = padding

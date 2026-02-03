@@ -50,20 +50,46 @@ Example: `{all_B_answer}` (do **NOT** include the backticks or quotes)."""
 
     def __init__(
         self,
-        max_n: int = 4,
-        probability_same_as_before: float = 0.7,
-        base_image_width: int = 1000,
-        base_image_height: int = 800,
+        max_n: int | None = None,
+        probability_same_as_before: float | None = None,
+        base_image_width: int | None = None,
+        base_image_height: int | None = None,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
+        super().__init__(difficulty=difficulty, **kwargs)
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
-        self._max_n = max_n
-        self._probability_same_as_before = probability_same_as_before
-        self._base_image_width = base_image_width
-        self._base_image_height = base_image_height
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {
+            "max_n": 4,
+            "probability_same_as_before": 0.7,
+            "base_image_width": 1000,
+            "base_image_height": 800,
+        }
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_n = max_n if max_n is not None else defaults.get("max_n", 4)
+        self._probability_same_as_before = (
+            probability_same_as_before
+            if probability_same_as_before is not None
+            else defaults.get("probability_same_as_before", 0.7)
+        )
+        self._base_image_width = (
+            base_image_width
+            if base_image_width is not None
+            else defaults.get("base_image_width", 1000)
+        )
+        self._base_image_height = (
+            base_image_height
+            if base_image_height is not None
+            else defaults.get("base_image_height", 800)
+        )
 
         self._N: int | None = None
         self._string: str | None = None

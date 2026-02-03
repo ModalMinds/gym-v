@@ -41,14 +41,23 @@ Modify any number of cells so that the resulting grid satisfies the following co
 
     def __init__(
         self,
-        max_r_c: int = 5,
+        max_r_c: int | None = None,
         cell_px: int = 56,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._max_r_c = max_r_c
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"max_r_c": 5}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._max_r_c = max_r_c if max_r_c is not None else defaults.get("max_r_c", 5)
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

@@ -28,16 +28,29 @@ Output a single integer — the number of such matrices modulo {MOD}."""
 
     def __init__(
         self,
-        H_W_range: int = 2,
-        max_MOD: int = 1000000,
+        H_W_range: int | None = None,
+        max_MOD: int | None = None,
         cell_px: int = 48,
         padding: int = 24,
         num_players: int = 1,
+        difficulty: int | None = None,
         **kwargs: Any,
     ):
-        super().__init__(**kwargs)
-        self._H_W_range = H_W_range
-        self._max_MOD = max_MOD
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"H_W_range": 2, "max_MOD": 1000000}
+        if difficulty is not None:
+            from gym_v.envs.rlve.parameter_controllers import get_controller_for_env
+
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._H_W_range = (
+            H_W_range if H_W_range is not None else defaults.get("H_W_range", 2)
+        )
+        self._max_MOD = (
+            max_MOD if max_MOD is not None else defaults.get("max_MOD", 1000000)
+        )
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players

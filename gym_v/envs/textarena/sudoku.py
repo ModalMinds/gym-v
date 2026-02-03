@@ -27,17 +27,24 @@ class TextArenaSudokuEnv(Env):
         cell_size: Size of each cell in pixels for rendering
     """
 
-    assets_dir = resources.files("gym_v.envs") / "assets"
+    assets_dir | None = None) / "assets"
 
     def __init__(
         self,
-        clues: int = 30,
+        clues: int | None = None,
         cell_size: int = 50,
         num_players: int = 1,
-        **kwargs,
+        difficulty: int | None = None, **kwargs,
     ):
-        super().__init__(**kwargs)
-        self._clues = clues
+        super().__init__(difficulty=difficulty, **kwargs)
+        # Parameter resolution: difficulty -> controller -> explicit parameter
+        defaults = {"clues": 30}
+        if difficulty is not None:
+            from gym_v.envs.textarena.parameter_controllers import get_controller_for_env
+            controller = get_controller_for_env(self.__class__.__name__)
+            defaults = controller.get_parameters(difficulty)
+
+        self._clues = clues if clues is not None else defaults.get("clues", 30)
         self._cell_size = cell_size
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
