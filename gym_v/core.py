@@ -201,32 +201,7 @@ class Env:
 
     def get_wrapper_attr(self, name: str) -> Any:
         """Get the named attribute from the environment."""
-        value = getattr(self, name)
-        if name != "_oracle_answer":
-            return value
-
-        # Normalize oracle answer to a string for external callers/tests.
-        if value is None or isinstance(value, str):
-            return value
-
-        # Numpy scalars
-        try:
-            import numpy as _np  # type: ignore
-
-            if isinstance(value, _np.generic):
-                return str(value.item())
-        except Exception:
-            pass
-
-        # List/tuple formatting helpers
-        if isinstance(value, list | tuple):
-            if all(isinstance(row, list | tuple) for row in value):
-                # Matrix-style format
-                return "\n".join(" ".join(map(str, row)) for row in value)
-            # Flat list
-            return " ".join(map(str, value))
-
-        return str(value)
+        return getattr(self, name)
 
     def set_wrapper_attr(self, name: str, value: Any, *, force: bool = True) -> bool:
         """Set the named attribute on the environment."""

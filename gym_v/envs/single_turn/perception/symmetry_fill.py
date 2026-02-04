@@ -1,4 +1,4 @@
-"""Odd One Out environments with procedural generation."""
+"""Symmetry Fill environments with procedural generation."""
 
 from __future__ import annotations
 
@@ -9,24 +9,21 @@ from typing import Any
 from PIL import Image
 
 from gym_v import Env, Observation, get_logger
-from gym_v.envs.single_turn.perception.pattern.sphinx_utils import (
-    POLY_STYLES,
-    TRANSFORMS,
-    _images_are_similar,
-    apply_transform,
-    compose_odd_one_out_8_options,
-    generate_random_grid,
-    generate_random_polygon,
+from gym_v.envs.single_turn.perception.sphinx_utils import (
+    compose_symmetry_fill_8_options,
+    generate_extra_distractors,
+    generate_symmetric_2x2_grid,
+    generate_symmetric_2x2_icons,
 )
 
 logger = get_logger()
 
 
-class SphinxOddOneOutBaseEnv(Env):
-    """Base class for Odd One Out tasks.
+class SphinxSymmetryFillBaseEnv(Env):
+    """Base class for Symmetry Fill tasks.
 
-    Display 8 shapes where 7 are transformations of the same shape,
-    and 1 is different. The task is to identify the odd one out.
+    Given a 2x2 grid with one missing cell, identify which of 8 options
+    completes the grid to satisfy vertical + horizontal mirror symmetry.
     """
 
     def __init__(
@@ -42,33 +39,74 @@ class SphinxOddOneOutBaseEnv(Env):
         self.num_players = num_players
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
+        self._cells: list[Image.Image] | None = None
+        self._hidden_idx: int | None = None
+        self._question: Image.Image | None = None
+        self._correct_idx: int | None = None
         self._composed_image: Image.Image | None = None
         self._oracle_answer: str | None = None
-        self._odd_idx: int | None = None
 
     @property
     def description(self) -> str:
-        """Return task description for Odd One Out."""
+        """Return task description for Symmetry Fill."""
         return dedent("""
-            Look at the 8 shapes below.
-            7 of them are transformations (rotations/reflections) of the same shape.
-            1 of them is different (the "odd one out").
+            Look at the 2x2 grid on the left side of the image.
+            One cell is blank (shown in black).
 
-            Your task: Identify which option (a)-(h) is the odd one out.
+            Your task: Identify which option (a)-(h) should fill the blank cell
+            so that the completed grid exhibits vertical + horizontal mirror symmetry.
 
-            Possible transformations include:
-            - Rotation: 90° clockwise, 180°, or 90° counterclockwise
-            - Reflection: across horizontal, vertical, main diagonal, or anti-diagonal axis
+            In a grid with V+H symmetry:
+            - Left and right halves are horizontal mirrors
+            - Top and bottom halves are vertical mirrors
 
             Answer format: A single letter in parentheses, e.g., (a), (b), ..., (h)
         """).strip()
 
-    @abstractmethod
-    def _generate_shape(self) -> Image.Image:
-        """Generate a single random shape.
+    def _compose_question_grid(
+        self,
+        cells: list[Image.Image],
+        hidden_idx: int,
+        gap: int = 4,
+    ) -> Image.Image:
+        """Compose a 2x2 question grid with one cell hidden (black).
+
+        Args:
+            cells: List of 4 cell images [TL, TR, BL, BR]
+            hidden_idx: Index of the cell to hide (0-3)
+            gap: Gap between cells in pixels
 
         Returns:
-            PIL Image of the shape
+            Composed 2x2 grid image with one black cell
+        """
+        cell_w, cell_h = cells[0].size
+
+        total_w = 2 * cell_w + gap
+        total_h = 2 * cell_h + gap
+        canvas = Image.new("RGB", (total_w, total_h), (255, 255, 255))
+
+        positions = [
+            (0, 0),
+            (cell_w + gap, 0),
+            (0, cell_h + gap),
+            (cell_w + gap, cell_h + gap),
+        ]
+
+        for i, (cell, pos) in enumerate(zip(cells, positions, strict=True)):
+            if i == hidden_idx:
+                black_cell = Image.new("RGB", (cell_w, cell_h), (0, 0, 0))
+                canvas.paste(black_cell, pos)
+            else:
+                canvas.paste(cell, pos)
+
+        return canvas
+
+    @abstractmethod
+    def _generate_cells(self) -> tuple[list[Image.Image], int]:
+        """Generate the 2x2 grid cells with symmetry.
+
+        Returns:
+            Tuple of (list of 4 cell images, hidden cell index)
         """
         pass
 
@@ -82,57 +120,43 @@ class SphinxOddOneOutBaseEnv(Env):
         """Log reset information."""
         pass
 
-    def _prepare_reset(self) -> None:
-        """Hook for subclasses to prepare before shape generation.
-
-        Called after seed is set but before any shapes are generated.
-        Useful for Poly envs to select a consistent style for all shapes.
-        """
-        pass
-
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[dict[str, Observation], dict[str, Any]]:
         super().reset(seed=seed)
-        self._prepare_reset()
 
-        # Generate base shape for the "same" group
-        base_shape = self._generate_shape()
+        self._cells, self._hidden_idx = self._generate_cells()
 
-        # Generate different shape for odd one out
-        odd_shape = self._generate_shape()
+        correct_cell = self._cells[self._hidden_idx]
+        self._question = self._compose_question_grid(self._cells, self._hidden_idx)
 
-        # Ensure odd_shape is visually different (regenerate if too similar)
-        max_attempts = 10
-        for _ in range(max_attempts):
-            if not _images_are_similar(base_shape, odd_shape):
-                break
-            odd_shape = self._generate_shape()
+        other_cells = [self._cells[i] for i in range(4) if i != self._hidden_idx]
 
-        # Generate 7 transforms of base shape (use all 8 transforms, pick 7)
-        transforms_to_use = list(TRANSFORMS)
-        self.np_random.shuffle(transforms_to_use)
-        same_shapes = [apply_transform(base_shape, t) for t in transforms_to_use[:7]]
+        extra_distractors = generate_extra_distractors(
+            correct_cell,
+            self._cells,
+            self.np_random,
+            num_extra=4,
+        )
 
-        # Combine: 7 same + 1 odd
-        all_options = same_shapes + [odd_shape]
+        all_options = [correct_cell] + other_cells + extra_distractors
 
-        # Shuffle and track odd position
         indices = list(range(8))
         self.np_random.shuffle(indices)
-        shuffled_options = [all_options[i] for i in indices]
-        self._odd_idx = indices.index(7)  # 7 was the odd one's original index
 
-        # Compose image
-        self._composed_image = compose_odd_one_out_8_options(
+        shuffled_options = [all_options[i] for i in indices]
+        self._correct_idx = indices.index(0)
+
+        self._composed_image = compose_symmetry_fill_8_options(
+            self._question,
             shuffled_options,
-            self._odd_idx,
+            self._correct_idx,
             option_size=self._option_size,
             padding=self._padding,
         )
 
         labels = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)"]
-        self._oracle_answer = labels[self._odd_idx]
+        self._oracle_answer = labels[self._correct_idx]
 
         self._log_reset()
 
@@ -142,13 +166,13 @@ class SphinxOddOneOutBaseEnv(Env):
             metadata={
                 "text_prompt": None,
                 "state_text": None,
-                "odd_idx": self._odd_idx,
+                "hidden_idx": self._hidden_idx,
                 **self._get_metadata(),
             },
         )
         info = {
             "oracle_answer": self._oracle_answer,
-            "odd_idx": self._odd_idx,
+            "hidden_idx": self._hidden_idx,
             **self._get_metadata(),
         }
         return {agent_id: obs for agent_id in self._agent_ids}, {
@@ -183,14 +207,13 @@ class SphinxOddOneOutBaseEnv(Env):
             metadata={
                 "text_prompt": None,
                 "state_text": None,
-                "odd_idx": self._odd_idx,
                 "user_answer": single_action,
                 "correct": correct,
             },
         )
         info = {
             "oracle_answer": self._oracle_answer,
-            "odd_idx": self._odd_idx,
+            "hidden_idx": self._hidden_idx,
             "correct": correct,
         }
 
@@ -216,117 +239,96 @@ class SphinxOddOneOutBaseEnv(Env):
         return self._composed_image
 
 
-class OddOneOutEnv(SphinxOddOneOutBaseEnv):
-    """Odd One Out task with colored grid patterns.
+class SymmetryFillEnv(SphinxSymmetryFillBaseEnv):
+    """Symmetry Fill task with colored grid patterns.
 
     Args:
-        grid_size: Size of the grid (grid_size x grid_size)
-        num_colors: Number of colors to use in the grid
-        cell_size: Pixel size of each cell in the grid
+        cell_grid_size: Grid size within each cell, controls difficulty
+        num_colors: Number of colors to use in the grids
+        cell_size: Pixel size of each cell
         option_size: Size of each option image in pixels
         padding: Padding between elements in the composed image
     """
 
     def __init__(
         self,
-        grid_size: int = 5,
-        num_colors: int = 4,
-        cell_size: int = 40,
+        cell_grid_size: int = 4,
+        num_colors: int = 3,
+        cell_size: int = 100,
         option_size: int = 200,
         padding: int = 15,
         **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
-        self._grid_size = grid_size
+        self._cell_grid_size = cell_grid_size
         self._num_colors = num_colors
         self._cell_size = cell_size
 
-    def _generate_shape(self) -> Image.Image:
-        return generate_random_grid(
+    def _generate_cells(self) -> tuple[list[Image.Image], int]:
+        return generate_symmetric_2x2_grid(
             self.np_random,
-            grid_size=self._grid_size,
+            cell_grid_size=self._cell_grid_size,
             num_colors=self._num_colors,
             cell_size=self._cell_size,
         )
 
     def _get_metadata(self) -> dict[str, Any]:
         return {
-            "grid_size": self._grid_size,
+            "cell_grid_size": self._cell_grid_size,
             "num_colors": self._num_colors,
         }
 
     def _log_reset(self) -> None:
         logger.info(
-            f"Reset Sphinx OddOneOut: answer={self._oracle_answer}, "
-            f"grid_size={self._grid_size}"
+            f"Reset Sphinx SymmetryFill: hidden_idx={self._hidden_idx}, "
+            f"answer={self._oracle_answer}, cell_grid_size={self._cell_grid_size}"
         )
 
 
-class OddOneOutPolyEnv(SphinxOddOneOutBaseEnv):
-    """Odd One Out task with polygon shapes.
+class SymmetryFillPolyEnv(SphinxSymmetryFillBaseEnv):
+    """Symmetry Fill task with icon shapes (original Sphinx style).
 
     Args:
-        img_size: Size of each shape image in pixels
-        num_points: Number of vertices in the polygon
-        line_width: Width of polygon lines
-        grid_divisions: Number of grid divisions in background
-        option_size: Size of each option image in the composed output
+        cell_size: Pixel size of each cell/icon
+        line_width: Width of icon lines
+        option_size: Size of each option image in pixels
         padding: Padding between elements in the composed image
-        style: Visual style ('outline', 'filled', 'nested', 'striped',
-               'gradient', '3d', 'composite', 'pixelated'),
+        style: Visual style ('simple', 'colored', 'nested', 'complex'),
                or None for random selection each reset
     """
 
     def __init__(
         self,
-        img_size: int = 200,
-        num_points: int = 8,
-        line_width: int = 3,
-        grid_divisions: int = 8,
+        cell_size: int = 200,
+        line_width: int = 4,
         option_size: int = 200,
         padding: int = 15,
         style: str | None = None,
         **kwargs: Any,
     ):
         super().__init__(option_size=option_size, padding=padding, **kwargs)
-        self._img_size = img_size
-        self._num_points = num_points
+        self._cell_size = cell_size
         self._line_width = line_width
-        self._grid_divisions = grid_divisions
         self._style = style
         self._current_style: str | None = None
 
-    def _prepare_reset(self) -> None:
-        """Select a consistent style for all shapes in this reset."""
-        if self._style is not None:
-            self._current_style = self._style
-        else:
-            # Random selection - same style for all shapes in this episode
-            self._current_style = POLY_STYLES[
-                int(self.np_random.integers(0, len(POLY_STYLES)))
-            ]
-
-    def _generate_shape(self) -> Image.Image:
-        shape = generate_random_polygon(
+    def _generate_cells(self) -> tuple[list[Image.Image], int]:
+        cells, hidden_idx = generate_symmetric_2x2_icons(
             self.np_random,
-            img_size=self._img_size,
-            num_points=self._num_points,
+            cell_size=self._cell_size,
             line_width=self._line_width,
-            grid_lines=True,
-            grid_divisions=self._grid_divisions,
-            style=self._current_style,  # Use pre-selected style
+            style=self._style,
         )
 
-        return shape
+        self._current_style = self._style if self._style else "random"
+
+        return cells, hidden_idx
 
     def _get_metadata(self) -> dict[str, Any]:
-        return {
-            "num_points": self._num_points,
-            "style": self._current_style,
-        }
+        return {"style": self._current_style}
 
     def _log_reset(self) -> None:
         logger.info(
-            f"Reset Sphinx OddOneOutPoly: answer={self._oracle_answer}, "
-            f"num_points={self._num_points}, style={self._current_style}"
+            f"Reset Sphinx SymmetryFillPoly: hidden_idx={self._hidden_idx}, "
+            f"answer={self._oracle_answer}, style={self._current_style}"
         )

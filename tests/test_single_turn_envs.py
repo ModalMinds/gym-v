@@ -417,21 +417,41 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         Returns:
             Oracle answer string
         """
+
+        def _normalize_oracle(value: Any) -> str | None:
+            if value is None:
+                return None
+            if isinstance(value, str):
+                return value
+            try:
+                import numpy as np
+
+                if isinstance(value, np.generic):
+                    return str(value.item())
+            except Exception:
+                pass
+            if isinstance(value, list | tuple):
+                if all(isinstance(row, list | tuple) for row in value):
+                    return "\n".join(" ".join(map(str, row)) for row in value)
+                return " ".join(map(str, value))
+            return str(value)
+
         # Try wrapper attribute first (ReasoningGym)
         try:
             oracle = env.get_wrapper_attr("_oracle_answer")
+            oracle = _normalize_oracle(oracle)
             if oracle:
                 return oracle
         except (AttributeError, KeyError):
             pass
 
         # Try info dict (most common)
-        oracle = info.get("oracle_answer")
+        oracle = _normalize_oracle(info.get("oracle_answer"))
         if oracle:
             return oracle
 
         # Try reference_answer (RLVE)
-        oracle = info.get("reference_answer")
+        oracle = _normalize_oracle(info.get("reference_answer"))
         if oracle:
             return oracle
 
