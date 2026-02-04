@@ -1862,7 +1862,7 @@ register(
 
 register(
     id="Games/Alquerque-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.alquerque:AlquerqueEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.alquerque:AlquerqueEnv",
     max_episode_steps=200,
     kwargs=dict(
         tile_size=80,
@@ -1872,7 +1872,7 @@ register(
 
 register(
     id="Games/Breakthrough-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.breakthrough:BreakthroughEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.breakthrough:BreakthroughEnv",
     max_episode_steps=200,
     kwargs=dict(
         board_size=8,
@@ -1883,7 +1883,7 @@ register(
 
 register(
     id="Games/Chess-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.chess:ChessEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.chess:ChessEnv",
     max_episode_steps=500,
     kwargs=dict(
         num_players=2,
@@ -1892,7 +1892,7 @@ register(
 
 register(
     id="Games/ConnectFour-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.connectfour:ConnectFourEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.connectfour:ConnectFourEnv",
     max_episode_steps=100,
     kwargs=dict(
         num_rows=6,
@@ -1904,7 +1904,7 @@ register(
 
 register(
     id="Games/ConnectFourMultiAgent-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.connectfour:ConnectFourMultiAgentEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.connectfour:ConnectFourMultiAgentEnv",
     max_episode_steps=100,
     kwargs=dict(
         num_players=2,
@@ -1913,7 +1913,7 @@ register(
 
 register(
     id="Games/Crosswords-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.crosswords:CrosswordsEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.crosswords:CrosswordsEnv",
     max_episode_steps=100,
     kwargs=dict(
         hardcore=False,
@@ -1925,7 +1925,7 @@ register(
 
 register(
     id="Games/Crusade-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.crusade:CrusadeEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.crusade:CrusadeEnv",
     max_episode_steps=100,
     kwargs=dict(
         tile_size=60,
@@ -1935,7 +1935,7 @@ register(
 
 register(
     id="Games/FifteenPuzzle-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.fifteenpuzzle:FifteenPuzzleEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.fifteenpuzzle:FifteenPuzzleEnv",
     max_episode_steps=100,
     kwargs=dict(
         tile_size=80,
@@ -1945,7 +1945,7 @@ register(
 
 register(
     id="Games/FrozenLake-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.frozenlake:FrozenLakeEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.frozenlake:FrozenLakeEnv",
     max_episode_steps=100,
     kwargs=dict(
         size=4,
@@ -1958,7 +1958,7 @@ register(
 
 register(
     id="Games/Game2048-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.game2048:Game2048Env",
+    entry_point="gym_v.envs.multi_turn.games.single_player.game2048:Game2048Env",
     max_episode_steps=100,
     kwargs=dict(
         target_tile=2048,
@@ -1969,7 +1969,7 @@ register(
 
 register(
     id="Games/GinRummy-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.gin_rummy:GinRummyEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.gin_rummy:GinRummyEnv",
     max_episode_steps=200,
     kwargs=dict(
         num_players=2,
@@ -1981,7 +1981,7 @@ register(
 
 register(
     id="Games/Go-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.go:GoEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.go:GoEnv",
     max_episode_steps=1000,
     kwargs=dict(
         num_players=2,
@@ -1992,7 +1992,7 @@ register(
 
 register(
     id="Games/LeducHoldem-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.leduc_holdem:LeducHoldemEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.leduc_holdem:LeducHoldemEnv",
     max_episode_steps=100,
     kwargs=dict(
         num_players=2,
@@ -2001,7 +2001,7 @@ register(
 
 register(
     id="Games/LightsOut-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.lightsout:LightsOutEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.lightsout:LightsOutEnv",
     max_episode_steps=100,
     kwargs=dict(
         size=5,
@@ -2012,7 +2012,7 @@ register(
 
 register(
     id="Games/LinesOfAction-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.linesofaction:LinesOfActionEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.linesofaction:LinesOfActionEnv",
     max_episode_steps=200,
     kwargs=dict(
         tile_size=60,
@@ -2022,7 +2022,7 @@ register(
 
 register(
     id="Games/Minesweeper-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.minesweeper:MinesweeperEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.minesweeper:MinesweeperEnv",
     max_episode_steps=100,
     kwargs=dict(
         rows=8,
@@ -2035,7 +2035,7 @@ register(
 
 register(
     id="Games/Nim-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.nim:NimEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.nim:NimEnv",
     max_episode_steps=50,
     kwargs=dict(
         piles=[3, 4, 5],
@@ -2046,7 +2046,7 @@ register(
 
 register(
     id="Games/Othello-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.othello:OthelloEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.othello:OthelloEnv",
     max_episode_steps=100,
     kwargs=dict(
         board_size=8,
@@ -2058,7 +2058,7 @@ register(
 
 register(
     id="Games/PegJump-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.pegjump:PegJumpEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.pegjump:PegJumpEnv",
     max_episode_steps=100,
     kwargs=dict(
         initial_empty=1,
@@ -2069,7 +2069,7 @@ register(
 
 register(
     id="Games/RushHour-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.rushhour:RushHourEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.rushhour:RushHourEnv",
     max_episode_steps=100,
     kwargs=dict(
         difficulty="easy",
@@ -2080,7 +2080,7 @@ register(
 
 register(
     id="Games/SimpleTak-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.simpletak:SimpleTakEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.simpletak:SimpleTakEnv",
     max_episode_steps=50,
     kwargs=dict(
         board_size=5,
@@ -2091,7 +2091,7 @@ register(
 
 register(
     id="Games/Sokoban-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.sokoban:SokobanEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.sokoban:SokobanEnv",
     max_episode_steps=100,
     kwargs=dict(
         dim_room=(6, 6),
@@ -2103,7 +2103,7 @@ register(
 
 register(
     id="Games/Sudoku-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.sudoku:SudokuEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.sudoku:SudokuEnv",
     max_episode_steps=100,
     kwargs=dict(
         clues=30,
@@ -2114,7 +2114,7 @@ register(
 
 register(
     id="Games/TexasHoldem-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.texas_holdem:TexasHoldemEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.texas_holdem:TexasHoldemEnv",
     max_episode_steps=200,
     kwargs=dict(
         num_players=2,
@@ -2123,7 +2123,7 @@ register(
 
 register(
     id="Games/TexasHoldemNoLimit-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.texas_holdem_no_limit:TexasHoldemNoLimitEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.texas_holdem_no_limit:TexasHoldemNoLimitEnv",
     max_episode_steps=200,
     kwargs=dict(
         num_players=2,
@@ -2132,7 +2132,7 @@ register(
 
 register(
     id="Games/TicTacToe-v0",
-    entry_point="gym_v.envs.multi_turn.games.pettingzoo.tictactoe:TicTacToeEnv",
+    entry_point="gym_v.envs.multi_turn.games.multi_player.tictactoe:TicTacToeEnv",
     max_episode_steps=20,
     kwargs=dict(
         num_players=2,
@@ -2141,7 +2141,7 @@ register(
 
 register(
     id="Games/TowerOfHanoiMultiTurn-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.towerofhanoi:TowerOfHanoiEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.towerofhanoi:TowerOfHanoiEnv",
     max_episode_steps=100,
     kwargs=dict(
         num_disks=3,
@@ -2150,7 +2150,7 @@ register(
 
 register(
     id="Games/UltimateTicTacToe-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.ultimatetictactoe:UltimateTicTacToeEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.ultimatetictactoe:UltimateTicTacToeEnv",
     max_episode_steps=100,
     kwargs=dict(
         mini_board_size=200,
@@ -2160,7 +2160,7 @@ register(
 
 register(
     id="Games/WildTicTacToe-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.wildtictactoe:WildTicTacToeEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.wildtictactoe:WildTicTacToeEnv",
     max_episode_steps=20,
     kwargs=dict(
         tile_size=120,
@@ -2170,7 +2170,7 @@ register(
 
 register(
     id="Games/WordSearch-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.wordsearch:WordSearchEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.wordsearch:WordSearchEnv",
     max_episode_steps=100,
     kwargs=dict(
         hardcore=False,
@@ -2181,7 +2181,7 @@ register(
 
 register(
     id="Games/Wordle-v0",
-    entry_point="gym_v.envs.multi_turn.games.textarena.wordle:WordleEnv",
+    entry_point="gym_v.envs.multi_turn.games.single_player.wordle:WordleEnv",
     max_episode_steps=100,
     kwargs=dict(
         word_length=5,
