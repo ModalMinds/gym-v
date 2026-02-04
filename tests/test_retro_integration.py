@@ -10,7 +10,7 @@ import pytest
 stable_retro = pytest.importorskip("stable_retro")
 
 import gym_v  # noqa: E402
-from gym_v.envs.temporal.retro_env import RetroGymVEnv  # noqa: E402
+from gym_v.envs.multi_turn.temporal.retro_env import RetroGymVEnv  # noqa: E402
 
 
 def rom_available(game: str) -> bool:
