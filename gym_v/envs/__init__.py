@@ -1541,20 +1541,8 @@ register(
 )
 
 register(
-    id="Puzzles/Sudoku-v0",
-    entry_point="gym_v.envs.puzzles.constraint.sudoku:SudokuEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        dataset_kwargs=dict(size=500),
-        cell_px=64,
-        padding=24,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Games/SudokuMultiTurn-v0",
-    entry_point="gym_v.envs.games.textarena.sudoku_multi_turn:SudokuMultiTurnEnv",
+    id="Games/Sudoku-v0",
+    entry_point="gym_v.envs.games.textarena.sudoku:SudokuEnv",
     max_episode_steps=100,
     kwargs=dict(
         clues=30,

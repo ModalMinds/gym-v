@@ -115,7 +115,6 @@ ALGORITHMIC_AND_PUZZLE_ENVS_FROM_RG = {
     "Algorithmic/RottenOranges-v0": "rotten_oranges",
     "Algorithmic/ShortestPath-v0": "shortest_path",
     "Algorithmic/SpiralMatrix-v0": "spiral_matrix",
-    "Puzzles/Sudoku-v0": "sudoku",
     "Puzzles/Survo-v0": "survo",
     "Puzzles/TowerOfHanoi-v0": "tower_of_hanoi",
     "Puzzles/Tsumego-v0": "tsumego",
@@ -272,10 +271,6 @@ PARTIAL_CREDIT_ENVS = {
     "Puzzles/MiniSudoku-v0": {
         "reason": "4x4 grid, scores by correct cells / 16",
         "max_wrong_reward": 0.99,  # Allow up to 99% partial credit
-    },
-    "Puzzles/Sudoku-v0": {
-        "reason": "9x9 grid, scores by correct cells / 81 with constraint penalties",
-        "max_wrong_reward": 0.99,
     },
     # Substring matching environments
     "Puzzles/RotateMatrix-v0": {

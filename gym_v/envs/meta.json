@@ -57,18 +57,6 @@
     }
   },
   "environments": {
-    "Puzzles/Sudoku-v0": {
-      "source": "ReasoningGym",
-      "category": "puzzles",
-      "subcategory": "constraint",
-      "reasoning_types": [
-        "logical"
-      ],
-      "difficulty_factors": {
-        "grid_size": "9x9"
-      },
-      "overrides": {}
-    },
     "Puzzles/NQueens-v0": {
       "source": "ReasoningGym",
       "category": "puzzles",
@@ -350,18 +338,6 @@
       "subcategory": "textarena",
       "reasoning_types": [
         "spatial",
-        "logical"
-      ],
-      "difficulty_factors": {},
-      "overrides": {
-        "interaction_mode": "multi_turn"
-      }
-    },
-    "Games/SudokuMultiTurn-v0": {
-      "source": "TextArena",
-      "category": "games",
-      "subcategory": "textarena",
-      "reasoning_types": [
         "logical"
       ],
       "difficulty_factors": {},
@@ -2704,6 +2680,18 @@
       ],
       "difficulty_factors": {},
       "overrides": {}
+    },
+    "Games/Sudoku-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
     }
   }
 }

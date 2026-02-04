@@ -14,7 +14,7 @@ from gym_v import Env, Observation, get_logger
 logger = get_logger()
 
 
-class SudokuMultiTurnEnv(Env):
+class SudokuEnv(Env):
     """Sudoku number placement puzzle game using TextArena's Sudoku environment.
 
     The player fills a 9x9 grid with digits 1-9 such that each row, column, and
