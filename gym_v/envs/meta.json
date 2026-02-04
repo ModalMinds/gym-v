@@ -1,0 +1,2709 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "categories": {
+    "perception": {
+      "description": "Visual data extraction from charts, graphs, diagrams, and patterns",
+      "defaults": {
+        "interaction_mode": "single_turn",
+        "player_count": "single_player",
+        "action_format": "structured",
+        "visual_complexity": "chart_diagram"
+      }
+    },
+    "puzzles": {
+      "description": "Classic puzzles: Sudoku, sliding puzzles, mazes, word games",
+      "defaults": {
+        "interaction_mode": "single_turn",
+        "player_count": "single_player",
+        "action_format": "structured",
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "algorithmic": {
+      "description": "Algorithm problems: graph theory, counting, geometry, combinatorics",
+      "defaults": {
+        "interaction_mode": "single_turn",
+        "player_count": "single_player",
+        "action_format": "structured",
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "spatial": {
+      "description": "2D/3D spatial reasoning, navigation, exploration, and 3D understanding",
+      "defaults": {
+        "interaction_mode": "multi_turn",
+        "player_count": "single_player",
+        "action_format": "action_sequence",
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "games": {
+      "description": "Interactive visual games (QA and multi-turn gameplay)",
+      "defaults": {
+        "interaction_mode": "multi_turn",
+        "player_count": "single_player",
+        "action_format": "action_sequence",
+        "visual_complexity": "2d_graphics"
+      }
+    },
+    "temporal": {
+      "description": "Retro video games with frame-based temporal visual input",
+      "defaults": {
+        "interaction_mode": "multi_turn",
+        "player_count": "single_player",
+        "action_format": "action_sequence",
+        "visual_complexity": "video_frames"
+      }
+    }
+  },
+  "environments": {
+    "Puzzles/Sudoku-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {
+        "grid_size": "9x9"
+      },
+      "overrides": {}
+    },
+    "Puzzles/NQueens-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GameOfLife-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "pattern",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/TowerOfHanoi-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/KnightSwap-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/MiniSudoku-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {
+        "grid_size": "4x4"
+      },
+      "overrides": {}
+    },
+    "Puzzles/Survo-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Kakurasu-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/SpiralMatrix-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/RotateMatrix-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "spatial",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/BinaryMatrix-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "logical",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/LargestIsland-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/RottenOranges-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/ShortestPath-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/RectangleCount-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "spatial",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/CircuitLogic-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/Arc1D-v0": {
+      "source": "ReasoningGym",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "pattern",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Games/Crosswords-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/FifteenPuzzle-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/FrozenLake-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/Game2048-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/LightsOut-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/Minesweeper-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/PegJump-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/RushHour-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/Sokoban-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/SudokuMultiTurn-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/TowerOfHanoiMultiTurn-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/Wordle-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/WordSearch-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "multi_turn"
+      }
+    },
+    "Games/Othello-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/ConnectFour-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/Nim-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/WildTicTacToe-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/Breakthrough-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/Alquerque-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/LinesOfAction-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/SimpleTak-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/Crusade-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/UltimateTicTacToe-v0": {
+      "source": "TextArena",
+      "category": "games",
+      "subcategory": "textarena",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Spatial/Empty-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Spatial/DoorKey-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Spatial/FourRooms2D-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Spatial/Unlock-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Spatial/MultiRoom-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Spatial/DynamicObstacles-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Spatial/LavaGap-v0": {
+      "source": "Minigrid",
+      "category": "spatial",
+      "subcategory": "2d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Binairo-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Thermometers-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Battleships-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Renzoku-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Futoshiki-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Hitori-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/StarBattle-v0": {
+      "source": "VGRP",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/CampsitePuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/CardColoringCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/CirculatingGrid-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/CoinSquareGame-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/EightDigitPuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/FaceRightWay-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/HitoriPuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/JugPuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/KloBlocks-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/LandformGenerationCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/SkyscraperPuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/SkyscraperSumPuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/SumTriangleArea-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/SumManhattanCurvedSurface-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GraMinimaGame-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GraphContainTreeCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GraphIsomorphism-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/HamiltonianPath-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/HamiltonianPathExistence-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/LongestPath-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MaximumAchromaticNumber-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MaximumClique-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MaximumIndependentSetGrid-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MaximumIndependentSetTree-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MaximumWeightMatching-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MinimumChromaticNumber-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MinimumDominatingSetGrid-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MonochromeBlockCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeCenter-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeAddOneEdgeDiameter-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeChangeOneEdgeDiameter-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeColoring-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeDistanceEqualTriadCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeEvenPartitioning-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/TreeTopologicalSequenceCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/AdditionTable-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/BinaryTreeLeafNumExpectation-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/FbiBinaryTree-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "logical",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MinimumDirectedSpanningTree-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MinimumSpanningTreeCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MinimumWeightedSpanningTree-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MixedGraphEulerianCircuit-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Numbrix-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/PipelineArrangement-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/MagicSquarePuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MatrixPermutationBothDiagonalOne-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MatrixPermutationMainDiagonalOne-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MatrixPooling-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MaxGridPathIntersection-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MatrixRmqCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "matrix",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/MoneyChargingGame-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/BinarioNoAdjacencyRequirement-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/ColoringCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/TwiddlePuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/NinePuzzle-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GridComponent-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GridBFS-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/GridParityConstruction-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GridLocalMinimumCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/GridTriangleCounting-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "grid",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/ConvexHull-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "spatial",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/SmallestCircle-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "spatial",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/LargestConvexPolygon-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "spatial",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/LargestRectangleAmongPoints-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "spatial",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/WeightedBinarytree-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "tree",
+      "reasoning_types": [
+        "mathematical",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/WarehouseConstruction-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/TetrisAttack-v0": {
+      "source": "RLVE",
+      "category": "puzzles",
+      "subcategory": "sliding",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/WhackAMole-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/StoneGame-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/StoneIntervalsGame-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/Patrol-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/VisibleLine-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "spatial",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/SkaRockGarden-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "geometry",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/SpyNetwork-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Hue-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Jewel2-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Minesweeper-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Sudoku-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "constraint",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/SpiderSolitaire-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Tangram-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Tents-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/WordSearch-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "word",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Perception/TransformResult-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/SymmetryFill-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/TransformResultPoly-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/SymmetryFillPoly-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/OddOneOut-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/OddOneOutPoly-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/SequenceCompletion-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/SequenceCompletionPoly-v0": {
+      "source": "Sphinx",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "pattern",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "simple_geometry"
+      }
+    },
+    "Perception/ChartToTable-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/GraphToAdjacency-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/TreeToTraversal-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/DAGToTopoOrder-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/GraphToMST-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "graph",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/FlowNetwork-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "logical",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/FunctionGraph-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/ContourPlot-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/PolarPlot-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/VectorField-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/ParametricCurve-v0": {
+      "source": "Perception",
+      "category": "perception",
+      "subcategory": "chart",
+      "reasoning_types": [
+        "mathematical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/Airstriker-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/GoldenAxe-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/StreetsOfRage2-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/MortalKombatII-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/Strider-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/CastleOfIllusion-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/CastlevaniaBloodlines-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/Columns-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/ThunderForceIII-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/SpaceHarrierII-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/AlteredBeast-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/DynamiteHeaddy-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Temporal/KidChameleon-v0": {
+      "source": "Retro",
+      "category": "temporal",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Games/Chess-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/ConnectFourMultiAgent-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/GinRummy-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/Go-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/LeducHoldem-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/TexasHoldem-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/TexasHoldemNoLimit-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "mathematical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Games/TicTacToe-v0": {
+      "source": "PettingZoo",
+      "category": "games",
+      "subcategory": "pettingzoo",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "player_count": "multi_player"
+      }
+    },
+    "Spatial/Hallway-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/Maze-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/MazeS2-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/MazeS3-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/MazeS3Fast-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/OneRoom-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/OneRoomS6-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/OneRoomS6Fast-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/PickupObjects-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/PutNext-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/CollectHealth-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/FourRooms3D-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/ThreeRooms-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/RoomObjects-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/TMaze-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/TMazeLeft-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/TMazeRight-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/YMaze-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/YMazeLeft-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/YMazeRight-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/Sidewalk-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/Sign-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Spatial/WallGap-v0": {
+      "source": "MiniWorld",
+      "category": "spatial",
+      "subcategory": "3d",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "visual_complexity": "3d_rendering"
+      }
+    },
+    "Puzzles/Snake-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Snake-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Pacman-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Pacman-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Tetris-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Tetris-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/SpaceInvaders-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/SpaceInvaders-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/LangtonAnt-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/LangtonAnt-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Lifegame-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/Lifegame-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Zuma-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "pattern",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/RhythmGame-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/PyramidChess-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/TicTacToe-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/UltraTicTacToe-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Freecell-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Klondike-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/ChessRanger-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Sokoban-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/StarBattle-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "logical",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/TuringMachine2d-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "logical",
+        "pattern"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Tsumego-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "strategic",
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Algorithmic/NewNimGame-v0": {
+      "source": "RLVE",
+      "category": "algorithmic",
+      "subcategory": "counting",
+      "reasoning_types": [
+        "mathematical",
+        "strategic"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Perception/3DReconstruction-QA-v0": {
+      "source": "GameRL",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Perception/Maze3D-QA-v0": {
+      "source": "GameRL",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Perception/RubiksCube-QA-v0": {
+      "source": "GameRL",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "spatial",
+        "logical"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Perception/BlockImage-v0": {
+      "source": "RLVE",
+      "category": "perception",
+      "subcategory": "pattern",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/MazeGameRL-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    },
+    "Puzzles/MazeGameRL-QA-v0": {
+      "source": "GameRL",
+      "category": "puzzles",
+      "subcategory": "interactive",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {
+        "interaction_mode": "single_turn",
+        "action_format": "open_ended"
+      }
+    },
+    "Puzzles/Maze-v0": {
+      "source": "ReasoningGym",
+      "category": "puzzles",
+      "subcategory": "search",
+      "reasoning_types": [
+        "spatial"
+      ],
+      "difficulty_factors": {},
+      "overrides": {}
+    }
+  }
+}

@@ -8,7 +8,7 @@ import unittest
 import stable_retro
 
 import gym_v
-from gym_v.envs.stable_retro import RetroGymVEnv
+from gym_v.envs.temporal.retro_env import RetroGymVEnv
 
 
 def rom_available(game: str) -> bool:
@@ -34,7 +34,7 @@ class TestRetroModuleImport(unittest.TestCase):
 
     def test_env_registered(self) -> None:
         """Test that Retro environments are registered in gym_v."""
-        self.assertIn("Retro/Airstriker-v0", gym_v.registry)
+        self.assertIn("Temporal/Airstriker-v0", gym_v.registry)
 
 
 @unittest.skipUnless(ROM_AVAILABLE, f"ROM not available for {TEST_GAME}")
@@ -165,7 +165,7 @@ class TestRetroIntegration(unittest.TestCase):
 
     def test_retro_env_via_make(self) -> None:
         """Test creating environment via gym_v.make."""
-        env = gym_v.make("Retro/Airstriker-v0")
+        env = gym_v.make("Temporal/Airstriker-v0")
 
         obs_dict, _ = env.reset(seed=42)
         self.assertIn("agent_0", obs_dict)

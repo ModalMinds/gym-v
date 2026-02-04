@@ -8,11 +8,9 @@ multi-agent dictionary interface for interactive web tasks.
 from __future__ import annotations
 
 import unittest
-from pathlib import Path
 
 import gym_v
 from gym_v.core import Observation
-
 
 # Representative sample of MiniWoB tasks to test
 # These cover different task types and complexities

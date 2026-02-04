@@ -1,7 +1,7 @@
 """Unified tests for all single-turn gym-v environments.
 
 This module consolidates tests for single-turn Q&A and puzzle environments across
-multiple benchmark suites: ReasoningGym, GameRL, Perception, VGRP, Sphinx, and RLVE.
+multiple categories: Algorithmic, Puzzles, Perception, Games, Spatial, and Temporal.
 
 All environments follow the multi-agent dictionary interface with max_episode_steps=1.
 Tests verify image generation, oracle answer validity, and reward grading for both
@@ -20,59 +20,137 @@ import gym_v
 from gym_v.core import Observation
 
 # Environment registries organized by benchmark suite
-REASONING_GYM_ENVS = {
-    "ReasoningGym/Arc1D-v0": "arc1_d",
-    "ReasoningGym/BinaryMatrix-v0": "binary_matrix",
-    "ReasoningGym/CircuitLogic-v0": "circuit_logic",
-    "ReasoningGym/GameOfLife-v0": "game_of_life",
-    "ReasoningGym/Kakurasu-v0": "kakurasu",
-    "ReasoningGym/KnightSwap-v0": "knight_swap",
-    "ReasoningGym/LargestIsland-v0": "largest_island",
-    "ReasoningGym/Maze-v0": "maze",
-    "ReasoningGym/MiniSudoku-v0": "mini_sudoku",
-    "ReasoningGym/NQueens-v0": "n_queens",
-    "ReasoningGym/RectangleCount-v0": "rectangle_count",
-    "ReasoningGym/RotateMatrix-v0": "rotate_matrix",
-    "ReasoningGym/RottenOranges-v0": "rotten_oranges",
-    "ReasoningGym/ShortestPath-v0": "shortest_path",
-    "ReasoningGym/SpiralMatrix-v0": "spiral_matrix",
-    "ReasoningGym/Sudoku-v0": "sudoku",
-    "ReasoningGym/Survo-v0": "survo",
-    "ReasoningGym/TowerOfHanoi-v0": "tower_of_hanoi",
-    "ReasoningGym/Tsumego-v0": "tsumego",
+
+# Environment IDs that were originally from RLVE (use negative rewards for wrong answers)
+RLVE_SOURCE_ENVS = {
+    "Algorithmic/AdditionTable-v0",
+    "Algorithmic/BinaryTreeLeafNumExpectation-v0",
+    "Algorithmic/CardColoringCounting-v0",
+    "Algorithmic/CirculatingGrid-v0",
+    "Algorithmic/CoinSquareGame-v0",
+    "Algorithmic/ColoringCounting-v0",
+    "Algorithmic/ConvexHull-v0",
+    "Algorithmic/FaceRightWay-v0",
+    "Algorithmic/FbiBinaryTree-v0",
+    "Algorithmic/GraMinimaGame-v0",
+    "Algorithmic/GraphContainTreeCounting-v0",
+    "Algorithmic/GridBFS-v0",
+    "Algorithmic/GridComponent-v0",
+    "Algorithmic/GridLocalMinimumCounting-v0",
+    "Algorithmic/GridTriangleCounting-v0",
+    "Algorithmic/HamiltonianPath-v0",
+    "Algorithmic/HamiltonianPathExistence-v0",
+    "Algorithmic/LandformGenerationCounting-v0",
+    "Algorithmic/LargestConvexPolygon-v0",
+    "Algorithmic/LargestRectangleAmongPoints-v0",
+    "Algorithmic/LongestPath-v0",
+    "Algorithmic/MatrixPermutationBothDiagonalOne-v0",
+    "Algorithmic/MatrixPermutationMainDiagonalOne-v0",
+    "Algorithmic/MatrixPooling-v0",
+    "Algorithmic/MatrixRmqCounting-v0",
+    "Algorithmic/MaxGridPathIntersection-v0",
+    "Algorithmic/MaximumAchromaticNumber-v0",
+    "Algorithmic/MaximumIndependentSetGrid-v0",
+    "Algorithmic/MaximumIndependentSetTree-v0",
+    "Algorithmic/MaximumWeightMatching-v0",
+    "Algorithmic/MinimumChromaticNumber-v0",
+    "Algorithmic/MinimumDirectedSpanningTree-v0",
+    "Algorithmic/MinimumDominatingSetGrid-v0",
+    "Algorithmic/MinimumSpanningTreeCounting-v0",
+    "Algorithmic/MinimumWeightedSpanningTree-v0",
+    "Algorithmic/MixedGraphEulerianCircuit-v0",
+    "Algorithmic/MoneyChargingGame-v0",
+    "Algorithmic/MonochromeBlockCounting-v0",
+    "Algorithmic/NewNimGame-v0",
+    "Algorithmic/Patrol-v0",
+    "Algorithmic/PipelineArrangement-v0",
+    "Algorithmic/SkaRockGarden-v0",
+    "Algorithmic/SmallestCircle-v0",
+    "Algorithmic/SpyNetwork-v0",
+    "Algorithmic/StoneGame-v0",
+    "Algorithmic/StoneIntervalsGame-v0",
+    "Algorithmic/SumManhattanCurvedSurface-v0",
+    "Algorithmic/SumTriangleArea-v0",
+    "Algorithmic/TreeAddOneEdgeDiameter-v0",
+    "Algorithmic/TreeCenter-v0",
+    "Algorithmic/TreeChangeOneEdgeDiameter-v0",
+    "Algorithmic/TreeColoring-v0",
+    "Algorithmic/TreeDistanceEqualTriadCounting-v0",
+    "Algorithmic/TreeEvenPartitioning-v0",
+    "Algorithmic/TreeTopologicalSequenceCounting-v0",
+    "Algorithmic/VisibleLine-v0",
+    "Algorithmic/WarehouseConstruction-v0",
+    "Algorithmic/WeightedBinarytree-v0",
+    "Algorithmic/WhackAMole-v0",
+    "Perception/BlockImage-v0",
+    "Puzzles/BinarioNoAdjacencyRequirement-v0",
+    "Puzzles/CampsitePuzzle-v0",
+    "Puzzles/EightDigitPuzzle-v0",
+    "Puzzles/GridParityConstruction-v0",
+    "Puzzles/HitoriPuzzle-v0",
+    "Puzzles/JugPuzzle-v0",
+    "Puzzles/KloBlocks-v0",
+    "Puzzles/MagicSquarePuzzle-v0",
+    "Puzzles/NinePuzzle-v0",
+    "Puzzles/Numbrix-v0",
+    "Puzzles/SkyscraperPuzzle-v0",
+    "Puzzles/SkyscraperSumPuzzle-v0",
+    "Puzzles/TetrisAttack-v0",
+    "Puzzles/TwiddlePuzzle-v0",
 }
 
-GAMERL_ENVS = {
-    "GameRL/3DReconstruction-QA-v0": "3_d_reconstruction_qa",
-    "GameRL/ChessRanger-QA-v0": "chess_ranger_qa",
-    "GameRL/Freecell-QA-v0": "freecell_qa",
-    "GameRL/Hue-QA-v0": "hue_qa",
-    "GameRL/Jewel2-QA-v0": "jewel2_qa",
-    "GameRL/Klondike-QA-v0": "klondike_qa",
-    "GameRL/LangtonAnt-QA-v0": "langton_ant_qa",
-    "GameRL/Lifegame-QA-v0": "lifegame_qa",
-    "GameRL/Maze-QA-v0": "maze_qa",
-    "GameRL/Maze3D-QA-v0": "maze3_d_qa",
-    "GameRL/Minecraft-QA-v0": "minecraft_qa",
-    "GameRL/Minesweeper-QA-v0": "minesweeper_qa",
-    "GameRL/Pacman-QA-v0": "pacman_qa",
-    "GameRL/PyramidChess-QA-v0": "pyramid_chess_qa",
-    "GameRL/RhythmGame-QA-v0": "rhythm_game_qa",
-    "GameRL/RubiksCube-QA-v0": "rubiks_cube_qa",
-    "GameRL/Snake-QA-v0": "snake_qa",
-    "GameRL/Sokoban-QA-v0": "sokoban_qa",
-    "GameRL/SpaceInvaders-QA-v0": "space_invaders_qa",
-    "GameRL/SpiderSolitaire-QA-v0": "spider_solitaire_qa",
-    "GameRL/StarBattle-QA-v0": "star_battle_qa",
-    "GameRL/Sudoku-QA-v0": "sudoku_qa",
-    "GameRL/Tangram-QA-v0": "tangram_qa",
-    "GameRL/Tents-QA-v0": "tents_qa",
-    "GameRL/Tetris-QA-v0": "tetris_qa",
-    "GameRL/TicTacToe-QA-v0": "tic_tac_toe_qa",
-    "GameRL/TuringMachine2d-QA-v0": "turing_machine2d_qa",
-    "GameRL/UltraTicTacToe-QA-v0": "ultra_tic_tac_toe_qa",
-    "GameRL/WordSearch-QA-v0": "word_search_qa",
-    "GameRL/Zuma-QA-v0": "zuma_qa",
+ALGORITHMIC_AND_PUZZLE_ENVS_FROM_RG = {
+    "Algorithmic/Arc1D-v0": "arc1_d",
+    "Algorithmic/BinaryMatrix-v0": "binary_matrix",
+    "Algorithmic/CircuitLogic-v0": "circuit_logic",
+    "Algorithmic/GameOfLife-v0": "game_of_life",
+    "Puzzles/Kakurasu-v0": "kakurasu",
+    "Puzzles/KnightSwap-v0": "knight_swap",
+    "Algorithmic/LargestIsland-v0": "largest_island",
+    "Puzzles/Maze-v0": "maze",
+    "Puzzles/MiniSudoku-v0": "mini_sudoku",
+    "Puzzles/NQueens-v0": "n_queens",
+    "Algorithmic/RectangleCount-v0": "rectangle_count",
+    "Puzzles/RotateMatrix-v0": "rotate_matrix",
+    "Algorithmic/RottenOranges-v0": "rotten_oranges",
+    "Algorithmic/ShortestPath-v0": "shortest_path",
+    "Algorithmic/SpiralMatrix-v0": "spiral_matrix",
+    "Puzzles/Sudoku-v0": "sudoku",
+    "Puzzles/Survo-v0": "survo",
+    "Puzzles/TowerOfHanoi-v0": "tower_of_hanoi",
+    "Puzzles/Tsumego-v0": "tsumego",
+}
+
+PUZZLE_AND_PERCEPTION_ENVS_FROM_GRL = {
+    "Perception/3DReconstruction-QA-v0": "3_d_reconstruction_qa",
+    "Puzzles/ChessRanger-QA-v0": "chess_ranger_qa",
+    "Puzzles/Freecell-QA-v0": "freecell_qa",
+    "Puzzles/Hue-QA-v0": "hue_qa",
+    "Puzzles/Jewel2-QA-v0": "jewel2_qa",
+    "Puzzles/Klondike-QA-v0": "klondike_qa",
+    "Puzzles/LangtonAnt-QA-v0": "langton_ant_qa",
+    "Puzzles/Lifegame-QA-v0": "lifegame_qa",
+    "Puzzles/MazeGameRL-QA-v0": "maze_qa",
+    "Perception/Maze3D-QA-v0": "maze3_d_qa",
+    "Puzzles/Minesweeper-QA-v0": "minesweeper_qa",
+    "Puzzles/Pacman-QA-v0": "pacman_qa",
+    "Puzzles/PyramidChess-QA-v0": "pyramid_chess_qa",
+    "Puzzles/RhythmGame-QA-v0": "rhythm_game_qa",
+    "Perception/RubiksCube-QA-v0": "rubiks_cube_qa",
+    "Puzzles/Snake-QA-v0": "snake_qa",
+    "Puzzles/Sokoban-QA-v0": "sokoban_qa",
+    "Puzzles/SpaceInvaders-QA-v0": "space_invaders_qa",
+    "Puzzles/SpiderSolitaire-QA-v0": "spider_solitaire_qa",
+    "Puzzles/StarBattle-QA-v0": "star_battle_qa",
+    "Puzzles/Sudoku-QA-v0": "sudoku_qa",
+    "Puzzles/Tangram-QA-v0": "tangram_qa",
+    "Puzzles/Tents-QA-v0": "tents_qa",
+    "Puzzles/Tetris-QA-v0": "tetris_qa",
+    "Puzzles/TicTacToe-QA-v0": "tic_tac_toe_qa",
+    "Puzzles/TuringMachine2d-QA-v0": "turing_machine2d_qa",
+    "Puzzles/UltraTicTacToe-QA-v0": "ultra_tic_tac_toe_qa",
+    "Puzzles/WordSearch-QA-v0": "word_search_qa",
+    "Puzzles/Zuma-QA-v0": "zuma_qa",
 }
 
 PERCEPTION_ENVS = {
@@ -89,199 +167,199 @@ PERCEPTION_ENVS = {
     "Perception/VectorField-v0": "vector_field",
 }
 
-VGRP_ENVS = {
-    "VGRP/Battleships-v0": "battleships",
-    "VGRP/Binairo-v0": "binairo",
-    "VGRP/Futoshiki-v0": "futoshiki",
-    "VGRP/Hitori-v0": "hitori",
-    "VGRP/Renzoku-v0": "renzoku",
-    "VGRP/StarBattle-v0": "star_battle",
-    "VGRP/Thermometers-v0": "thermometers",
+PUZZLE_ENVS_FROM_VGRP = {
+    "Puzzles/Battleships-v0": "battleships",
+    "Puzzles/Binairo-v0": "binairo",
+    "Puzzles/Futoshiki-v0": "futoshiki",
+    "Puzzles/Hitori-v0": "hitori",
+    "Puzzles/Renzoku-v0": "renzoku",
+    "Puzzles/StarBattle-v0": "star_battle",
+    "Puzzles/Thermometers-v0": "thermometers",
 }
 
-SPHINX_ENVS = {
-    "Sphinx/OddOneOut-v0": "odd_one_out",
-    "Sphinx/OddOneOutPoly-v0": "odd_one_out_poly",
-    "Sphinx/SequenceCompletion-v0": "sequence_completion",
-    "Sphinx/SequenceCompletionPoly-v0": "sequence_completion_poly",
-    "Sphinx/SymmetryFill-v0": "symmetry_fill",
-    "Sphinx/SymmetryFillPoly-v0": "symmetry_fill_poly",
-    "Sphinx/TransformResult-v0": "transform_result",
-    "Sphinx/TransformResultPoly-v0": "transform_result_poly",
+PERCEPTION_ENVS_FROM_SPHINX = {
+    "Perception/OddOneOut-v0": "odd_one_out",
+    "Perception/OddOneOutPoly-v0": "odd_one_out_poly",
+    "Perception/SequenceCompletion-v0": "sequence_completion",
+    "Perception/SequenceCompletionPoly-v0": "sequence_completion_poly",
+    "Perception/SymmetryFill-v0": "symmetry_fill",
+    "Perception/SymmetryFillPoly-v0": "symmetry_fill_poly",
+    "Perception/TransformResult-v0": "transform_result",
+    "Perception/TransformResultPoly-v0": "transform_result_poly",
 }
 
-RLVE_ENVS = {
-    "RLVE/AdditionTable-v0": "addition_table",
-    "RLVE/BinaryTreeLeafNumExpectation-v0": "binary_tree_leaf_num_expectation",
-    "RLVE/BinarioNoAdjacencyRequirement-v0": "binario_no_adjacency_requirement",
-    "RLVE/FbiBinaryTree-v0": "fbi_binary_tree",
-    "RLVE/BlockImage-v0": "block_image",
-    "RLVE/CampsitePuzzle-v0": "campsite_puzzle",
-    "RLVE/CardColoringCounting-v0": "card_coloring_counting",
-    "RLVE/CirculatingGrid-v0": "circulating_grid",
-    "RLVE/CoinSquareGame-v0": "coin_square_game",
-    "RLVE/ColoringCounting-v0": "coloring_counting",
-    "RLVE/ConvexHull-v0": "convex_hull",
-    "RLVE/EightDigitPuzzle-v0": "eight_digit_puzzle",
-    "RLVE/FaceRightWay-v0": "face_right_way",
-    "RLVE/GraMinimaGame-v0": "gra_minima_game",
-    "RLVE/GraphContainTreeCounting-v0": "graph_contain_tree_counting",
-    "RLVE/GridBFS-v0": "grid_bfs",
-    "RLVE/GridComponent-v0": "grid_component",
-    "RLVE/GridLocalMinimumCounting-v0": "grid_local_minimum_counting",
-    "RLVE/GridParityConstruction-v0": "grid_parity_construction",
-    "RLVE/GridTriangleCounting-v0": "grid_triangle_counting",
-    "RLVE/HamiltonianPath-v0": "hamiltonian_path",
-    "RLVE/HamiltonianPathExistence-v0": "hamiltonian_path_existence",
-    "RLVE/HitoriPuzzle-v0": "hitori_puzzle",
-    "RLVE/JugPuzzle-v0": "jug_puzzle",
-    "RLVE/KloBlocks-v0": "klo_blocks",
-    "RLVE/LandformGenerationCounting-v0": "landform_generation_counting",
-    "RLVE/LargestConvexPolygon-v0": "largest_convex_polygon",
-    "RLVE/LargestRectangleAmongPoints-v0": "largest_rectangle_among_points",
-    "RLVE/SkyscraperPuzzle-v0": "skyscraper_puzzle",
-    "RLVE/SkyscraperSumPuzzle-v0": "skyscraper_sum_puzzle",
-    "RLVE/SumTriangleArea-v0": "sum_triangle_area",
-    "RLVE/SumManhattanCurvedSurface-v0": "sum_manhattan_curved_surface",
-    "RLVE/LongestPath-v0": "longest_path",
-    "RLVE/MaximumAchromaticNumber-v0": "maximum_achromatic_number",
-    "RLVE/MaximumIndependentSetGrid-v0": "maximum_independent_set_grid",
-    "RLVE/MaximumIndependentSetTree-v0": "maximum_independent_set_tree",
-    "RLVE/MaximumWeightMatching-v0": "maximum_weight_matching",
-    "RLVE/MinimumChromaticNumber-v0": "minimum_chromatic_number",
-    "RLVE/MinimumDirectedSpanningTree-v0": "minimum_directed_spanning_tree",
-    "RLVE/MinimumDominatingSetGrid-v0": "minimum_dominating_set_grid",
-    "RLVE/MinimumSpanningTreeCounting-v0": "minimum_spanning_tree_counting",
-    "RLVE/MinimumWeightedSpanningTree-v0": "minimum_weighted_spanning_tree",
-    "RLVE/MixedGraphEulerianCircuit-v0": "mixed_graph_eulerian_circuit",
-    "RLVE/MonochromeBlockCounting-v0": "monochrome_block_counting",
-    "RLVE/NinePuzzle-v0": "nine_puzzle",
-    "RLVE/Numbrix-v0": "numbrix",
-    "RLVE/PipelineArrangement-v0": "pipeline_arrangement",
-    "RLVE/MagicSquarePuzzle-v0": "magic_square_puzzle",
-    "RLVE/MatrixPermutationBothDiagonalOne-v0": "matrix_permutation_both_diagonal_one",
-    "RLVE/MatrixPermutationMainDiagonalOne-v0": "matrix_permutation_main_diagonal_one",
-    "RLVE/MatrixPooling-v0": "matrix_pooling",
-    "RLVE/MatrixRmqCounting-v0": "matrix_rmq_counting",
-    "RLVE/MaxGridPathIntersection-v0": "max_grid_path_intersection",
-    "RLVE/MoneyChargingGame-v0": "money_charging_game",
-    "RLVE/SmallestCircle-v0": "smallest_circle",
-    "RLVE/TreeCenter-v0": "tree_center",
-    "RLVE/TreeAddOneEdgeDiameter-v0": "tree_add_one_edge_diameter",
-    "RLVE/TreeChangeOneEdgeDiameter-v0": "tree_change_one_edge_diameter",
-    "RLVE/TreeColoring-v0": "tree_coloring",
-    "RLVE/TreeDistanceEqualTriadCounting-v0": "tree_distance_equal_triad_counting",
-    "RLVE/TreeEvenPartitioning-v0": "tree_even_partitioning",
-    "RLVE/TreeTopologicalSequenceCounting-v0": "tree_topological_sequence_counting",
-    "RLVE/TetrisAttack-v0": "tetris_attack",
-    "RLVE/TwiddlePuzzle-v0": "twiddle_puzzle",
-    "RLVE/WarehouseConstruction-v0": "warehouse_construction",
-    "RLVE/WeightedBinarytree-v0": "weighted_binarytree",
-    "RLVE/WhackAMole-v0": "whack_a_mole",
-    "RLVE/NewNimGame-v0": "new_nim_game",
-    "RLVE/Patrol-v0": "patrol",
-    "RLVE/StoneGame-v0": "stone_game",
-    "RLVE/StoneIntervalsGame-v0": "stone_intervals_game",
-    "RLVE/VisibleLine-v0": "visible_line",
-    "RLVE/SkaRockGarden-v0": "ska_rock_garden",
-    "RLVE/SpyNetwork-v0": "spy_network",
+ALGORITHMIC_AND_PUZZLE_ENVS_FROM_RLVE = {
+    "Algorithmic/AdditionTable-v0": "addition_table",
+    "Algorithmic/BinaryTreeLeafNumExpectation-v0": "binary_tree_leaf_num_expectation",
+    "Puzzles/BinarioNoAdjacencyRequirement-v0": "binario_no_adjacency_requirement",
+    "Algorithmic/FbiBinaryTree-v0": "fbi_binary_tree",
+    "Perception/BlockImage-v0": "block_image",
+    "Puzzles/CampsitePuzzle-v0": "campsite_puzzle",
+    "Algorithmic/CardColoringCounting-v0": "card_coloring_counting",
+    "Algorithmic/CirculatingGrid-v0": "circulating_grid",
+    "Algorithmic/CoinSquareGame-v0": "coin_square_game",
+    "Algorithmic/ColoringCounting-v0": "coloring_counting",
+    "Algorithmic/ConvexHull-v0": "convex_hull",
+    "Puzzles/EightDigitPuzzle-v0": "eight_digit_puzzle",
+    "Algorithmic/FaceRightWay-v0": "face_right_way",
+    "Algorithmic/GraMinimaGame-v0": "gra_minima_game",
+    "Algorithmic/GraphContainTreeCounting-v0": "graph_contain_tree_counting",
+    "Algorithmic/GridBFS-v0": "grid_bfs",
+    "Algorithmic/GridComponent-v0": "grid_component",
+    "Algorithmic/GridLocalMinimumCounting-v0": "grid_local_minimum_counting",
+    "Puzzles/GridParityConstruction-v0": "grid_parity_construction",
+    "Algorithmic/GridTriangleCounting-v0": "grid_triangle_counting",
+    "Algorithmic/HamiltonianPath-v0": "hamiltonian_path",
+    "Algorithmic/HamiltonianPathExistence-v0": "hamiltonian_path_existence",
+    "Puzzles/HitoriPuzzle-v0": "hitori_puzzle",
+    "Puzzles/JugPuzzle-v0": "jug_puzzle",
+    "Puzzles/KloBlocks-v0": "klo_blocks",
+    "Algorithmic/LandformGenerationCounting-v0": "landform_generation_counting",
+    "Algorithmic/LargestConvexPolygon-v0": "largest_convex_polygon",
+    "Algorithmic/LargestRectangleAmongPoints-v0": "largest_rectangle_among_points",
+    "Puzzles/SkyscraperPuzzle-v0": "skyscraper_puzzle",
+    "Puzzles/SkyscraperSumPuzzle-v0": "skyscraper_sum_puzzle",
+    "Algorithmic/SumTriangleArea-v0": "sum_triangle_area",
+    "Algorithmic/SumManhattanCurvedSurface-v0": "sum_manhattan_curved_surface",
+    "Algorithmic/LongestPath-v0": "longest_path",
+    "Algorithmic/MaximumAchromaticNumber-v0": "maximum_achromatic_number",
+    "Algorithmic/MaximumIndependentSetGrid-v0": "maximum_independent_set_grid",
+    "Algorithmic/MaximumIndependentSetTree-v0": "maximum_independent_set_tree",
+    "Algorithmic/MaximumWeightMatching-v0": "maximum_weight_matching",
+    "Algorithmic/MinimumChromaticNumber-v0": "minimum_chromatic_number",
+    "Algorithmic/MinimumDirectedSpanningTree-v0": "minimum_directed_spanning_tree",
+    "Algorithmic/MinimumDominatingSetGrid-v0": "minimum_dominating_set_grid",
+    "Algorithmic/MinimumSpanningTreeCounting-v0": "minimum_spanning_tree_counting",
+    "Algorithmic/MinimumWeightedSpanningTree-v0": "minimum_weighted_spanning_tree",
+    "Algorithmic/MixedGraphEulerianCircuit-v0": "mixed_graph_eulerian_circuit",
+    "Algorithmic/MonochromeBlockCounting-v0": "monochrome_block_counting",
+    "Puzzles/NinePuzzle-v0": "nine_puzzle",
+    "Puzzles/Numbrix-v0": "numbrix",
+    "Algorithmic/PipelineArrangement-v0": "pipeline_arrangement",
+    "Puzzles/MagicSquarePuzzle-v0": "magic_square_puzzle",
+    "Algorithmic/MatrixPermutationBothDiagonalOne-v0": "matrix_permutation_both_diagonal_one",
+    "Algorithmic/MatrixPermutationMainDiagonalOne-v0": "matrix_permutation_main_diagonal_one",
+    "Algorithmic/MatrixPooling-v0": "matrix_pooling",
+    "Algorithmic/MatrixRmqCounting-v0": "matrix_rmq_counting",
+    "Algorithmic/MaxGridPathIntersection-v0": "max_grid_path_intersection",
+    "Algorithmic/MoneyChargingGame-v0": "money_charging_game",
+    "Algorithmic/SmallestCircle-v0": "smallest_circle",
+    "Algorithmic/TreeCenter-v0": "tree_center",
+    "Algorithmic/TreeAddOneEdgeDiameter-v0": "tree_add_one_edge_diameter",
+    "Algorithmic/TreeChangeOneEdgeDiameter-v0": "tree_change_one_edge_diameter",
+    "Algorithmic/TreeColoring-v0": "tree_coloring",
+    "Algorithmic/TreeDistanceEqualTriadCounting-v0": "tree_distance_equal_triad_counting",
+    "Algorithmic/TreeEvenPartitioning-v0": "tree_even_partitioning",
+    "Algorithmic/TreeTopologicalSequenceCounting-v0": "tree_topological_sequence_counting",
+    "Puzzles/TetrisAttack-v0": "tetris_attack",
+    "Puzzles/TwiddlePuzzle-v0": "twiddle_puzzle",
+    "Algorithmic/WarehouseConstruction-v0": "warehouse_construction",
+    "Algorithmic/WeightedBinarytree-v0": "weighted_binarytree",
+    "Algorithmic/WhackAMole-v0": "whack_a_mole",
+    "Algorithmic/NewNimGame-v0": "new_nim_game",
+    "Algorithmic/Patrol-v0": "patrol",
+    "Algorithmic/StoneGame-v0": "stone_game",
+    "Algorithmic/StoneIntervalsGame-v0": "stone_intervals_game",
+    "Algorithmic/VisibleLine-v0": "visible_line",
+    "Algorithmic/SkaRockGarden-v0": "ska_rock_garden",
+    "Algorithmic/SpyNetwork-v0": "spy_network",
 }
 
 # Environments that use partial credit scoring (from reasoning-gym library)
 # These environments give partial scores based on correctness ratio, not strict 0/1
 PARTIAL_CREDIT_ENVS = {
     # Grid-based environments with cell-by-cell scoring
-    "ReasoningGym/MiniSudoku-v0": {
+    "Puzzles/MiniSudoku-v0": {
         "reason": "4x4 grid, scores by correct cells / 16",
         "max_wrong_reward": 0.99,  # Allow up to 99% partial credit
     },
-    "ReasoningGym/Sudoku-v0": {
+    "Puzzles/Sudoku-v0": {
         "reason": "9x9 grid, scores by correct cells / 81 with constraint penalties",
         "max_wrong_reward": 0.99,
     },
     # Substring matching environments
-    "ReasoningGym/RotateMatrix-v0": {
+    "Puzzles/RotateMatrix-v0": {
         "reason": "Substring matching: len(correct) / len(answer)",
         "max_wrong_reward": 0.99,
     },
     # Format-based partial credit
-    "ReasoningGym/Tsumego-v0": {
+    "Puzzles/Tsumego-v0": {
         "reason": "Go coordinates: 0.05 for valid format, 0.01 otherwise",
         "max_wrong_reward": 0.1,  # Only allow small partial credit for format
     },
     # Environments that accept multiple valid solutions
-    "VGRP/StarBattle-v0": {
+    "Puzzles/StarBattle-v0": {
         "reason": "Accepts any solution satisfying constraints; invalid chars normalize to 'e'",
         "max_wrong_reward": 1.0,  # Allow full credit for alternative valid solutions
         "allow_alternative_solutions": True,
     },
-    "VGRP/Thermometers-v0": {
+    "Puzzles/Thermometers-v0": {
         "reason": "Accepts any solution satisfying constraints; invalid chars normalize to 'e'",
         "max_wrong_reward": 1.0,  # Allow full credit for alternative valid solutions
         "allow_alternative_solutions": True,
     },
     # RLVE puzzle with power-based scoring
-    "RLVE/TwiddlePuzzle-v0": {
+    "Puzzles/TwiddlePuzzle-v0": {
         "reason": "Grid transformation puzzle: scores by (matching_cells / total_cells)^5",
         "max_wrong_reward": 0.99,  # Allow up to 99% partial credit
     },
     # RLVE optimization problems with multiple valid solutions
-    "RLVE/CirculatingGrid-v0": {
+    "Algorithmic/CirculatingGrid-v0": {
         "reason": "Optimization puzzle: minimizes cell changes to create circulation, scores by (gold/answer)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/MinimumDominatingSetGrid-v0": {
+    "Algorithmic/MinimumDominatingSetGrid-v0": {
         "reason": "Optimization puzzle: minimizes total cost of dominating set, scores by (gold/answer)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/LargestConvexPolygon-v0": {
+    "Algorithmic/LargestConvexPolygon-v0": {
         "reason": "Optimization puzzle: maximizes convex polygon size, scores by (answer/gold)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/LargestRectangleAmongPoints-v0": {
+    "Algorithmic/LargestRectangleAmongPoints-v0": {
         "reason": "Optimization puzzle: maximizes rectangle area, scores by (answer/gold)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/MaximumIndependentSetTree-v0": {
+    "Algorithmic/MaximumIndependentSetTree-v0": {
         "reason": "Optimization puzzle: maximizes total weight of independent set in tree, scores by (answer/gold)^3",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/MaximumWeightMatching-v0": {
+    "Algorithmic/MaximumWeightMatching-v0": {
         "reason": "Optimization puzzle: maximizes total weight of matching, scores by (answer/gold)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/MinimumWeightedSpanningTree-v0": {
+    "Algorithmic/MinimumWeightedSpanningTree-v0": {
         "reason": "Optimization puzzle: minimizes weighted depth of spanning tree, scores by (gold/answer)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/TreeAddOneEdgeDiameter-v0": {
+    "Algorithmic/TreeAddOneEdgeDiameter-v0": {
         "reason": "Optimization puzzle: minimizes tree diameter by adding edge, scores by (gold/answer)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/WarehouseConstruction-v0": {
+    "Algorithmic/WarehouseConstruction-v0": {
         "reason": "Optimization puzzle: minimizes warehouse + transport costs, scores by (gold/answer)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/WeightedBinarytree-v0": {
+    "Algorithmic/WeightedBinarytree-v0": {
         "reason": "Optimization puzzle: maximizes binary tree score, scores by (answer/gold)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/TetrisAttack-v0": {
+    "Puzzles/TetrisAttack-v0": {
         "reason": "Optimization puzzle: minimizes swaps to clear array, scores by (gold/answer)^5",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
     },
-    "RLVE/SpyNetwork-v0": {
+    "Algorithmic/SpyNetwork-v0": {
         "reason": "Optimization puzzle: minimizes vertex cover cost in directed graph, scores by (gold/answer)^3",
         "max_wrong_reward": 1.0,  # Allow full credit for any valid optimal solution
         "allow_alternative_solutions": True,
@@ -469,7 +547,9 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         self.assertIsInstance(reward_dict[agent_id], float)
 
         # For optimization environments with alternative solutions, skip exact reward check
-        if env_id in PARTIAL_CREDIT_ENVS and PARTIAL_CREDIT_ENVS[env_id].get("allow_alternative_solutions", False):
+        if env_id in PARTIAL_CREDIT_ENVS and PARTIAL_CREDIT_ENVS[env_id].get(
+            "allow_alternative_solutions", False
+        ):
             # Just verify reward is positive for valid solutions
             self.assertGreater(
                 reward_dict[agent_id],
@@ -493,7 +573,7 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         self.assertIsInstance(reward_empty[agent_id], float)
 
         # RLVE environments return negative rewards for wrong answers
-        if "RLVE" in env_id:
+        if env_id in RLVE_SOURCE_ENVS:
             self.assertLess(
                 reward_empty[agent_id],
                 0.0,
@@ -519,7 +599,7 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         self.assertIsInstance(reward_perturbed[agent_id], float)
 
         # Check reward based on environment type
-        if "RLVE" in env_id:
+        if env_id in RLVE_SOURCE_ENVS:
             # RLVE environments return negative rewards for wrong answers
             self.assertLess(
                 reward_perturbed[agent_id],
@@ -580,7 +660,9 @@ class TestSingleTurnEnvironments(unittest.TestCase):
 
             # Verify correct answer gives reward 1.0 (or positive for optimization envs)
             _, reward_test_dict, _, _, _ = env.step({agent_id: oracle_test})
-            if env_id in PARTIAL_CREDIT_ENVS and PARTIAL_CREDIT_ENVS[env_id].get("allow_alternative_solutions", False):
+            if env_id in PARTIAL_CREDIT_ENVS and PARTIAL_CREDIT_ENVS[env_id].get(
+                "allow_alternative_solutions", False
+            ):
                 self.assertGreater(
                     reward_test_dict[agent_id],
                     0.0,
@@ -621,12 +703,12 @@ def _make_test_method(env_id: str, env_name: str):
 
 # Dynamically generate test methods for all environments
 ALL_ENVS = {
-    **REASONING_GYM_ENVS,
-    **GAMERL_ENVS,
+    **ALGORITHMIC_AND_PUZZLE_ENVS_FROM_RG,
+    **PUZZLE_AND_PERCEPTION_ENVS_FROM_GRL,
     **PERCEPTION_ENVS,
-    **VGRP_ENVS,
-    **SPHINX_ENVS,
-    **RLVE_ENVS,
+    **PUZZLE_ENVS_FROM_VGRP,
+    **PERCEPTION_ENVS_FROM_SPHINX,
+    **ALGORITHMIC_AND_PUZZLE_ENVS_FROM_RLVE,
 }
 
 for _env_id, _env_name in ALL_ENVS.items():
