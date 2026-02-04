@@ -5,10 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 import unittest
 
-import stable_retro
+import pytest
 
-import gym_v
-from gym_v.envs.temporal.retro_env import RetroGymVEnv
+stable_retro = pytest.importorskip("stable_retro")
+
+import gym_v  # noqa: E402
+from gym_v.envs.temporal.retro_env import RetroGymVEnv  # noqa: E402
 
 
 def rom_available(game: str) -> bool:

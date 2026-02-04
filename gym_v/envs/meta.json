@@ -799,17 +799,6 @@
       "difficulty_factors": {},
       "overrides": {}
     },
-    "Algorithmic/SumManhattanCurvedSurface-v0": {
-      "source": "RLVE",
-      "category": "algorithmic",
-      "subcategory": "geometry",
-      "reasoning_types": [
-        "mathematical",
-        "spatial"
-      ],
-      "difficulty_factors": {},
-      "overrides": {}
-    },
     "Algorithmic/GraMinimaGame-v0": {
       "source": "RLVE",
       "category": "algorithmic",
@@ -1180,16 +1169,6 @@
       "reasoning_types": [
         "spatial",
         "logical"
-      ],
-      "difficulty_factors": {},
-      "overrides": {}
-    },
-    "Algorithmic/MatrixRmqCounting-v0": {
-      "source": "RLVE",
-      "category": "algorithmic",
-      "subcategory": "matrix",
-      "reasoning_types": [
-        "mathematical"
       ],
       "difficulty_factors": {},
       "overrides": {}
@@ -2637,16 +2616,6 @@
         "interaction_mode": "single_turn",
         "action_format": "open_ended"
       }
-    },
-    "Perception/BlockImage-v0": {
-      "source": "RLVE",
-      "category": "perception",
-      "subcategory": "pattern",
-      "reasoning_types": [
-        "spatial"
-      ],
-      "difficulty_factors": {},
-      "overrides": {}
     },
     "Puzzles/MazeGameRL-v0": {
       "source": "GameRL",

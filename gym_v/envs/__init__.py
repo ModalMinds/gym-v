@@ -377,18 +377,6 @@ register(
     ),
 )
 
-register(
-    id="Algorithmic/MatrixRmqCounting-v0",
-    entry_point="gym_v.envs.algorithmic.matrix.matrix_rmq_counting:MatrixRmqCountingEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        H_W_range=2,
-        max_MOD=1000000,
-        cell_px=48,
-        padding=24,
-        num_players=1,
-    ),
-)
 
 register(
     id="Algorithmic/MaxGridPathIntersection-v0",
@@ -743,17 +731,6 @@ register(
     ),
 )
 
-register(
-    id="Algorithmic/SumManhattanCurvedSurface-v0",
-    entry_point="gym_v.envs.algorithmic.geometry.sum_manhattan_curved_surface:SumManhattanCurvedSurfaceEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_a_b=100,
-        cell_px=80,
-        padding=32,
-        num_players=1,
-    ),
-)
 
 register(
     id="Algorithmic/SumTriangleArea-v0",
@@ -2206,18 +2183,6 @@ register(
     ),
 )
 
-register(
-    id="Perception/BlockImage-v0",
-    entry_point="gym_v.envs.perception.pattern.block_image:BlockImageEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_m_n=4,
-        max_height=5,
-        cell_px=48,
-        padding=32,
-        num_players=1,
-    ),
-)
 
 register(
     id="Perception/ChartToTable-v0",
