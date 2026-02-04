@@ -121,6 +121,8 @@ class HitoriPuzzleFactory(PuzzleFactory):
 
 
 class HitoriEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical
     """Hitori puzzle using VGRP-Bench's factory.
 
     Shade some cells so that:

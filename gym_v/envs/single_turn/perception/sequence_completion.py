@@ -264,6 +264,9 @@ class SphinxSequenceCompletionBaseEnv(Env):
 
 
 class SequenceCompletionEnv(SphinxSequenceCompletionBaseEnv):
+    # Meta: source=Sphinx, category=perception, subcategory=pattern
+    # Reasoning: pattern, logical
+    # Overrides: visual_complexity=simple_geometry
     """Sequence Completion task with colored grid patterns.
 
     Args:
@@ -321,6 +324,9 @@ class SequenceCompletionEnv(SphinxSequenceCompletionBaseEnv):
 
 
 class SequenceCompletionPolyEnv(SphinxSequenceCompletionBaseEnv):
+    # Meta: source=Sphinx, category=perception, subcategory=pattern
+    # Reasoning: pattern, logical
+    # Overrides: visual_complexity=simple_geometry
     """Sequence Completion task with polygon shapes.
 
     Args:

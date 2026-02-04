@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class SpiralMatrixEnv(Env):
+    # Meta: source=ReasoningGym, category=algorithmic, subcategory=matrix
+    # Reasoning: pattern, spatial
     """Spiral Matrix puzzle using reasoning-gym's dataset.
 
     The player outputs elements in spiral order starting from top-left.

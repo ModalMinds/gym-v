@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class GridParityConstructionEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=search
+    # Reasoning: logical, mathematical
     """RLVE Grid Parity Construction as a single-turn environment.
 
     The goal is to construct a binary matrix (0s and 1s) such that when

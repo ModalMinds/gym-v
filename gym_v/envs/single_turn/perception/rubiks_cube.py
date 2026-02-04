@@ -17,6 +17,9 @@ logger = get_logger()
 
 
 class RubiksCubeQAEnv(Env):
+    # Meta: source=GameRL, category=perception, subcategory=pattern
+    # Reasoning: spatial, logical
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Rubik's Cube QA environment.
 
     A 3x3x3 Rubik's Cube puzzle with 6 faces that can be rotated.

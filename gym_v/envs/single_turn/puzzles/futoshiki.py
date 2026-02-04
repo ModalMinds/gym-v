@@ -95,6 +95,8 @@ class FutoshikiPuzzleFactory(PuzzleFactory):
 
 
 class FutoshikiEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical, mathematical
     """Futoshiki puzzle using VGRP-Bench's factory.
 
     Fill the grid with numbers 1-N.

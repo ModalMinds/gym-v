@@ -13,6 +13,8 @@ from gym_v import Env, Observation
 
 
 class GridBFSEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=grid
+    # Reasoning: spatial, logical
     """RLVE Grid BFS as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class LinesOfActionEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: strategic, spatial
+    # Overrides: player_count=multi_player
     """
     Lines of Action game using TextArena's LinesOfAction environment with visual rendering.
 

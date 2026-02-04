@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class TowerOfHanoiEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=sliding
+    # Reasoning: logical
     """Tower of Hanoi puzzle using reasoning-gym's dataset.
 
     The player must move all disks from the start peg to the target peg,

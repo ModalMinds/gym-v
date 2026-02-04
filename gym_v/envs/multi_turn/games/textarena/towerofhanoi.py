@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class TowerOfHanoiEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: logical
+    # Overrides: interaction_mode=multi_turn
     """Tower of Hanoi mathematical puzzle game using TextArena's TowerOfHanoi environment.
 
     The player moves disks between three towers (A, B, C) to transfer all disks

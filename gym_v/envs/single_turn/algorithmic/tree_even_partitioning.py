@@ -17,6 +17,8 @@ logger = get_logger()
 
 
 class TreeEvenPartitioningEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=tree
+    # Reasoning: mathematical, logical
     """RLVE Tree Even Partitioning as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

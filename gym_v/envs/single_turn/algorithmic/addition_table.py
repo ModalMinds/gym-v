@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class AdditionTableEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=matrix
+    # Reasoning: mathematical
     """RLVE Addition Table puzzle as a single-turn environment.
 
     This environment challenges the agent to find the correct base N and digit

@@ -50,6 +50,9 @@ class Card:
 
 
 class FreecellQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: logical
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """FreeCell QA environment.
 
     A solitaire card game with cascade piles, free cells, and foundation piles.

@@ -15,6 +15,9 @@ logger = get_logger()
 
 
 class WordleEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: logical
+    # Overrides: interaction_mode=multi_turn
     """Crosswords puzzle game using TextArena's Crosswords environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

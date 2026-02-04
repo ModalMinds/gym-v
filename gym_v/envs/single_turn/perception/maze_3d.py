@@ -57,6 +57,9 @@ class SequencePoint:
 
 
 class MazeQAEnv(Env):
+    # Meta: source=GameRL, category=perception, subcategory=pattern
+    # Reasoning: spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """3D Maze game Q&A environment.
 
     A 3D maze where the player must navigate from start to goal by walking on cubes

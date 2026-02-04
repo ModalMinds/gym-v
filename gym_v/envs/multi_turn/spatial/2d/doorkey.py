@@ -14,6 +14,8 @@ logger = get_logger()
 
 
 class DoorKeyEnv(Env):
+    # Meta: source=Minigrid, category=spatial, subcategory=2d
+    # Reasoning: spatial, logical
     """DoorKey environment using Minigrid.
 
     The agent must pick up a key and open a door to reach the goal.

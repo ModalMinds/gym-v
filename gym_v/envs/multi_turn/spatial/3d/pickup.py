@@ -6,6 +6,9 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class PickupObjectsEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate and pick up boxes of the target color.
 
     The agent must navigate through the environment to locate and collect

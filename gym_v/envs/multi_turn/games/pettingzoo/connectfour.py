@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class ConnectFourMultiAgentEnv(Env):
+    # Meta: source=PettingZoo, category=games, subcategory=pettingzoo
+    # Reasoning: strategic, spatial
+    # Overrides: player_count=multi_player
     """
     Connect Four game using PettingZoo's connect_four environment.
 

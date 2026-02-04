@@ -17,6 +17,8 @@ logger = get_logger()
 
 
 class TreeDistanceEqualTriadCountingEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=tree
+    # Reasoning: mathematical, logical
     """RLVE Tree Distance Equal Triad Counting as a single-turn visual environment.
 
     Given a tree with N vertices, count the number of triads (three-vertex sets

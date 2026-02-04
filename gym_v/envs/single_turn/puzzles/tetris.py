@@ -47,6 +47,9 @@ GAME_RULES = dedent("""
 
 
 class TetrisQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Tetris Q&A environment.
 
     Single-turn Q&A environment based on the original Game-RL Tetris game.

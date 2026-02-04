@@ -6,6 +6,9 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class HallwayEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate to the red box at the end of a hallway.
 
     The agent starts in a long hallway and must navigate forward to reach

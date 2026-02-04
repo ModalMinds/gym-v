@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class MaximumAchromaticNumberEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=graph
+    # Reasoning: mathematical, logical
     """RLVE Maximum Achromatic Number as a single-turn visual environment.
 
     The achromatic number is the maximum number of colors in a complete coloring,

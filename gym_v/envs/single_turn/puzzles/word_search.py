@@ -29,6 +29,9 @@ GAME_RULES = dedent("""
 
 
 class WordSearchQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=word
+    # Reasoning: pattern, spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Word Search QA environment (single-turn question answering).
 
     Generates questions about word search puzzles.

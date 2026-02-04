@@ -15,6 +15,9 @@ logger = get_logger()
 
 
 class RushHourEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: spatial, logical
+    # Overrides: interaction_mode=multi_turn
     """RushHour sliding block puzzle game using TextArena's RushHour environment.
 
     The player slides vehicles on a 6x6 grid to clear a path for the red car (X)

@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class StarBattleQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: logical, spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Star Battle QA environment.
 
     A logic puzzle where you must place stars in a grid following rules:

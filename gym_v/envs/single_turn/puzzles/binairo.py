@@ -121,6 +121,8 @@ class BinairoPuzzleFactory(PuzzleFactory):
 
 
 class BinairoEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical, pattern
     """Binairo puzzle using VGRP-Bench's Binairo puzzle generator.
 
     Fill the grid with white (w) and black (b) circles following the rules:

@@ -6,6 +6,9 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class MazeEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate through a maze to reach the goal.
 
     The agent must explore a procedurally generated maze and find the goal
@@ -34,6 +37,9 @@ class MazeEnv(MiniWorldBaseEnv):
 
 
 class MazeS2Env(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate through a 2x2 maze to reach the goal.
 
     A smaller 2x2 variant of the maze environment. The compact size makes
@@ -61,6 +67,9 @@ class MazeS2Env(MiniWorldBaseEnv):
 
 
 class MazeS3Env(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate through a 3x3 maze to reach the goal.
 
     A medium-sized 3x3 variant of the maze environment. The increased
@@ -88,6 +97,9 @@ class MazeS3Env(MiniWorldBaseEnv):
 
 
 class MazeS3FastEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate through a 3x3 maze with faster movement.
 
     A 3x3 maze variant with increased movement speed. The faster pace

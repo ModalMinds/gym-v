@@ -320,6 +320,9 @@ In **circular spider solitaire**, a King can be placed on an Ace, allowing for e
 
 
 class SpiderSolitaireQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=pattern
+    # Reasoning: logical
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Spider Solitaire QA Environment.
 
     A single-turn QA environment for Spider Solitaire with 7 question types.

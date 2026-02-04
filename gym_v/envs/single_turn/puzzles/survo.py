@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class SurvoEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=constraint
+    # Reasoning: logical, mathematical
     """Survo puzzle using reasoning-gym's Survo dataset.
 
     In Survo, the last element of each row and column equals the sum of the

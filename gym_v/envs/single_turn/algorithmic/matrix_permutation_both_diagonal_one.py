@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class MatrixPermutationBothDiagonalOneEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=matrix
+    # Reasoning: logical
     """RLVE matrix permutation with both diagonals constraint as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

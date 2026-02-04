@@ -585,6 +585,9 @@ def _render_klondike_fallback(game: KlondikeGame) -> Image.Image:
 
 
 class KlondikeQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: logical
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Klondike Solitaire QA environment.
 
     Question types:

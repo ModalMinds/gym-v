@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class FbiBinaryTreeEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=tree
+    # Reasoning: logical, pattern
     """RLVE FBI Binary Tree as a single-turn environment.
 
     Problem: Given a binary string of length 2^N, construct an FBI tree where:

@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class TentsQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=search
+    # Reasoning: logical, spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Tents puzzle QA environment.
 
     A logic puzzle where you place tents adjacent to trees following rules:

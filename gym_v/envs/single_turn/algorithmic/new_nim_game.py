@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class NewNimGameEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: mathematical, strategic
     """RLVE New Nim Game as a single-turn environment.
 
     A strategic Nim-like game with modified rules:

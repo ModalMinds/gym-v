@@ -21,6 +21,8 @@ logger = get_logger()
 
 
 class LargestConvexPolygonEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
+    # Reasoning: spatial, mathematical
     """RLVE Largest Convex Polygon as a single-turn environment.
 
     Find the maximum number of points from a 2D point set that can form

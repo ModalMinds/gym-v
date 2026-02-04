@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class TicTacToeEnv(Env):
+    # Meta: source=PettingZoo, category=games, subcategory=pettingzoo
+    # Reasoning: strategic, spatial
+    # Overrides: player_count=multi_player
     """
     Tic Tac Toe game using PettingZoo's tictactoe environment.
 

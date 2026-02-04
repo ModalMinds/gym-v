@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class RhythmGameQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: pattern
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Rhythm Game QA environment.
 
     A rhythm game where blocks fall from top to bottom at 1 cell/second.

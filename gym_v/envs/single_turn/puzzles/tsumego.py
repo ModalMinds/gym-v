@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class TsumegoEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=interactive
+    # Reasoning: strategic, spatial
     """Tsumego (Go problem) using reasoning-gym's Tsumego dataset.
 
     The player must find the key move to capture opponent's stones.

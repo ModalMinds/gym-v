@@ -17,6 +17,9 @@ logger = get_logger()
 
 
 class PegJumpEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: spatial, logical
+    # Overrides: interaction_mode=multi_turn
     """Peg Jump solitaire puzzle game using TextArena's PegJump environment.
 
     The player jumps pegs over adjacent pegs on a triangular board to remove them.

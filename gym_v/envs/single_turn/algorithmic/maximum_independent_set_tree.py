@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class MaximumIndependentSetTreeEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=graph
+    # Reasoning: logical
     """RLVE Maximum Independent Set Tree as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

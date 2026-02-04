@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class GoEnv(Env):
+    # Meta: source=PettingZoo, category=games, subcategory=pettingzoo
+    # Reasoning: strategic, spatial
+    # Overrides: player_count=multi_player
     """
     Go game using PettingZoo's go environment.
 

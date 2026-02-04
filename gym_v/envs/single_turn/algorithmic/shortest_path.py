@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class ShortestPathEnv(Env):
+    # Meta: source=ReasoningGym, category=algorithmic, subcategory=graph
+    # Reasoning: spatial
     """Shortest Path puzzle using reasoning-gym's dataset.
 
     The player finds the shortest path from start to destination in a grid.

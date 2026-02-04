@@ -6,6 +6,9 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class SignEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Read a sign and navigate to the indicated location.
 
     The agent must read text displayed on a sign that indicates where the

@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class CirculatingGridEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=grid
+    # Reasoning: spatial, logical
     """RLVE Circulating Grid as a single-turn environment.
 
     Source: https://www.luogu.com.cn/problem/P3965

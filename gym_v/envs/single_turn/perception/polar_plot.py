@@ -22,6 +22,8 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class PolarPlotEnv(Env):
+    # Meta: source=Perception, category=perception, subcategory=chart
+    # Reasoning: mathematical, spatial
     """Polar Plot perception environment.
 
     The agent must perceive a polar plot r = f(theta) and

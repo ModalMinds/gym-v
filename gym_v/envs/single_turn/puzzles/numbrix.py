@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class NumbrixEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=search
+    # Reasoning: logical, spatial
     """RLVE Numbrix puzzle as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

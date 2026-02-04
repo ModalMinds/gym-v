@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class MazeEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=search
+    # Reasoning: spatial
     """Maze pathfinding puzzle using reasoning-gym's Maze dataset.
 
     The player navigates from start to goal through a maze grid.

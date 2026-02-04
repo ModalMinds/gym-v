@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class KloBlocksEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=pattern
+    # Reasoning: spatial, logical
     """RLVE Klo Blocks as a single-turn environment.
 
     Source: https://www.luogu.com.cn/problem/P3503

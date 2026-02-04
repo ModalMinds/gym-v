@@ -14,6 +14,8 @@ logger = get_logger()
 
 
 class DynamicObstaclesEnv(Env):
+    # Meta: source=Minigrid, category=spatial, subcategory=2d
+    # Reasoning: spatial
     """Dynamic Obstacles environment using Minigrid.
 
     The agent must navigate to the goal while avoiding moving obstacles.

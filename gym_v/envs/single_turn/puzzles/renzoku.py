@@ -90,6 +90,8 @@ class RenzokuPuzzleFactory(PuzzleFactory):
 
 
 class RenzokuEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical, mathematical
     """Renzoku puzzle using VGRP-Bench's factory.
 
     Fill the grid with numbers 1-N (like Sudoku).

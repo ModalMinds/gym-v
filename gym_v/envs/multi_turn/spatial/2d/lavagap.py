@@ -14,6 +14,8 @@ logger = get_logger()
 
 
 class LavaGapEnv(Env):
+    # Meta: source=Minigrid, category=spatial, subcategory=2d
+    # Reasoning: spatial
     """LavaGap environment using Minigrid.
 
     The agent must cross a gap of lava to reach the goal. Touching lava ends the episode.

@@ -6,6 +6,9 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class OneRoomEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a single room.
 
     The agent starts in a single room and must navigate to reach the goal
@@ -33,6 +36,9 @@ class OneRoomEnv(MiniWorldBaseEnv):
 
 
 class OneRoomS6Env(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a 6x6 room.
 
     A larger 6x6 variant of the single room environment. The increased
@@ -60,6 +66,9 @@ class OneRoomS6Env(MiniWorldBaseEnv):
 
 
 class OneRoomS6FastEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a 6x6 room with faster movement.
 
     A 6x6 room variant with increased movement speed. The faster pace

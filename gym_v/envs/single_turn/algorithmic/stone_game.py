@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class StoneGameEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: mathematical, strategic
     """RLVE Stone Game as a single-turn environment.
 
     Stan and Ollie play a game with heaps of stones. Players take turns splitting

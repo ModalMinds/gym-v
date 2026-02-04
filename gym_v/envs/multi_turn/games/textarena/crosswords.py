@@ -15,6 +15,9 @@ logger = get_logger()
 
 
 class CrosswordsEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: logical
+    # Overrides: interaction_mode=multi_turn
     """Crosswords puzzle game using TextArena's Crosswords environment.
 
     The player fills in letters to complete the crossword puzzle.

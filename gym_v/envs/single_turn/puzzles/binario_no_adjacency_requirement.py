@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class BinarioNoAdjacencyRequirementEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=constraint
+    # Reasoning: logical, pattern
     """RLVE Binario (No Adjacency Requirement) puzzle as a single-turn environment.
 
     This is a simplified version of Binario that only requires:

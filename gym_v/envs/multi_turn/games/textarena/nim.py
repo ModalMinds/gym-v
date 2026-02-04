@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class NimEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: mathematical, strategic
+    # Overrides: player_count=multi_player
     """
     Nim game using TextArena's Nim environment with visual rendering.
 

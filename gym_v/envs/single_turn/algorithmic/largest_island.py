@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class LargestIslandEnv(Env):
+    # Meta: source=ReasoningGym, category=algorithmic, subcategory=grid
+    # Reasoning: spatial, logical
     """Largest Island puzzle using reasoning-gym's dataset.
 
     The player finds the maximum area of an island in a binary grid.

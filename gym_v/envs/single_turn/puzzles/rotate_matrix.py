@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class RotateMatrixEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=sliding
+    # Reasoning: spatial, pattern
     """Rotate Matrix puzzle using reasoning-gym's dataset.
 
     The player rotates a matrix by specified degrees clockwise.

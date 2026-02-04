@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class SimpleTakEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: strategic, spatial
+    # Overrides: player_count=multi_player
     """
     SimpleTak game using TextArena's SimpleTak environment with visual rendering.
 

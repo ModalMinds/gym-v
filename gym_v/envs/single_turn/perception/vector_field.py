@@ -22,6 +22,8 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class VectorFieldEnv(Env):
+    # Meta: source=Perception, category=perception, subcategory=chart
+    # Reasoning: mathematical, spatial
     """Vector Field perception environment.
 
     The agent must perceive a 2D vector field visualization and

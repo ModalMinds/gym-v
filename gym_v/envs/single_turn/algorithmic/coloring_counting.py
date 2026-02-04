@@ -17,6 +17,8 @@ logger = get_logger()
 
 
 class ColoringCountingEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: mathematical
     """RLVE Coloring Counting as a single-turn environment.
 
     This environment counts valid graph colorings where each vertex has

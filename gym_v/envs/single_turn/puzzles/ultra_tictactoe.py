@@ -344,6 +344,9 @@ def trans_coord_to_str(nine_grid: str, position: str) -> str:
 
 
 class UltraTicTacToeQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: strategic, spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Ultra TicTacToe Question-Answering Environment.
 
     A single-turn QA environment featuring a 3x3 grid of TicTacToe boards.

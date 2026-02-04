@@ -196,6 +196,8 @@ class BattleshipsPuzzleFactory(PuzzleFactory):
 
 
 class BattleshipsEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical, spatial
     """Battleships puzzle using VGRP-Bench's Battleships puzzle generator.
 
     Place ships in grid according to clues.

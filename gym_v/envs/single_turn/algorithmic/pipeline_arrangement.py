@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class PipelineArrangementEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
+    # Reasoning: logical
     """RLVE Pipeline Arrangement as a single-turn environment.
 
     Given N products that each need processing on two machines (A then B),

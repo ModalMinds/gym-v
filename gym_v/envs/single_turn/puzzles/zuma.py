@@ -23,6 +23,9 @@ logger = get_logger()
 
 
 class ZumaQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: pattern, spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Zuma game Q&A environment.
 
     A puzzle game where a frog shoots colored marbles toward a winding track of marbles.

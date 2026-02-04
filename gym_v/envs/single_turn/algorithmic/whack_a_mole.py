@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class WhackAMoleEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: spatial, strategic
     """RLVE Whack-a-Mole as a single-turn environment.
 
     Given an N×M grid where each cell contains moles, find the minimum number

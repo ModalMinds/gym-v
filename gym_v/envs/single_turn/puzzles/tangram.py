@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class TangramQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=pattern
+    # Reasoning: spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Tangram QA environment.
 
     A Voronoi-based puzzle where pieces are formed by assigning cells to nearest seeds.

@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class GraMinimaGameEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: mathematical, strategic
     """RLVE Gra Minima Game as a single-turn environment.
 
     Alice and Bob play a game with N numbers. They take turns choosing any non-empty

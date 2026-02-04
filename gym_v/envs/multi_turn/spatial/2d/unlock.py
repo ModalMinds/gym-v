@@ -14,6 +14,8 @@ logger = get_logger()
 
 
 class UnlockEnv(Env):
+    # Meta: source=Minigrid, category=spatial, subcategory=2d
+    # Reasoning: spatial, logical
     """Unlock environment using Minigrid.
 
     The agent must unlock a door to reach the goal. This is a simple environment

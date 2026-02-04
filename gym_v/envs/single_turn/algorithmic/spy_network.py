@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class SpyNetworkEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=graph
+    # Reasoning: logical, strategic
     """RLVE Spy Network as a single-turn environment.
 
     Given a directed graph where vertices have costs, select a minimum-cost

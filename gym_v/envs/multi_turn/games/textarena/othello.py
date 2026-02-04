@@ -16,6 +16,9 @@ logger = get_logger()
 
 
 class OthelloEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: strategic, spatial
+    # Overrides: player_count=multi_player
     """
     Othello (Reversi) game using TextArena's Othello environment with visual rendering.
 

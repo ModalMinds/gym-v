@@ -15,6 +15,9 @@ logger = get_logger()
 
 
 class SudokuEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: logical
+    # Overrides: interaction_mode=multi_turn
     """Sudoku number placement puzzle game using TextArena's Sudoku environment.
 
     The player fills a 9x9 grid with digits 1-9 such that each row, column, and

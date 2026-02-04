@@ -22,6 +22,8 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class ChartToTableEnv(Env):
+    # Meta: source=Perception, category=perception, subcategory=chart
+    # Reasoning: pattern
     """Chart extraction environment.
 
     The agent must perceive a generated chart (bar, line, scatter, pie)

@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class GinRummyEnv(Env):
+    # Meta: source=PettingZoo, category=games, subcategory=pettingzoo
+    # Reasoning: strategic
+    # Overrides: player_count=multi_player
     """
     Gin Rummy card game using PettingZoo's gin_rummy environment.
 

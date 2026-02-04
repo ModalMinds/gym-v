@@ -23,6 +23,8 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class GraphToMSTEnv(Env):
+    # Meta: source=Perception, category=perception, subcategory=graph
+    # Reasoning: logical, mathematical
     """Graph to MST perception environment.
 
     The agent must perceive a weighted undirected graph visualization

@@ -46,6 +46,9 @@ GAME_RULES = dedent("""
 
 
 class LifegameQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: pattern
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Game of Life Q&A environment.
 
     Single-turn Q&A environment based on the original Game-RL lifegame.

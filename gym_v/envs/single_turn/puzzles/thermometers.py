@@ -111,6 +111,8 @@ class ThermometersPuzzleFactory(PuzzleFactory):
 
 
 class ThermometersEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical
     """Thermometers puzzle using VGRP-Bench's Thermometers puzzle generator.
 
     Fill thermometers from the bulb according to row/column clues.

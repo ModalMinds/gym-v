@@ -6,6 +6,9 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class FourRoomsEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate through four connected rooms to reach the goal.
 
     The agent starts in one of four interconnected rooms and must navigate
@@ -35,6 +38,9 @@ class FourRoomsEnv(MiniWorldBaseEnv):
 
 
 class ThreeRoomsEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate through three connected rooms to reach the goal.
 
     The agent must explore three interconnected rooms to locate the goal.
@@ -64,6 +70,9 @@ class ThreeRoomsEnv(MiniWorldBaseEnv):
 
 
 class RoomObjectsEnv(MiniWorldBaseEnv):
+    # Meta: source=MiniWorld, category=spatial, subcategory=3d
+    # Reasoning: spatial
+    # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a room with objects.
 
     The agent must navigate to the goal in a room containing various

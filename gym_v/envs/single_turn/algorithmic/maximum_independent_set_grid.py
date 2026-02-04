@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class MaximumIndependentSetGridEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=graph
+    # Reasoning: logical, spatial
     """RLVE Maximum Independent Set Grid as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

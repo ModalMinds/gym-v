@@ -15,6 +15,9 @@ logger = get_logger()
 
 
 class FifteenPuzzleEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: spatial, logical
+    # Overrides: interaction_mode=multi_turn
     """15-Puzzle sliding puzzle game using TextArena's FifteenPuzzle environment.
 
     The player slides numbered tiles on a 4x4 grid to arrange them in order.

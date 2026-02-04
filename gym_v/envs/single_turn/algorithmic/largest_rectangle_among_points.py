@@ -18,6 +18,8 @@ logger = get_logger()
 
 
 class LargestRectangleAmongPointsEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
+    # Reasoning: spatial, mathematical
     """RLVE largest rectangle among points as a single-turn environment.
 
     Task: Given N points in 2D plane, find 4 distinct points that form a

@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class TreeColoringEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=tree
+    # Reasoning: logical
     """RLVE Tree Coloring as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

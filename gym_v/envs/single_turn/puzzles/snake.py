@@ -36,6 +36,9 @@ QUESTION_PROMPTS = [
 
 
 class SnakeQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Snake Q&A environment.
 
     Single-turn Q&A environment based on the original Game-RL Snake game.

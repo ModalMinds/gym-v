@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class HueQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=pattern
+    # Reasoning: pattern
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Hue color gradient puzzle QA environment.
 
     A puzzle where colors change gradually along rows or columns following gradient patterns.

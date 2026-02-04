@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class EightDigitPuzzleEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=sliding
+    # Reasoning: spatial, logical
     """RLVE Eight-digit puzzle (8-puzzle sliding tile puzzle) as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

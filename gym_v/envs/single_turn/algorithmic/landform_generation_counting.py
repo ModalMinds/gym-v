@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class LandformGenerationCountingEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: mathematical
     """RLVE Landform Generation Counting as a single-turn environment.
 
     Count the number of distinct height sequences that can be formed by valid

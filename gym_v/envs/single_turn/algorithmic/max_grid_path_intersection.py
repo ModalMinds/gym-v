@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class MaxGridPathIntersectionEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=grid
+    # Reasoning: spatial, logical
     """RLVE Max Grid Path Intersection as a single-turn environment.
 
     Given an N × N grid, find the maximum total sum that can be collected

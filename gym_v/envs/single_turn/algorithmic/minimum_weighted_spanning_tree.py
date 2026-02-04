@@ -17,6 +17,8 @@ logger = get_logger()
 
 
 class MinimumWeightedSpanningTreeEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=graph
+    # Reasoning: logical, mathematical
     """RLVE Minimum Weighted Spanning Tree as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

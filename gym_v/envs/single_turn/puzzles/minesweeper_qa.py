@@ -32,6 +32,9 @@ GAME_RULES_TEMPLATE = dedent("""
 
 
 class MinesweeperQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=search
+    # Reasoning: logical, spatial
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Minesweeper Q&A environment.
 
     Single-turn Q&A environment based on the original Game-RL Minesweeper game.

@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class TetrisAttackEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=sliding
+    # Reasoning: pattern, spatial
     """RLVE Tetris Attack as a single-turn environment.
 
     Given an array of length 2×N containing each integer from 0 to N-1 exactly

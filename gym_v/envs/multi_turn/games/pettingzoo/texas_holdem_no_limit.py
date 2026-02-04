@@ -18,6 +18,9 @@ logger = get_logger()
 
 
 class TexasHoldemNoLimitEnv(Env):
+    # Meta: source=PettingZoo, category=games, subcategory=pettingzoo
+    # Reasoning: strategic, mathematical
+    # Overrides: player_count=multi_player
     """
     Texas Hold'em No Limit poker game using PettingZoo's texas_holdem_no_limit environment.
 

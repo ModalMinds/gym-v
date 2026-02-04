@@ -22,6 +22,8 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class FunctionGraphEnv(Env):
+    # Meta: source=Perception, category=perception, subcategory=chart
+    # Reasoning: mathematical
     """Function Graph perception environment.
 
     The agent must perceive a function graph f(x) and extract

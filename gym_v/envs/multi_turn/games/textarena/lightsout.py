@@ -14,6 +14,9 @@ logger = get_logger()
 
 
 class LightsOutEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: logical
+    # Overrides: interaction_mode=multi_turn
     """Lights Out logic puzzle game using TextArena's LightsOut environment.
 
     The player toggles lights on a grid to turn all lights off. When a light is

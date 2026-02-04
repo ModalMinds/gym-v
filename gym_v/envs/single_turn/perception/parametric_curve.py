@@ -22,6 +22,8 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class ParametricCurveEnv(Env):
+    # Meta: source=Perception, category=perception, subcategory=chart
+    # Reasoning: mathematical, spatial
     """Parametric Curve perception environment.
 
     The agent must perceive a parametric curve (x(t), y(t)) and

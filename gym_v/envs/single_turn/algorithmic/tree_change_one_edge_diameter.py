@@ -18,6 +18,8 @@ logger = get_logger()
 
 
 class TreeChangeOneEdgeDiameterEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=tree
+    # Reasoning: logical, spatial
     """RLVE Tree Change One Edge Diameter as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

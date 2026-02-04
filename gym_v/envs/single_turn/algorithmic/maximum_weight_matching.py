@@ -17,6 +17,8 @@ logger = get_logger()
 
 
 class MaximumWeightMatchingEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=graph
+    # Reasoning: mathematical, logical
     """RLVE Maximum Weight Matching as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

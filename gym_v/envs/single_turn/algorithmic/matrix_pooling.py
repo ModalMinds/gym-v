@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class MatrixPoolingEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=matrix
+    # Reasoning: mathematical
     """RLVE matrix pooling as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class TwiddlePuzzleEnv(Env):
+    # Meta: source=RLVE, category=puzzles, subcategory=sliding
+    # Reasoning: spatial, logical
     """RLVE Twiddle puzzle as a single-turn environment.
 
     A twiddle puzzle presents a grid of numbers that can be transformed

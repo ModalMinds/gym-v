@@ -32,6 +32,9 @@ GAME_RULES = dedent("""
 
 
 class LangtonAntQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: pattern
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Langton's Ant QA environment (single-turn question answering).
 
     Generates questions about Langton's Ant cellular automaton states.

@@ -16,6 +16,8 @@ logger = get_logger()
 
 
 class CardColoringCountingEnv(Env):
+    # Meta: source=RLVE, category=algorithmic, subcategory=counting
+    # Reasoning: mathematical, logical
     """RLVE Card Coloring Counting as a single-turn environment.
 
     Count the number of distinct coloring schemes for N cards using R red,

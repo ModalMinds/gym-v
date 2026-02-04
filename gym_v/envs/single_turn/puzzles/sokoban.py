@@ -17,6 +17,9 @@ logger = get_logger()
 
 
 class SokobanQAEnv(Env):
+    # Meta: source=GameRL, category=puzzles, subcategory=interactive
+    # Reasoning: spatial, logical
+    # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Sokoban game Q&A environment.
 
     A puzzle game where the player pushes boxes to target positions.

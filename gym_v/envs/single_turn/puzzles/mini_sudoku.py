@@ -15,6 +15,9 @@ logger = get_logger()
 
 
 class MiniSudokuEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=constraint
+    # Reasoning: logical
+    # Difficulty: grid_size=4x4
     """Mini Sudoku (4x4) puzzle using reasoning-gym's Mini Sudoku dataset.
 
     The player fills a 4x4 grid with digits 1-4 such that each row, column, and

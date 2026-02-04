@@ -15,6 +15,8 @@ logger = get_logger()
 
 
 class KnightSwapEnv(Env):
+    # Meta: source=ReasoningGym, category=puzzles, subcategory=sliding
+    # Reasoning: spatial, logical
     """Knight Swap puzzle using reasoning-gym's Knight Swap dataset.
 
     The player must swap white and black knights' positions through valid knight moves.

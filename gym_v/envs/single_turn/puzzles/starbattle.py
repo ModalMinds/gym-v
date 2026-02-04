@@ -137,6 +137,8 @@ class StarBattlePuzzleFactory(PuzzleFactory):
 
 
 class StarBattleEnv(Env):
+    # Meta: source=VGRP, category=puzzles, subcategory=constraint
+    # Reasoning: logical, spatial
     """Star Battle puzzle using VGRP-Bench's factory.
 
     Place stars in the grid such that:

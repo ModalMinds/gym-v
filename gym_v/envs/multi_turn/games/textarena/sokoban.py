@@ -17,6 +17,9 @@ logger = get_logger()
 
 
 class SokobanEnv(Env):
+    # Meta: source=TextArena, category=games, subcategory=textarena
+    # Reasoning: spatial, logical
+    # Overrides: interaction_mode=multi_turn
     """Sokoban puzzle game using TextArena's Sokoban environment.
 
     The player pushes boxes onto targets in a warehouse.
