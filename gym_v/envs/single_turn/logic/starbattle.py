@@ -11,8 +11,8 @@ from PIL import Image, ImageDraw
 
 from gym_v import Env, Observation, get_logger
 
-from .vgrp_base import Constraint, PuzzleFactory
-from .vgrp_utils import generate_puzzle
+from gym_v.utils.vgrp_base import Constraint, PuzzleFactory
+from gym_v.utils.vgrp_utils import generate_puzzle
 
 logger = get_logger()
 

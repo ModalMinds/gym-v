@@ -19,7 +19,8 @@ import unittest
 import gym_v
 from gym_v.core import Observation
 
-# Environment IDs that were originally from RLVE (use negative rewards for wrong answers)
+# Environment IDs that were originally from RLVE
+# RLVE environments use unified reward scheme: correct=1.0, wrong=0.0
 RLVE_SOURCE_ENVS = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0",
@@ -519,18 +520,12 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         self.assertTrue(terminated_empty[agent_id])
         self.assertIsInstance(reward_empty[agent_id], float)
 
-        if env_id in RLVE_SOURCE_ENVS:
-            self.assertLess(
-                reward_empty[agent_id],
-                0.0,
-                f"{env_id}: Expected negative reward for empty answer",
-            )
-        else:
-            self.assertEqual(
-                reward_empty[agent_id],
-                0.0,
-                f"{env_id}: Expected reward 0.0 for empty answer, got {reward_empty[agent_id]}",
-            )
+        # All environments (including RLVE) return 0.0 for wrong answers
+        self.assertEqual(
+            reward_empty[agent_id],
+            0.0,
+            f"{env_id}: Expected reward 0.0 for empty answer, got {reward_empty[agent_id]}",
+        )
 
         obs_dict, info_dict = env.reset(seed=test_seed)
         info_reset = info_dict[agent_id]
@@ -543,13 +538,7 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         self.assertTrue(terminated_perturbed[agent_id])
         self.assertIsInstance(reward_perturbed[agent_id], float)
 
-        if env_id in RLVE_SOURCE_ENVS:
-            self.assertLess(
-                reward_perturbed[agent_id],
-                0.0,
-                f"{env_id}: Expected negative reward for perturbed answer '{perturbed}'",
-            )
-        elif env_id in PARTIAL_CREDIT_ENVS:
+        if env_id in PARTIAL_CREDIT_ENVS:
             config = PARTIAL_CREDIT_ENVS[env_id]
             max_allowed = config["max_wrong_reward"]
             allow_alternative_solutions = config.get(
