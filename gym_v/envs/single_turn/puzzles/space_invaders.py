@@ -119,7 +119,7 @@ class SpaceInvadersQAEnv(Env):
         },
     ]
 
-    gamerl_assets_dir = resources.files("gym_v.envs") / "assets"
+    gamerl_assets_dir = resources.files("gym_v.envs") / "assets" / "gamerl"
     assets_dir = resources.files("gym_v.envs") / "assets"
 
     COLORS = {

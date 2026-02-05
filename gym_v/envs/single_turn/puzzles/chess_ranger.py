@@ -13,7 +13,7 @@ This environment provides 5 question types about the puzzle state and solution.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from pathlib import Path
+from importlib import resources
 import random
 from textwrap import dedent
 from typing import Any
@@ -483,9 +483,10 @@ class ChessBoardImage:
         self.piece_images = {}
         self._use_text_pieces = False
 
-        # Use path relative to this file
-        current_dir = Path(__file__).parent
-        pieces_dir = current_dir / "assets" / "chess_ranger"
+        # Use importlib.resources for reliable asset path resolution
+        pieces_dir = (
+            resources.files("gym_v.envs") / "assets" / "gamerl" / "chess_ranger"
+        )
 
         # If pieces directory doesn't exist, use text fallback
         if not pieces_dir.exists():

@@ -179,7 +179,7 @@ class PacmanQAEnv(Env):
         },
     ]
 
-    gamerl_assets_dir = resources.files("gym_v.envs") / "assets"
+    gamerl_assets_dir = resources.files("gym_v.envs") / "assets" / "gamerl"
     assets_dir = resources.files("gym_v.envs") / "assets"
 
     DIRECTIONS = ["UP", "DOWN", "LEFT", "RIGHT"]

@@ -6,6 +6,7 @@ from textwrap import dedent
 from typing import Any
 
 import gymnasium as gym
+import minigrid  # noqa: F401 – registers MiniGrid envs
 from PIL import Image
 
 from gym_v import Env, Observation, get_logger

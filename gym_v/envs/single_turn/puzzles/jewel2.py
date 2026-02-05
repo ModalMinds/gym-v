@@ -6,7 +6,7 @@ A match-3 puzzle game QA environment with 7 question types.
 from __future__ import annotations
 
 import copy
-from pathlib import Path
+from importlib import resources
 import random
 from textwrap import dedent
 from typing import Any
@@ -536,9 +536,10 @@ class Jewel2QAEnv(Env):
             return
 
         self._element_images = {}
-        # Use path relative to this file
-        current_dir = Path(__file__).parent
-        images_dir = current_dir / "assets" / "jewel2" / "images"
+        # Use importlib.resources for reliable asset path resolution
+        images_dir = (
+            resources.files("gym_v.envs") / "assets" / "gamerl" / "jewel2" / "images"
+        )
 
         # If images directory doesn't exist, log a warning and continue without images
         if not images_dir.exists():

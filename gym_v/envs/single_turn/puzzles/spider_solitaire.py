@@ -5,7 +5,7 @@ This environment implements a single-turn QA environment for Spider Solitaire wi
 
 from __future__ import annotations
 
-from pathlib import Path
+from importlib import resources
 import random
 from textwrap import dedent
 from typing import Any
@@ -469,9 +469,14 @@ class SpiderSolitaireQAEnv(Env):
             return  # Already loaded
 
         self._card_images = {}
-        # Use path relative to this file
-        current_dir = Path(__file__).parent
-        cards_dir = current_dir / "assets" / "spider_solitaire" / "cards"
+        # Use importlib.resources for reliable asset path resolution
+        cards_dir = (
+            resources.files("gym_v.envs")
+            / "assets"
+            / "gamerl"
+            / "spider_solitaire"
+            / "cards"
+        )
 
         # If cards directory doesn't exist, log a warning and continue without images
         if not cards_dir.exists():
