@@ -6,7 +6,9 @@ from gym_v.envs.registration import register
 # Single Turn
 # ============================================================
 
-# --- Algorithmic (68 environments) ---
+# --- Arc (1 environment) ---
+
+# --- Algorithmic (33 environments) ---
 
 register(
     id="Algorithmic/AdditionTable-v0",
@@ -20,8 +22,8 @@ register(
 )
 
 register(
-    id="Algorithmic/Arc1D-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.arc_1d:Arc1DEnv",
+    id="Arc/Arc1D-v0",
+    entry_point="gym_v.envs.single_turn.arc.arc_1d:Arc1DEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -68,8 +70,8 @@ register(
 )
 
 register(
-    id="Algorithmic/CircuitLogic-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.circuit_logic:CircuitLogicEnv",
+    id="Logic/CircuitLogic-v0",
+    entry_point="gym_v.envs.single_turn.logic.circuit_logic:CircuitLogicEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -118,8 +120,8 @@ register(
 )
 
 register(
-    id="Algorithmic/ConvexHull-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.convex_hull:ConvexHullEnv",
+    id="Geometry/ConvexHull-v0",
+    entry_point="gym_v.envs.single_turn.geometry.convex_hull:ConvexHullEnv",
     max_episode_steps=1,
     kwargs=dict(
         N=10,
@@ -177,8 +179,8 @@ register(
 )
 
 register(
-    id="Algorithmic/GraphContainTreeCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.graph_contain_tree_counting:GraphContainTreeCountingEnv",
+    id="Graphs/GraphContainTreeCounting-v0",
+    entry_point="gym_v.envs.single_turn.graphs.graph_contain_tree_counting:GraphContainTreeCountingEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=8,
@@ -191,8 +193,8 @@ register(
 )
 
 register(
-    id="Algorithmic/GraphIsomorphism-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.graph_isomorphism:GraphIsomorphismEnv",
+    id="Graphs/GraphIsomorphism-v0",
+    entry_point="gym_v.envs.single_turn.graphs.graph_isomorphism:GraphIsomorphismEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=8,
@@ -217,8 +219,8 @@ register(
 )
 
 register(
-    id="Algorithmic/GridComponent-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.grid_component:GridComponentEnv",
+    id="Graphs/GridComponent-v0",
+    entry_point="gym_v.envs.single_turn.graphs.grid_component:GridComponentEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=8,
@@ -253,8 +255,8 @@ register(
 )
 
 register(
-    id="Algorithmic/HamiltonianPath-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.hamiltonian_path:HamiltonianPathEnv",
+    id="Graphs/HamiltonianPath-v0",
+    entry_point="gym_v.envs.single_turn.graphs.hamiltonian_path:HamiltonianPathEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -267,8 +269,8 @@ register(
 )
 
 register(
-    id="Algorithmic/HamiltonianPathExistence-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.hamiltonian_path_existence:HamiltonianPathExistenceEnv",
+    id="Graphs/HamiltonianPathExistence-v0",
+    entry_point="gym_v.envs.single_turn.graphs.hamiltonian_path_existence:HamiltonianPathExistenceEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -294,8 +296,8 @@ register(
 )
 
 register(
-    id="Algorithmic/LargestConvexPolygon-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.largest_convex_polygon:LargestConvexPolygonEnv",
+    id="Geometry/LargestConvexPolygon-v0",
+    entry_point="gym_v.envs.single_turn.geometry.largest_convex_polygon:LargestConvexPolygonEnv",
     max_episode_steps=1,
     kwargs=dict(
         n_points=10,
@@ -304,8 +306,8 @@ register(
 )
 
 register(
-    id="Algorithmic/LargestIsland-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.largest_island:LargestIslandEnv",
+    id="Graphs/LargestIsland-v0",
+    entry_point="gym_v.envs.single_turn.graphs.largest_island:LargestIslandEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -316,8 +318,8 @@ register(
 )
 
 register(
-    id="Algorithmic/LargestRectangleAmongPoints-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.largest_rectangle_among_points:LargestRectangleAmongPointsEnv",
+    id="Geometry/LargestRectangleAmongPoints-v0",
+    entry_point="gym_v.envs.single_turn.geometry.largest_rectangle_among_points:LargestRectangleAmongPointsEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=15,
@@ -330,8 +332,8 @@ register(
 )
 
 register(
-    id="Algorithmic/LongestPath-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.longest_path:LongestPathEnv",
+    id="Graphs/LongestPath-v0",
+    entry_point="gym_v.envs.single_turn.graphs.longest_path:LongestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -392,8 +394,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MaximumAchromaticNumber-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.maximum_achromatic_number:MaximumAchromaticNumberEnv",
+    id="Graphs/MaximumAchromaticNumber-v0",
+    entry_point="gym_v.envs.single_turn.graphs.maximum_achromatic_number:MaximumAchromaticNumberEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=8,
@@ -409,8 +411,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MaximumClique-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.maximum_clique:MaximumCliqueEnv",
+    id="Graphs/MaximumClique-v0",
+    entry_point="gym_v.envs.single_turn.graphs.maximum_clique:MaximumCliqueEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=12,
@@ -423,8 +425,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MaximumIndependentSetGrid-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.maximum_independent_set_grid:MaximumIndependentSetGridEnv",
+    id="Graphs/MaximumIndependentSetGrid-v0",
+    entry_point="gym_v.envs.single_turn.graphs.maximum_independent_set_grid:MaximumIndependentSetGridEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=4,
@@ -438,8 +440,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MaximumIndependentSetTree-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.maximum_independent_set_tree:MaximumIndependentSetTreeEnv",
+    id="Graphs/MaximumIndependentSetTree-v0",
+    entry_point="gym_v.envs.single_turn.graphs.maximum_independent_set_tree:MaximumIndependentSetTreeEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -454,8 +456,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MaximumWeightMatching-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.maximum_weight_matching:MaximumWeightMatchingEnv",
+    id="Graphs/MaximumWeightMatching-v0",
+    entry_point="gym_v.envs.single_turn.graphs.maximum_weight_matching:MaximumWeightMatchingEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -468,8 +470,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MinimumChromaticNumber-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.minimum_chromatic_number:MinimumChromaticNumberEnv",
+    id="Graphs/MinimumChromaticNumber-v0",
+    entry_point="gym_v.envs.single_turn.graphs.minimum_chromatic_number:MinimumChromaticNumberEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -482,8 +484,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MinimumDirectedSpanningTree-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.minimum_directed_spanning_tree:MinimumDirectedSpanningTreeEnv",
+    id="Graphs/MinimumDirectedSpanningTree-v0",
+    entry_point="gym_v.envs.single_turn.graphs.minimum_directed_spanning_tree:MinimumDirectedSpanningTreeEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -496,8 +498,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MinimumDominatingSetGrid-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.minimum_dominating_set_grid:MinimumDominatingSetGridEnv",
+    id="Graphs/MinimumDominatingSetGrid-v0",
+    entry_point="gym_v.envs.single_turn.graphs.minimum_dominating_set_grid:MinimumDominatingSetGridEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=4,
@@ -508,8 +510,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MinimumSpanningTreeCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.minimum_spanning_tree_counting:MinimumSpanningTreeCountingEnv",
+    id="Graphs/MinimumSpanningTreeCounting-v0",
+    entry_point="gym_v.envs.single_turn.graphs.minimum_spanning_tree_counting:MinimumSpanningTreeCountingEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -524,8 +526,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MinimumWeightedSpanningTree-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.minimum_weighted_spanning_tree:MinimumWeightedSpanningTreeEnv",
+    id="Graphs/MinimumWeightedSpanningTree-v0",
+    entry_point="gym_v.envs.single_turn.graphs.minimum_weighted_spanning_tree:MinimumWeightedSpanningTreeEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -538,8 +540,8 @@ register(
 )
 
 register(
-    id="Algorithmic/MixedGraphEulerianCircuit-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.mixed_graph_eulerian_circuit:MixedGraphEulerianCircuitEnv",
+    id="Graphs/MixedGraphEulerianCircuit-v0",
+    entry_point="gym_v.envs.single_turn.graphs.mixed_graph_eulerian_circuit:MixedGraphEulerianCircuitEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -592,8 +594,8 @@ register(
 )
 
 register(
-    id="Algorithmic/Patrol-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.patrol:PatrolEnv",
+    id="Graphs/Patrol-v0",
+    entry_point="gym_v.envs.single_turn.graphs.patrol:PatrolEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -605,8 +607,8 @@ register(
 )
 
 register(
-    id="Algorithmic/PipelineArrangement-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.pipeline_arrangement:PipelineArrangementEnv",
+    id="Geometry/PipelineArrangement-v0",
+    entry_point="gym_v.envs.single_turn.geometry.pipeline_arrangement:PipelineArrangementEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=8,
@@ -618,8 +620,8 @@ register(
 )
 
 register(
-    id="Algorithmic/RectangleCount-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.rectangle_count:RectangleCountEnv",
+    id="Cognition/RectangleCount-v0",
+    entry_point="gym_v.envs.single_turn.cognition.rectangle_count:RectangleCountEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -642,8 +644,8 @@ register(
 )
 
 register(
-    id="Algorithmic/ShortestPath-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.shortest_path:ShortestPathEnv",
+    id="Graphs/ShortestPath-v0",
+    entry_point="gym_v.envs.single_turn.graphs.shortest_path:ShortestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -654,8 +656,8 @@ register(
 )
 
 register(
-    id="Algorithmic/SkaRockGarden-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.ska_rock_garden:SkaRockGardenEnv",
+    id="Geometry/SkaRockGarden-v0",
+    entry_point="gym_v.envs.single_turn.geometry.ska_rock_garden:SkaRockGardenEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -666,8 +668,8 @@ register(
 )
 
 register(
-    id="Algorithmic/SmallestCircle-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.smallest_circle:SmallestCircleEnv",
+    id="Geometry/SmallestCircle-v0",
+    entry_point="gym_v.envs.single_turn.geometry.smallest_circle:SmallestCircleEnv",
     max_episode_steps=1,
     kwargs=dict(
         n_points=10,
@@ -691,8 +693,8 @@ register(
 )
 
 register(
-    id="Algorithmic/SpyNetwork-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.spy_network:SpyNetworkEnv",
+    id="Graphs/SpyNetwork-v0",
+    entry_point="gym_v.envs.single_turn.graphs.spy_network:SpyNetworkEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -733,8 +735,8 @@ register(
 )
 
 register(
-    id="Algorithmic/SumTriangleArea-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.sum_triangle_area:SumTriangleAreaEnv",
+    id="Geometry/SumTriangleArea-v0",
+    entry_point="gym_v.envs.single_turn.geometry.sum_triangle_area:SumTriangleAreaEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -743,8 +745,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeAddOneEdgeDiameter-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_add_one_edge_diameter:TreeAddOneEdgeDiameterEnv",
+    id="Graphs/TreeAddOneEdgeDiameter-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_add_one_edge_diameter:TreeAddOneEdgeDiameterEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -756,8 +758,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeCenter-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_center:TreeCenterEnv",
+    id="Graphs/TreeCenter-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_center:TreeCenterEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -769,8 +771,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeChangeOneEdgeDiameter-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_change_one_edge_diameter:TreeChangeOneEdgeDiameterEnv",
+    id="Graphs/TreeChangeOneEdgeDiameter-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_change_one_edge_diameter:TreeChangeOneEdgeDiameterEnv",
     max_episode_steps=1,
     kwargs=dict(
         N=8,
@@ -782,8 +784,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeColoring-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_coloring:TreeColoringEnv",
+    id="Graphs/TreeColoring-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_coloring:TreeColoringEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -795,8 +797,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeDistanceEqualTriadCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_distance_equal_triad_counting:TreeDistanceEqualTriadCountingEnv",
+    id="Graphs/TreeDistanceEqualTriadCounting-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_distance_equal_triad_counting:TreeDistanceEqualTriadCountingEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -808,8 +810,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeEvenPartitioning-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_even_partitioning:TreeEvenPartitioningEnv",
+    id="Graphs/TreeEvenPartitioning-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_even_partitioning:TreeEvenPartitioningEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=4,
@@ -822,8 +824,8 @@ register(
 )
 
 register(
-    id="Algorithmic/TreeTopologicalSequenceCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.tree_topological_sequence_counting:TreeTopologicalSequenceCountingEnv",
+    id="Graphs/TreeTopologicalSequenceCounting-v0",
+    entry_point="gym_v.envs.single_turn.graphs.tree_topological_sequence_counting:TreeTopologicalSequenceCountingEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -836,8 +838,8 @@ register(
 )
 
 register(
-    id="Algorithmic/VisibleLine-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.visible_line:VisibleLineEnv",
+    id="Geometry/VisibleLine-v0",
+    entry_point="gym_v.envs.single_turn.geometry.visible_line:VisibleLineEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=10,
@@ -888,11 +890,19 @@ register(
     ),
 )
 
-# --- Puzzles (56 environments) ---
+# --- Cognition (6 environments) ---
+
+# --- Geometry (9 environments) ---
+
+# --- Graphs (28 environments) ---
+
+# --- Logic (12 environments) ---
+
+# --- Puzzles (39 environments) ---
 
 register(
-    id="Puzzles/Battleships-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.battleships:BattleshipsEnv",
+    id="Logic/Battleships-v0",
+    entry_point="gym_v.envs.single_turn.logic.battleships:BattleshipsEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=6,
@@ -904,8 +914,8 @@ register(
 )
 
 register(
-    id="Puzzles/Binairo-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.binairo:BinairoEnv",
+    id="Logic/Binairo-v0",
+    entry_point="gym_v.envs.single_turn.logic.binairo:BinairoEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=6,
@@ -979,8 +989,8 @@ register(
 )
 
 register(
-    id="Puzzles/Futoshiki-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.futoshiki:FutoshikiEnv",
+    id="Logic/Futoshiki-v0",
+    entry_point="gym_v.envs.single_turn.logic.futoshiki:FutoshikiEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=5,
@@ -1003,8 +1013,8 @@ register(
 )
 
 register(
-    id="Puzzles/Hitori-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.hitori:HitoriEnv",
+    id="Logic/Hitori-v0",
+    entry_point="gym_v.envs.single_turn.logic.hitori:HitoriEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=6,
@@ -1027,8 +1037,8 @@ register(
 )
 
 register(
-    id="Puzzles/Hue-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.hue:HueQAEnv",
+    id="Cognition/Hue-QA-v0",
+    entry_point="gym_v.envs.single_turn.cognition.hue:HueQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1111,8 +1121,8 @@ register(
 )
 
 register(
-    id="Puzzles/LangtonAnt-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.langton_ant:LangtonAntQAEnv",
+    id="Algorithmic/LangtonAnt-QA-v0",
+    entry_point="gym_v.envs.single_turn.algorithmic.langton_ant:LangtonAntQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1123,8 +1133,8 @@ register(
 )
 
 register(
-    id="Puzzles/Lifegame-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.lifegame:LifegameQAEnv",
+    id="Algorithmic/Lifegame-QA-v0",
+    entry_point="gym_v.envs.single_turn.algorithmic.lifegame:LifegameQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1168,18 +1178,6 @@ register(
         question_type=None,
         size="small",
         cell_size=40,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Puzzles/Minesweeper-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.minesweeper_qa:MinesweeperQAEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        question_type=None,
-        difficulty=None,
-        cell_size=60,
         num_players=1,
     ),
 )
@@ -1259,8 +1257,8 @@ register(
 )
 
 register(
-    id="Puzzles/Renzoku-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.renzoku:RenzokuEnv",
+    id="Logic/Renzoku-v0",
+    entry_point="gym_v.envs.single_turn.logic.renzoku:RenzokuEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=9,
@@ -1284,8 +1282,8 @@ register(
 )
 
 register(
-    id="Puzzles/RotateMatrix-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.rotate_matrix:RotateMatrixEnv",
+    id="Algorithmic/RotateMatrix-v0",
+    entry_point="gym_v.envs.single_turn.algorithmic.rotate_matrix:RotateMatrixEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -1374,8 +1372,8 @@ register(
 )
 
 register(
-    id="Puzzles/StarBattle-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.star_battle:StarBattleQAEnv",
+    id="Logic/StarBattle-QA-v0",
+    entry_point="gym_v.envs.single_turn.logic.star_battle:StarBattleQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1387,26 +1385,14 @@ register(
 )
 
 register(
-    id="Puzzles/StarBattle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.starbattle:StarBattleEnv",
+    id="Logic/StarBattle-v0",
+    entry_point="gym_v.envs.single_turn.logic.starbattle:StarBattleEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=8,
         stars_per_group=1,
         cell_px=50,
         padding=20,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Puzzles/Sudoku-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.sudoku_qa:SudokuQAEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        question_type=None,
-        size=None,
-        cell_size=50,
         num_players=1,
     ),
 )
@@ -1424,8 +1410,8 @@ register(
 )
 
 register(
-    id="Puzzles/Tangram-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.tangram:TangramQAEnv",
+    id="Geometry/Tangram-QA-v0",
+    entry_point="gym_v.envs.single_turn.geometry.tangram:TangramQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1437,8 +1423,8 @@ register(
 )
 
 register(
-    id="Puzzles/Tents-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.tents:TentsQAEnv",
+    id="Logic/Tents-QA-v0",
+    entry_point="gym_v.envs.single_turn.logic.tents:TentsQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1475,8 +1461,8 @@ register(
 )
 
 register(
-    id="Puzzles/Thermometers-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.thermometers:ThermometersEnv",
+    id="Logic/Thermometers-v0",
+    entry_point="gym_v.envs.single_turn.logic.thermometers:ThermometersEnv",
     max_episode_steps=1,
     kwargs=dict(
         size=5,
@@ -1523,8 +1509,8 @@ register(
 )
 
 register(
-    id="Puzzles/TuringMachine2d-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.turing_machine_2d:TuringMachineQAEnv",
+    id="Algorithmic/TuringMachine2d-QA-v0",
+    entry_point="gym_v.envs.single_turn.algorithmic.turing_machine_2d:TuringMachineQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1586,7 +1572,7 @@ register(
     ),
 )
 
-# --- Perception (22 environments) ---
+# --- Perception (14 environments) ---
 
 register(
     id="Perception/3DReconstruction-QA-v0",
@@ -1681,8 +1667,8 @@ register(
 )
 
 register(
-    id="Perception/Maze3D-QA-v0",
-    entry_point="gym_v.envs.single_turn.perception.maze_3d:MazeQAEnv",
+    id="Cognition/Maze3D-QA-v0",
+    entry_point="gym_v.envs.single_turn.cognition.maze_3d:MazeQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1692,21 +1678,8 @@ register(
 )
 
 register(
-    id="Perception/OddOneOut-v0",
-    entry_point="gym_v.envs.single_turn.perception.odd_one_out:OddOneOutEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        grid_size=5,
-        num_colors=4,
-        cell_size=40,
-        option_size=200,
-        padding=15,
-    ),
-)
-
-register(
-    id="Perception/OddOneOutPoly-v0",
-    entry_point="gym_v.envs.single_turn.perception.odd_one_out:OddOneOutPolyEnv",
+    id="Cognition/OddOneOutPoly-v0",
+    entry_point="gym_v.envs.single_turn.cognition.odd_one_out:OddOneOutPolyEnv",
     max_episode_steps=1,
     kwargs=dict(
         img_size=200,
@@ -1739,8 +1712,8 @@ register(
 )
 
 register(
-    id="Perception/RubiksCube-QA-v0",
-    entry_point="gym_v.envs.single_turn.perception.rubiks_cube:RubiksCubeQAEnv",
+    id="Cognition/RubiksCube-QA-v0",
+    entry_point="gym_v.envs.single_turn.cognition.rubiks_cube:RubiksCubeQAEnv",
     max_episode_steps=1,
     kwargs=dict(
         question_type=None,
@@ -1750,22 +1723,8 @@ register(
 )
 
 register(
-    id="Perception/SequenceCompletion-v0",
-    entry_point="gym_v.envs.single_turn.perception.sequence_completion:SequenceCompletionEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        grid_size=4,
-        num_colors=3,
-        cell_size=35,
-        sequence_length=4,
-        option_size=150,
-        padding=10,
-    ),
-)
-
-register(
-    id="Perception/SequenceCompletionPoly-v0",
-    entry_point="gym_v.envs.single_turn.perception.sequence_completion:SequenceCompletionPolyEnv",
+    id="Cognition/SequenceCompletionPoly-v0",
+    entry_point="gym_v.envs.single_turn.cognition.sequence_completion:SequenceCompletionPolyEnv",
     max_episode_steps=1,
     kwargs=dict(
         img_size=200,
@@ -1779,21 +1738,8 @@ register(
 )
 
 register(
-    id="Perception/SymmetryFill-v0",
-    entry_point="gym_v.envs.single_turn.perception.symmetry_fill:SymmetryFillEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        cell_grid_size=4,
-        num_colors=3,
-        cell_size=100,
-        option_size=200,
-        padding=15,
-    ),
-)
-
-register(
-    id="Perception/SymmetryFillPoly-v0",
-    entry_point="gym_v.envs.single_turn.perception.symmetry_fill:SymmetryFillPolyEnv",
+    id="Cognition/SymmetryFillPoly-v0",
+    entry_point="gym_v.envs.single_turn.cognition.symmetry_fill:SymmetryFillPolyEnv",
     max_episode_steps=1,
     kwargs=dict(
         cell_size=200,
@@ -1804,21 +1750,8 @@ register(
 )
 
 register(
-    id="Perception/TransformResult-v0",
-    entry_point="gym_v.envs.single_turn.perception.transform_result:TransformResultEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        grid_size=5,
-        num_colors=4,
-        cell_size=40,
-        option_size=280,
-        padding=20,
-    ),
-)
-
-register(
-    id="Perception/TransformResultPoly-v0",
-    entry_point="gym_v.envs.single_turn.perception.transform_result:TransformResultPolyEnv",
+    id="Cognition/TransformResultPoly-v0",
+    entry_point="gym_v.envs.single_turn.cognition.transform_result:TransformResultPolyEnv",
     max_episode_steps=1,
     kwargs=dict(
         img_size=300,
