@@ -24,7 +24,6 @@ from gym_v.core import Observation
 RLVE_SOURCE_ENVS = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0",
-    "Algorithmic/CardColoringCounting-v0",
     "Algorithmic/CirculatingGrid-v0",
     "Algorithmic/CoinSquareGame-v0",
     "Algorithmic/FaceRightWay-v0",
@@ -65,7 +64,6 @@ RLVE_SOURCE_ENVS = {
     "Graphs/MinimumWeightedSpanningTree-v0",
     "Graphs/MixedGraphEulerianCircuit-v0",
     "Graphs/Patrol-v0",
-    "Graphs/SpyNetwork-v0",
     "Graphs/TreeCenter-v0",
     "Graphs/TreeChangeOneEdgeDiameter-v0",
     "Graphs/TreeColoring-v0",
@@ -177,7 +175,6 @@ ENVS_FROM_SPHINX = {
 ENVS_FROM_RLVE = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0": "addition_table",
-    "Algorithmic/CardColoringCounting-v0": "card_coloring_counting",
     "Algorithmic/CirculatingGrid-v0": "circulating_grid",
     "Algorithmic/CoinSquareGame-v0": "coin_square_game",
     "Algorithmic/FaceRightWay-v0": "face_right_way",
@@ -217,7 +214,6 @@ ENVS_FROM_RLVE = {
     "Graphs/MinimumWeightedSpanningTree-v0": "minimum_weighted_spanning_tree",
     "Graphs/MixedGraphEulerianCircuit-v0": "mixed_graph_eulerian_circuit",
     "Graphs/Patrol-v0": "patrol",
-    "Graphs/SpyNetwork-v0": "spy_network",
     "Graphs/TreeCenter-v0": "tree_center",
     "Graphs/TreeChangeOneEdgeDiameter-v0": "tree_change_one_edge_diameter",
     "Graphs/TreeColoring-v0": "tree_coloring",
@@ -311,11 +307,6 @@ PARTIAL_CREDIT_ENVS = {
     },
     "Puzzles/TetrisAttack-v0": {
         "reason": "Optimization puzzle: minimizes swaps to clear array",
-        "max_wrong_reward": 1.0,
-        "allow_alternative_solutions": True,
-    },
-    "Graphs/SpyNetwork-v0": {
-        "reason": "Optimization puzzle: minimizes vertex cover cost",
         "max_wrong_reward": 1.0,
         "allow_alternative_solutions": True,
     },

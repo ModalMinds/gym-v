@@ -70,17 +70,6 @@ register(
 )
 
 register(
-    id="Algorithmic/CardColoringCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.card_coloring_counting:CardColoringCountingEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        N=8,
-        K=2,
-        num_players=1,
-    ),
-)
-
-register(
     id="Logic/CircuitLogic-v0",
     entry_point="gym_v.envs.single_turn.logic.circuit_logic:CircuitLogicEnv",
     max_episode_steps=1,
@@ -622,25 +611,6 @@ register(
         dataset_kwargs=dict(size=500),
         cell_px=48,
         padding=24,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Graphs/SpyNetwork-v0",
-    entry_point="gym_v.envs.single_turn.graphs.spy_network:SpyNetworkEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n=10,
-        edge_density=0.3,
-        dominated_probability=0.5,
-        wrong_format=-1.0,
-        invalid_solution=-0.5,
-        unsuccessful_solution=-0.3,
-        rewarding_strategy="(gold/answer)^beta",
-        rewarding_weight=1.0,
-        rewarding_beta=3.0,
-        padding=40,
         num_players=1,
     ),
 )
