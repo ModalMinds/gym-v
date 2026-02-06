@@ -254,20 +254,6 @@ register(
 )
 
 register(
-    id="Graphs/HamiltonianPathExistence-v0",
-    entry_point="gym_v.envs.single_turn.graphs.hamiltonian_path_existence:HamiltonianPathExistenceEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n=10,
-        edge_density=0.3,
-        node_radius=18,
-        image_size=700,
-        padding=60,
-        num_players=1,
-    ),
-)
-
-register(
     id="Algorithmic/LandformGenerationCounting-v0",
     entry_point="gym_v.envs.single_turn.algorithmic.landform_generation_counting:LandformGenerationCountingEnv",
     max_episode_steps=1,

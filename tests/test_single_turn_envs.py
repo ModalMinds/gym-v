@@ -52,7 +52,6 @@ RLVE_SOURCE_ENVS = {
     "Graphs/GraphIsomorphism-v0",
     "Graphs/GridComponent-v0",
     "Graphs/HamiltonianPath-v0",
-    "Graphs/HamiltonianPathExistence-v0",
     "Graphs/LongestPath-v0",
     "Graphs/MaximumAchromaticNumber-v0",
     "Graphs/MaximumClique-v0",
@@ -205,7 +204,6 @@ ENVS_FROM_RLVE = {
     "Graphs/GraphIsomorphism-v0": "graph_isomorphism",
     "Graphs/GridComponent-v0": "grid_component",
     "Graphs/HamiltonianPath-v0": "hamiltonian_path",
-    "Graphs/HamiltonianPathExistence-v0": "hamiltonian_path_existence",
     "Graphs/LongestPath-v0": "longest_path",
     "Graphs/MaximumAchromaticNumber-v0": "maximum_achromatic_number",
     "Graphs/MaximumClique-v0": "maximum_clique",
@@ -298,6 +296,11 @@ PARTIAL_CREDIT_ENVS = {
     },
     "Graphs/MinimumWeightedSpanningTree-v0": {
         "reason": "Optimization puzzle: minimizes weighted depth of spanning tree",
+        "max_wrong_reward": 1.0,
+        "allow_alternative_solutions": True,
+    },
+    "Algorithmic/WarehouseConstruction-v0": {
+        "reason": "Optimization puzzle: minimizes warehouse + transport costs",
         "max_wrong_reward": 1.0,
         "allow_alternative_solutions": True,
     },
