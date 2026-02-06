@@ -71,7 +71,6 @@ RLVE_SOURCE_ENVS = {
     "Graphs/MixedGraphEulerianCircuit-v0",
     "Graphs/Patrol-v0",
     "Graphs/SpyNetwork-v0",
-    "Graphs/TreeAddOneEdgeDiameter-v0",
     "Graphs/TreeCenter-v0",
     "Graphs/TreeChangeOneEdgeDiameter-v0",
     "Graphs/TreeColoring-v0",
@@ -169,12 +168,10 @@ ENVS_FROM_PERCEPTION = {
 
 # VGRP sourced environments
 ENVS_FROM_VGRP = {
-    "Logic/Battleships-v0": "battleships",
     "Logic/Binairo-v0": "binairo",
     "Logic/Futoshiki-v0": "futoshiki",
     "Logic/Hitori-v0": "hitori",
     "Logic/Renzoku-v0": "renzoku",
-    "Logic/StarBattle-v0": "starbattle",
     "Logic/Thermometers-v0": "thermometers",
 }
 
@@ -236,7 +233,6 @@ ENVS_FROM_RLVE = {
     "Graphs/MixedGraphEulerianCircuit-v0": "mixed_graph_eulerian_circuit",
     "Graphs/Patrol-v0": "patrol",
     "Graphs/SpyNetwork-v0": "spy_network",
-    "Graphs/TreeAddOneEdgeDiameter-v0": "tree_add_one_edge_diameter",
     "Graphs/TreeCenter-v0": "tree_center",
     "Graphs/TreeChangeOneEdgeDiameter-v0": "tree_change_one_edge_diameter",
     "Graphs/TreeColoring-v0": "tree_coloring",
@@ -276,11 +272,6 @@ PARTIAL_CREDIT_ENVS = {
     "Puzzles/Tsumego-v0": {
         "reason": "Go coordinates: 0.05 for valid format, 0.01 otherwise",
         "max_wrong_reward": 0.1,
-    },
-    "Logic/StarBattle-v0": {
-        "reason": "Accepts any solution satisfying constraints",
-        "max_wrong_reward": 1.0,
-        "allow_alternative_solutions": True,
     },
     "Logic/Thermometers-v0": {
         "reason": "Accepts any solution satisfying constraints",
@@ -323,11 +314,6 @@ PARTIAL_CREDIT_ENVS = {
     },
     "Graphs/MinimumWeightedSpanningTree-v0": {
         "reason": "Optimization puzzle: minimizes weighted depth of spanning tree",
-        "max_wrong_reward": 1.0,
-        "allow_alternative_solutions": True,
-    },
-    "Graphs/TreeAddOneEdgeDiameter-v0": {
-        "reason": "Optimization puzzle: minimizes tree diameter by adding edge",
         "max_wrong_reward": 1.0,
         "allow_alternative_solutions": True,
     },

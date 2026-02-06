@@ -731,19 +731,6 @@ register(
 )
 
 register(
-    id="Graphs/TreeAddOneEdgeDiameter-v0",
-    entry_point="gym_v.envs.single_turn.graphs.tree_add_one_edge_diameter:TreeAddOneEdgeDiameterEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n=10,
-        node_radius=20,
-        image_width=800,
-        image_height=700,
-        num_players=1,
-    ),
-)
-
-register(
     id="Graphs/TreeCenter-v0",
     entry_point="gym_v.envs.single_turn.graphs.tree_center:TreeCenterEnv",
     max_episode_steps=1,
@@ -854,24 +841,11 @@ register(
 
 # --- Geometry (9 environments) ---
 
-# --- Graphs (28 environments) ---
+# --- Graphs (27 environments) ---
 
-# --- Logic (12 environments) ---
+# --- Logic (10 environments) ---
 
 # --- Puzzles (39 environments) ---
-
-register(
-    id="Logic/Battleships-v0",
-    entry_point="gym_v.envs.single_turn.logic.battleships:BattleshipsEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        size=6,
-        num_hints=0,
-        cell_px=55,
-        padding=50,
-        num_players=1,
-    ),
-)
 
 register(
     id="Logic/Binairo-v0",
@@ -1340,19 +1314,6 @@ register(
         grid_size=6,
         stars_per_region=1,
         cell_size=50,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Logic/StarBattle-v0",
-    entry_point="gym_v.envs.single_turn.logic.starbattle:StarBattleEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        size=8,
-        stars_per_group=1,
-        cell_px=50,
-        padding=20,
         num_players=1,
     ),
 )
