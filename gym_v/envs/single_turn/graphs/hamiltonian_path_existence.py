@@ -158,7 +158,7 @@ Example: `0 2 1` (do **NOT** include the backticks or quotes); this means the pa
 
     def _generate(self) -> None:
         """Generate problem instance with guaranteed Hamiltonian path."""
-        N = int(self.np_random.integers(3, self._max_n + 1))
+        N = int(self.np_random.integers(6, self._max_n + 1))
         self._N = N
 
         edges = []

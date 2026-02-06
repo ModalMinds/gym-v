@@ -188,7 +188,7 @@ Example: `0 1 {N_minus_1}` (do **NOT** include the backticks or quotes); this me
 
         Ports generation logic from RLVE using self.np_random.
         """
-        N = int(self.np_random.integers(3, self._max_n + 1))
+        N = int(self.np_random.integers(6, self._max_n + 1))
 
         dominated = [
             self.np_random.random() < self._dominated_probability for _ in range(N)
