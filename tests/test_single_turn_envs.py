@@ -25,7 +25,6 @@ RLVE_SOURCE_ENVS = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0",
     "Algorithmic/BinaryTreeLeafNumExpectation-v0",
-    "Algorithmic/CardColoringCounting-v0",
     "Algorithmic/CirculatingGrid-v0",
     "Algorithmic/CoinSquareGame-v0",
     "Algorithmic/FaceRightWay-v0",
@@ -35,7 +34,6 @@ RLVE_SOURCE_ENVS = {
     "Algorithmic/LandformGenerationCounting-v0",
     "Algorithmic/MatrixPermutationBothDiagonalOne-v0",
     "Algorithmic/MatrixPermutationMainDiagonalOne-v0",
-    "Algorithmic/MatrixPooling-v0",
     "Algorithmic/MaxGridPathIntersection-v0",
     "Algorithmic/MonochromeBlockCounting-v0",
     "Algorithmic/NewNimGame-v0",
@@ -185,7 +183,6 @@ ENVS_FROM_RLVE = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0": "addition_table",
     "Algorithmic/BinaryTreeLeafNumExpectation-v0": "binary_tree_leaf_num_expectation",
-    "Algorithmic/CardColoringCounting-v0": "card_coloring_counting",
     "Algorithmic/CirculatingGrid-v0": "circulating_grid",
     "Algorithmic/CoinSquareGame-v0": "coin_square_game",
     "Algorithmic/FaceRightWay-v0": "face_right_way",
@@ -195,7 +192,6 @@ ENVS_FROM_RLVE = {
     "Algorithmic/LandformGenerationCounting-v0": "landform_generation_counting",
     "Algorithmic/MatrixPermutationBothDiagonalOne-v0": "matrix_permutation_both_diagonal_one",
     "Algorithmic/MatrixPermutationMainDiagonalOne-v0": "matrix_permutation_main_diagonal_one",
-    "Algorithmic/MatrixPooling-v0": "matrix_pooling",
     "Algorithmic/MaxGridPathIntersection-v0": "max_grid_path_intersection",
     "Algorithmic/MonochromeBlockCounting-v0": "monochrome_block_counting",
     "Algorithmic/NewNimGame-v0": "new_nim_game",

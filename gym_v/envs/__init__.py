@@ -8,7 +8,7 @@ from gym_v.envs.registration import register
 
 # --- Arc (1 environment) ---
 
-# --- Algorithmic (28 environments) ---
+# --- Algorithmic (26 environments) ---
 
 register(
     id="Algorithmic/AdditionTable-v0",
@@ -78,17 +78,6 @@ register(
         image_width=800,
         image_height=600,
         node_radius=20,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Algorithmic/CardColoringCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.card_coloring_counting:CardColoringCountingEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        N=8,
-        K=2,
         num_players=1,
     ),
 )
@@ -362,18 +351,6 @@ register(
     kwargs=dict(
         N=4,
         cell_px=64,
-        padding=24,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Algorithmic/MatrixPooling-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.matrix_pooling:MatrixPoolingEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n_m=7,
-        cell_px=56,
         padding=24,
         num_players=1,
     ),
