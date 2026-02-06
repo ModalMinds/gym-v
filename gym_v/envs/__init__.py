@@ -8,7 +8,7 @@ from gym_v.envs.registration import register
 
 # --- Arc (1 environment) ---
 
-# --- Algorithmic (29 environments) ---
+# --- Algorithmic (28 environments) ---
 
 register(
     id="Algorithmic/AdditionTable-v0",
@@ -846,19 +846,6 @@ register(
         image_width=800,
         image_height=600,
         node_radius=25,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Algorithmic/WhackAMole-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.whack_a_mole:WhackAMoleEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n_m=4,
-        max_beat=3,
-        cell_px=80,
-        padding=24,
         num_players=1,
     ),
 )

@@ -41,7 +41,6 @@ RLVE_SOURCE_ENVS = {
     "Algorithmic/NewNimGame-v0",
     "Algorithmic/StoneGame-v0",
     "Algorithmic/StoneIntervalsGame-v0",
-    "Algorithmic/WhackAMole-v0",
     # Geometry
     "Geometry/ConvexHull-v0",
     "Geometry/LargestConvexPolygon-v0",
@@ -208,7 +207,6 @@ ENVS_FROM_RLVE = {
     "Algorithmic/NewNimGame-v0": "new_nim_game",
     "Algorithmic/StoneGame-v0": "stone_game",
     "Algorithmic/StoneIntervalsGame-v0": "stone_intervals_game",
-    "Algorithmic/WhackAMole-v0": "whack_a_mole",
     # Geometry
     "Geometry/ConvexHull-v0": "convex_hull",
     "Geometry/LargestConvexPolygon-v0": "largest_convex_polygon",
