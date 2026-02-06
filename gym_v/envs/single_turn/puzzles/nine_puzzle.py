@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class NinePuzzleEnv(Env):
-    # Meta: source=RLVE, category=puzzles, subcategory=sliding
-    # Reasoning: spatial, logical
+    # Meta: source=RLVE, category=puzzles, turn=single
     """RLVE Nine puzzle as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

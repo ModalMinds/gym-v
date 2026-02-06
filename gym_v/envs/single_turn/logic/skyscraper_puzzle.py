@@ -12,8 +12,7 @@ from gym_v import Env, Observation
 
 
 class SkyscraperPuzzleEnv(Env):
-    # Meta: source=RLVE, category=puzzles, subcategory=constraint
-    # Reasoning: logical, spatial
+    # Meta: source=RLVE, category=logic, turn=single
     """RLVE Skyscraper puzzle as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

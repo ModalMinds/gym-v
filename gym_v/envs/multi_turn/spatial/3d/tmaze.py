@@ -6,8 +6,7 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class TMazeEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a T-shaped maze to reach the goal.
 
@@ -37,8 +36,7 @@ class TMazeEnv(MiniWorldBaseEnv):
 
 
 class TMazeLeftEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a T-shaped maze with the goal on the left.
 
@@ -67,8 +65,7 @@ class TMazeLeftEnv(MiniWorldBaseEnv):
 
 
 class TMazeRightEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a T-shaped maze with the goal on the right.
 

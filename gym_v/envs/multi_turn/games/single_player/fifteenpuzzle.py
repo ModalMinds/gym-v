@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class FifteenPuzzleEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: spatial, logical
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """15-Puzzle sliding puzzle game using TextArena's FifteenPuzzle environment.
 

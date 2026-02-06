@@ -574,8 +574,7 @@ The game ends when one player successfully places the last ball on top of the py
 
 
 class PyramidChessQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: spatial, logical
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Pyramid Chess QA environment.
 

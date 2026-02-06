@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
-
 from gym_v.utils.vgrp_base import Constraint, PuzzleFactory
 from gym_v.utils.vgrp_utils import generate_puzzle
 
@@ -111,8 +110,7 @@ class ThermometersPuzzleFactory(PuzzleFactory):
 
 
 class ThermometersEnv(Env):
-    # Meta: source=VGRP, category=puzzles, subcategory=constraint
-    # Reasoning: logical
+    # Meta: source=VGRP, category=logic, turn=single
     """Thermometers puzzle using VGRP-Bench's Thermometers puzzle generator.
 
     Fill thermometers from the bulb according to row/column clues.

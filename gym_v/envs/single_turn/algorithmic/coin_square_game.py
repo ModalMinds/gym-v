@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class CoinSquareGameEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=counting
-    # Reasoning: mathematical, strategic
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Coin Square Game as a single-turn environment.
 
     Alice and Bob play a game with coins in a row. Players take turns removing

@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class FrozenLakeEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """Frozen Lake navigation game using TextArena's FrozenLake environment.
 

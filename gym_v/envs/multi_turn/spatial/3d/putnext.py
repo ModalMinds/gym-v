@@ -6,8 +6,7 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class PutNextEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Pick up a box and place it next to the target box.
 

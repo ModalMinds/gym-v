@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class WeightedBinarytreeEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=tree
-    # Reasoning: mathematical, logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Weighted Binary Tree as a single-turn environment.
 
     Problem: Given N nodes with scores d_i (where i = 0 to N-1), construct a binary

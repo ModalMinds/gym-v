@@ -217,8 +217,7 @@ class SphinxOddOneOutBaseEnv(Env):
 
 
 class OddOneOutEnv(SphinxOddOneOutBaseEnv):
-    # Meta: source=Sphinx, category=perception, subcategory=pattern
-    # Reasoning: pattern
+    # Meta: source=Sphinx, category=cognition, turn=single
     # Overrides: visual_complexity=simple_geometry
     """Odd One Out task with colored grid patterns.
 
@@ -266,8 +265,7 @@ class OddOneOutEnv(SphinxOddOneOutBaseEnv):
 
 
 class OddOneOutPolyEnv(SphinxOddOneOutBaseEnv):
-    # Meta: source=Sphinx, category=perception, subcategory=pattern
-    # Reasoning: pattern
+    # Meta: source=Sphinx, category=cognition, turn=single
     # Overrides: visual_complexity=simple_geometry
     """Odd One Out task with polygon shapes.
 

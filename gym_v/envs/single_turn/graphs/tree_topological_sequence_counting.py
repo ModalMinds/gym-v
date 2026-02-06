@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class TreeTopologicalSequenceCountingEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=tree
-    # Reasoning: mathematical, logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Tree Topological Sequence Counting as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

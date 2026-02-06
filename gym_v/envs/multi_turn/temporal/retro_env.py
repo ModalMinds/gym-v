@@ -15,32 +15,19 @@ logger = get_logger()
 
 
 class RetroGymVEnv(Env):
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: pattern, spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial, strategic
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial, strategic
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial, strategic
-    # Meta: source=Retro, category=temporal
-    # Reasoning: spatial
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
+    # Meta: source=Retro, category=temporal, turn=multi
     """Wrapper for stable-retro environments.
 
     This adapter wraps stable-retro's RetroEnv to provide a gym_v.Env interface.

@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class VisibleLineEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
-    # Reasoning: spatial, mathematical
+    # Meta: source=RLVE, category=geometry, turn=single
     """RLVE Visible Line as a single-turn environment.
 
     Given N lines on the 2D plane (each represented as y = Ax + B), determine

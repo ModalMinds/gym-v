@@ -50,8 +50,7 @@ def circle_from_three_points(
 
 
 class SmallestCircleEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
-    # Reasoning: spatial, mathematical
+    # Meta: source=RLVE, category=geometry, turn=single
     """RLVE Smallest Circle problem as a single-turn environment.
 
     Task: Given a set of points on a 2D plane, find the smallest circle that

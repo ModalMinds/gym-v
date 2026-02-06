@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class MiniSudokuEnv(Env):
-    # Meta: source=ReasoningGym, category=puzzles, subcategory=constraint
-    # Reasoning: logical
+    # Meta: source=ReasoningGym, category=logic, turn=single
     # Difficulty: grid_size=4x4
     """Mini Sudoku (4x4) puzzle using reasoning-gym's Mini Sudoku dataset.
 

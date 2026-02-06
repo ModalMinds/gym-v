@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class HamiltonianPathExistenceEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: spatial, logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Hamiltonian Path Existence as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

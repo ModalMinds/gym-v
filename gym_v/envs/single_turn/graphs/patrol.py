@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class PatrolEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: spatial, logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Patrol as a single-turn environment.
 
     Given a tree with N vertices, you can add K edges. Find the minimum number

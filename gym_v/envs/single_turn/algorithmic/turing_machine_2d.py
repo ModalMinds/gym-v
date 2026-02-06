@@ -18,8 +18,7 @@ logger = get_logger()
 
 
 class TuringMachineQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: logical, pattern
+    # Meta: source=GameRL, category=algorithmic, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """2D Turing Machine QA environment.
 

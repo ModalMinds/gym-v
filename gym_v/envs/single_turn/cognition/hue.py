@@ -18,8 +18,7 @@ logger = get_logger()
 
 
 class HueQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=pattern
-    # Reasoning: pattern
+    # Meta: source=GameRL, category=cognition, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Hue color gradient puzzle QA environment.
 

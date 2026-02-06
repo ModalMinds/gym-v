@@ -34,8 +34,7 @@ GAME_RULES = dedent("""
 
 
 class MazeQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: spatial
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Maze Q&A environment.
 

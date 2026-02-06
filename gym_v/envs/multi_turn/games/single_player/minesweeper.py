@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class MinesweeperEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: logical, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """Minesweeper logic puzzle game using TextArena's Minesweeper environment.
 

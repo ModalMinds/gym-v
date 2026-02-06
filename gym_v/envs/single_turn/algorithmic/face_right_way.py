@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class FaceRightWayEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=counting
-    # Reasoning: logical
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Face Right Way as a single-turn environment.
 
     Given a 0/1 array representing arrows (0=right, 1=left), find the minimum

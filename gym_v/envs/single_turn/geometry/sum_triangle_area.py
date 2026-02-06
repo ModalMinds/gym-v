@@ -19,8 +19,7 @@ logger = get_logger()
 
 
 class SumTriangleAreaEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
-    # Reasoning: mathematical, spatial
+    # Meta: source=RLVE, category=geometry, turn=single
     """RLVE Sum of triangle areas as a single-turn environment.
 
     Source: https://www.luogu.com.cn/problem/P3476

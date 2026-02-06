@@ -27,8 +27,7 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class GraphToAdjacencyEnv(Env):
-    # Meta: source=Perception, category=perception, subcategory=graph
-    # Reasoning: spatial, logical
+    # Meta: source=Perception, category=perception, turn=single
     """Graph to Adjacency perception environment.
 
     The agent must perceive a graph visualization and extract the

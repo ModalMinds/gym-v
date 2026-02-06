@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class StarBattleQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: logical, spatial
+    # Meta: source=GameRL, category=logic, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Star Battle QA environment.
 

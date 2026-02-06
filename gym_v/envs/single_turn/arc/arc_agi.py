@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class ArcAgiEnv(Env):
-    # Meta: source=ReasoningGym, category=arc
-    # Reasoning: pattern, spatial, logical
+    # Meta: source=ReasoningGym, category=arc, turn=single
     """ARC-AGI puzzle using reasoning-gym's arc_agi dataset.
 
     2D grid pattern recognition: find the rule from examples and apply it to a

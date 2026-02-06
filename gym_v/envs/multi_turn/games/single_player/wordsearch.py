@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class WordSearchEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: pattern, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """Crosswords puzzle game using TextArena's Crosswords environment."""
 

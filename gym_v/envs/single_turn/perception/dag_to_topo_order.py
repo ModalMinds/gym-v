@@ -23,8 +23,7 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class DAGToTopoOrderEnv(Env):
-    # Meta: source=Perception, category=perception, subcategory=graph
-    # Reasoning: logical
+    # Meta: source=Perception, category=perception, turn=single
     """DAG to Topological Order perception environment.
 
     The agent must perceive a DAG (Directed Acyclic Graph) visualization

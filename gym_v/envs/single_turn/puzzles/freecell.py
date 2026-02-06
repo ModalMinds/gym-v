@@ -50,8 +50,7 @@ class Card:
 
 
 class FreecellQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: logical
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """FreeCell QA environment.
 

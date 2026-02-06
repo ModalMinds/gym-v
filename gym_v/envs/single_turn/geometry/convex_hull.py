@@ -14,8 +14,7 @@ logger = get_logger()
 
 
 class ConvexHullEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
-    # Reasoning: spatial, mathematical
+    # Meta: source=RLVE, category=geometry, turn=single
     """RLVE convex hull as a single-turn environment."""
 
     prompt_template = r"""You are given a set of {N} points on a 2D plane labeled from 0 to {N_minus_1}.

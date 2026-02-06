@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class MixedGraphEulerianCircuitEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Mixed Graph Eulerian Circuit as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

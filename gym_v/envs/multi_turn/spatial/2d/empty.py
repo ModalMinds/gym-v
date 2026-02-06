@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class EmptyEnv(Env):
-    # Meta: source=Minigrid, category=spatial, subcategory=2d
-    # Reasoning: spatial
+    # Meta: source=Minigrid, category=spatial, turn=multi
     """Empty grid environment using Minigrid.
 
     The agent must reach the green goal square. The environment is empty with no obstacles.

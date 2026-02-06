@@ -6,8 +6,7 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class OneRoomEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a single room.
 
@@ -36,8 +35,7 @@ class OneRoomEnv(MiniWorldBaseEnv):
 
 
 class OneRoomS6Env(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a 6x6 room.
 
@@ -66,8 +64,7 @@ class OneRoomS6Env(MiniWorldBaseEnv):
 
 
 class OneRoomS6FastEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a 6x6 room with faster movement.
 

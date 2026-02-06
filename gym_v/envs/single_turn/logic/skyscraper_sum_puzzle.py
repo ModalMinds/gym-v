@@ -12,8 +12,7 @@ from gym_v import Env, Observation
 
 
 class SkyscraperSumPuzzleEnv(Env):
-    # Meta: source=RLVE, category=puzzles, subcategory=constraint
-    # Reasoning: logical, mathematical
+    # Meta: source=RLVE, category=logic, turn=single
     """RLVE Skyscraper sum puzzle as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

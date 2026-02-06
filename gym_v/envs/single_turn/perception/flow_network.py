@@ -23,8 +23,7 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class FlowNetworkEnv(Env):
-    # Meta: source=Perception, category=perception, subcategory=chart
-    # Reasoning: logical, mathematical
+    # Meta: source=Perception, category=perception, turn=single
     """Flow Network perception environment.
 
     The agent must perceive a network flow graph visualization with

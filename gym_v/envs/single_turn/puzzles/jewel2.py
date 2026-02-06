@@ -431,8 +431,7 @@ Maximize your **Total Cleared** count by strategically performing clear and swap
 
 
 class Jewel2QAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=pattern
-    # Reasoning: pattern, spatial
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Jewel2 QA Environment with 7 question types.
 

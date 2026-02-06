@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class AlquerqueEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: strategic, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: player_count=multi_player
     """
     Alquerque game using TextArena's Alquerque environment with visual rendering.

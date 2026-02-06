@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class RushHourEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: spatial, logical
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """RushHour sliding block puzzle game using TextArena's RushHour environment.
 

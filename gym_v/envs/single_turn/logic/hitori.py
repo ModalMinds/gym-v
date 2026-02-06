@@ -11,7 +11,6 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
-
 from gym_v.utils.vgrp_base import Constraint, PuzzleFactory
 
 logger = get_logger()
@@ -121,8 +120,7 @@ class HitoriPuzzleFactory(PuzzleFactory):
 
 
 class HitoriEnv(Env):
-    # Meta: source=VGRP, category=puzzles, subcategory=constraint
-    # Reasoning: logical
+    # Meta: source=VGRP, category=logic, turn=single
     """Hitori puzzle using VGRP-Bench's factory.
 
     Shade some cells so that:

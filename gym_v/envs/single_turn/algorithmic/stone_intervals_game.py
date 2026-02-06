@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class StoneIntervalsGameEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=counting
-    # Reasoning: mathematical, strategic
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Stone Intervals Game as a single-turn environment.
 
     Alice and Bob play an optimal stone collection game on N piles where

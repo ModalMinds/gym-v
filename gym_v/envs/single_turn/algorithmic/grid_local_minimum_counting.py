@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class GridLocalMinimumCountingEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=grid
-    # Reasoning: mathematical, spatial
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE grid local minimum counting as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

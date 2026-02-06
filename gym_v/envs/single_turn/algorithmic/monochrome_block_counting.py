@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class MonochromeBlockCountingEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=grid
-    # Reasoning: mathematical
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Monochrome block counting as a single-turn environment.
 
     This environment asks the agent to count the number of distinct ways to build

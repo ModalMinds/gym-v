@@ -31,8 +31,7 @@ class TreeNode:
 
 
 class TreeToTraversalEnv(Env):
-    # Meta: source=Perception, category=perception, subcategory=graph
-    # Reasoning: logical
+    # Meta: source=Perception, category=perception, turn=single
     """Tree to Traversal perception environment.
 
     The agent must perceive a binary tree visualization and extract

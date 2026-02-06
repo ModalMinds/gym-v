@@ -277,8 +277,7 @@ class ThreeDReconstructionGame:
 
 
 class ReconstructionQAEnv(Env):
-    # Meta: source=GameRL, category=perception, subcategory=pattern
-    # Reasoning: spatial
+    # Meta: source=GameRL, category=perception, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """3D Reconstruction Question-Answering Environment.
 

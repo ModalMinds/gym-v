@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class RectangleCountEnv(Env):
-    # Meta: source=ReasoningGym, category=algorithmic, subcategory=matrix
-    # Reasoning: spatial, mathematical
+    # Meta: source=ReasoningGym, category=cognition, turn=single
     """Rectangle Count puzzle using reasoning-gym's dataset.
 
     The player counts rectangles in an ASCII grid.

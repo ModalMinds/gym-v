@@ -6,8 +6,7 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class FourRoomsEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through four connected rooms to reach the goal.
 
@@ -38,8 +37,7 @@ class FourRoomsEnv(MiniWorldBaseEnv):
 
 
 class ThreeRoomsEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through three connected rooms to reach the goal.
 
@@ -70,8 +68,7 @@ class ThreeRoomsEnv(MiniWorldBaseEnv):
 
 
 class RoomObjectsEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate to the goal in a room with objects.
 

@@ -223,8 +223,7 @@ class SphinxTransformResultBaseEnv(Env):
 
 
 class TransformResultEnv(SphinxTransformResultBaseEnv):
-    # Meta: source=Sphinx, category=perception, subcategory=pattern
-    # Reasoning: pattern, spatial
+    # Meta: source=Sphinx, category=cognition, turn=single
     # Overrides: visual_complexity=simple_geometry
     """Transform Result Identify task with colored grid patterns.
 
@@ -272,8 +271,7 @@ class TransformResultEnv(SphinxTransformResultBaseEnv):
 
 
 class TransformResultPolyEnv(SphinxTransformResultBaseEnv):
-    # Meta: source=Sphinx, category=perception, subcategory=pattern
-    # Reasoning: pattern, spatial
+    # Meta: source=Sphinx, category=cognition, turn=single
     # Overrides: visual_complexity=simple_geometry
     """Transform Result Identify task with polygon shapes (original Sphinx style).
 

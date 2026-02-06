@@ -29,8 +29,7 @@ ARC_COLORS = [
 
 
 class Arc1DEnv(Env):
-    # Meta: source=ReasoningGym, category=algorithmic, subcategory=counting
-    # Reasoning: pattern, logical
+    # Meta: source=ReasoningGym, category=arc, turn=single
     """ARC 1D puzzle using reasoning-gym's dataset.
 
     The player finds a rule from examples and applies it to a test input.

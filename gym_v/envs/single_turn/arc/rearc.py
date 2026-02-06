@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class ReArcEnv(Env):
-    # Meta: source=ReasoningGym, category=arc
-    # Reasoning: pattern, spatial, logical
+    # Meta: source=ReasoningGym, category=arc, turn=single
     """ReARC puzzle using reasoning-gym's rearc dataset.
 
     Procedurally generated 2D ARC-style puzzles with controllable difficulty.

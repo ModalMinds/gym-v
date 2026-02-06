@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class WarehouseConstructionEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=counting
-    # Reasoning: mathematical, spatial
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Warehouse Construction as a single-turn environment.
 
     Given N factories arranged from top to bottom along a mountain, each with

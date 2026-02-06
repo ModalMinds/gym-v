@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class RubiksCubeQAEnv(Env):
-    # Meta: source=GameRL, category=perception, subcategory=pattern
-    # Reasoning: spatial, logical
+    # Meta: source=GameRL, category=cognition, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Rubik's Cube QA environment.
 

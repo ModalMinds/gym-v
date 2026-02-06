@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from gym_v import Env, Observation, get_logger
-
 from gym_v.utils.vgrp_base import (
     Constraint,
     ConstraintColNoRepeat,
@@ -90,8 +89,7 @@ class RenzokuPuzzleFactory(PuzzleFactory):
 
 
 class RenzokuEnv(Env):
-    # Meta: source=VGRP, category=puzzles, subcategory=constraint
-    # Reasoning: logical, mathematical
+    # Meta: source=VGRP, category=logic, turn=single
     """Renzoku puzzle using VGRP-Bench's factory.
 
     Fill the grid with numbers 1-N (like Sudoku).

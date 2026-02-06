@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from gym_v import Env, Observation, get_logger
-
 from gym_v.utils.vgrp_base import Constraint, PuzzleFactory
 from gym_v.utils.vgrp_utils import generate_puzzle
 
@@ -196,8 +195,7 @@ class BattleshipsPuzzleFactory(PuzzleFactory):
 
 
 class BattleshipsEnv(Env):
-    # Meta: source=VGRP, category=puzzles, subcategory=constraint
-    # Reasoning: logical, spatial
+    # Meta: source=VGRP, category=logic, turn=single
     """Battleships puzzle using VGRP-Bench's Battleships puzzle generator.
 
     Place ships in grid according to clues.

@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class SokobanEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: spatial, logical
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """Sokoban puzzle game using TextArena's Sokoban environment.
 

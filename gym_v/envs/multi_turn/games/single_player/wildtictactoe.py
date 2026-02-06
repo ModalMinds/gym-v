@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class WildTicTacToeEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: strategic, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: player_count=multi_player
     """
     Wild Tic Tac Toe game using TextArena's WildTicTacToe environment with visual rendering.

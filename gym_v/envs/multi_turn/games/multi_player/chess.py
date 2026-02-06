@@ -19,8 +19,7 @@ logger = get_logger()
 
 
 class ChessEnv(Env):
-    # Meta: source=PettingZoo, category=games, subcategory=pettingzoo
-    # Reasoning: strategic, spatial
+    # Meta: source=PettingZoo, category=games, turn=multi
     # Overrides: player_count=multi_player
     """
     Chess game using PettingZoo's chess environment.

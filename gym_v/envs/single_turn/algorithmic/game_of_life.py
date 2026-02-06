@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class GameOfLifeEnv(Env):
-    # Meta: source=ReasoningGym, category=algorithmic, subcategory=grid
-    # Reasoning: pattern, logical
+    # Meta: source=ReasoningGym, category=algorithmic, turn=single
     """Conway's Game of Life simulation using reasoning-gym's dataset.
 
     The player predicts the state of the board after N simulation steps.

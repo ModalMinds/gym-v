@@ -6,8 +6,7 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class MazeEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a maze to reach the goal.
 
@@ -37,8 +36,7 @@ class MazeEnv(MiniWorldBaseEnv):
 
 
 class MazeS2Env(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a 2x2 maze to reach the goal.
 
@@ -67,8 +65,7 @@ class MazeS2Env(MiniWorldBaseEnv):
 
 
 class MazeS3Env(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a 3x3 maze to reach the goal.
 
@@ -97,8 +94,7 @@ class MazeS3Env(MiniWorldBaseEnv):
 
 
 class MazeS3FastEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a 3x3 maze with faster movement.
 

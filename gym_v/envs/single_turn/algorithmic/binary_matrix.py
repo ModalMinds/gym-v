@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class BinaryMatrixEnv(Env):
-    # Meta: source=ReasoningGym, category=algorithmic, subcategory=matrix
-    # Reasoning: logical, pattern
+    # Meta: source=ReasoningGym, category=algorithmic, turn=single
     """Binary Matrix puzzle using reasoning-gym's dataset.
 
     The player finds Manhattan distance to nearest 0 for each cell.

@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class RottenOrangesEnv(Env):
-    # Meta: source=ReasoningGym, category=algorithmic, subcategory=grid
-    # Reasoning: spatial, logical
+    # Meta: source=ReasoningGym, category=algorithmic, turn=single
     """Rotten Oranges puzzle using reasoning-gym's dataset.
 
     The player determines minimum minutes for all oranges to rot.

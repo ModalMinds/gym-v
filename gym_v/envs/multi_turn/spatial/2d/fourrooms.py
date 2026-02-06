@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class FourRoomsEnv(Env):
-    # Meta: source=Minigrid, category=spatial, subcategory=2d
-    # Reasoning: spatial
+    # Meta: source=Minigrid, category=spatial, turn=multi
     """FourRooms environment using Minigrid.
 
     Classic four rooms environment. The agent must navigate through four rooms

@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class MinimumChromaticNumberEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Minimum Chromatic Number as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

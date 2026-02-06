@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class Game2048Env(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: strategic, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """2048 tile-merging puzzle game using TextArena's 2048 environment.
 

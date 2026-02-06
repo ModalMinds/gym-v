@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from gym_v import Env, Observation, get_logger
-
 from gym_v.utils.vgrp_base import Constraint, PuzzleFactory
 from gym_v.utils.vgrp_utils import generate_puzzle
 
@@ -137,8 +136,7 @@ class StarBattlePuzzleFactory(PuzzleFactory):
 
 
 class StarBattleEnv(Env):
-    # Meta: source=VGRP, category=puzzles, subcategory=constraint
-    # Reasoning: logical, spatial
+    # Meta: source=VGRP, category=logic, turn=single
     """Star Battle puzzle using VGRP-Bench's factory.
 
     Place stars in the grid such that:

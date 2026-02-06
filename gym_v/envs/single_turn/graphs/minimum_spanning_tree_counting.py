@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class MinimumSpanningTreeCountingEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: mathematical, logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Minimum Spanning Tree Counting as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class GridComponentEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: spatial, logical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Grid Component as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

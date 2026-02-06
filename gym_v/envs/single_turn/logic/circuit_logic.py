@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class CircuitLogicEnv(Env):
-    # Meta: source=ReasoningGym, category=algorithmic, subcategory=counting
-    # Reasoning: logical
+    # Meta: source=ReasoningGym, category=logic, turn=single
     """Circuit Logic puzzle using reasoning-gym's dataset.
 
     The player evaluates a logic circuit given input assignments.

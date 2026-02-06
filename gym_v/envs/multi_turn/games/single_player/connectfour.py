@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class ConnectFourEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: strategic, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: player_count=multi_player
     """
     Connect Four game using TextArena's ConnectFour environment with visual rendering.

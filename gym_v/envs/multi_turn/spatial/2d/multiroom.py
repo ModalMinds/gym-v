@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class MultiRoomEnv(Env):
-    # Meta: source=Minigrid, category=spatial, subcategory=2d
-    # Reasoning: spatial
+    # Meta: source=Minigrid, category=spatial, turn=multi
     """MultiRoom environment using Minigrid.
 
     The agent must navigate through multiple rooms to reach the goal.

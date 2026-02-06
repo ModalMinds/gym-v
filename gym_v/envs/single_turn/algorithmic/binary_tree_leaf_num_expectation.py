@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class BinaryTreeLeafNumExpectationEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=tree
-    # Reasoning: mathematical, logical
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Binary Tree Leaf Number Expectation as a single-turn environment.
 
     Problem: Given a uniformly random binary tree with N nodes, what is the

@@ -57,8 +57,7 @@ def _magic_doubly_even(n: int) -> np.ndarray:
 
 
 class MagicSquarePuzzleEnv(Env):
-    # Meta: source=RLVE, category=puzzles, subcategory=constraint
-    # Reasoning: mathematical, logical
+    # Meta: source=RLVE, category=logic, turn=single
     """RLVE Magic Square puzzle as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

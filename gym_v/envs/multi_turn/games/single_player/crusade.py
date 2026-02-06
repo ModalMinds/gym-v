@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class CrusadeEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: strategic, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: player_count=multi_player
     """
     Crusade game using TextArena's Crusade environment with visual rendering.

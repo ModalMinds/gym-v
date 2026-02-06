@@ -10,7 +10,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from gym_v import Env, Observation, get_logger
-
 from gym_v.utils.vgrp_base import Constraint, PuzzleFactory
 from gym_v.utils.vgrp_utils import generate_puzzle
 
@@ -121,8 +120,7 @@ class BinairoPuzzleFactory(PuzzleFactory):
 
 
 class BinairoEnv(Env):
-    # Meta: source=VGRP, category=puzzles, subcategory=constraint
-    # Reasoning: logical, pattern
+    # Meta: source=VGRP, category=logic, turn=single
     """Binairo puzzle using VGRP-Bench's Binairo puzzle generator.
 
     Fill the grid with white (w) and black (b) circles following the rules:

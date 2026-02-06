@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class BreakthroughEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: strategic, spatial
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: player_count=multi_player
     """
     Breakthrough game using TextArena's Breakthrough environment with visual rendering.

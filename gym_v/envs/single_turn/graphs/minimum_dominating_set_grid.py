@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class MinimumDominatingSetGridEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: logical, spatial
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Minimum Dominating Set Grid as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class NQueensEnv(Env):
-    # Meta: source=ReasoningGym, category=puzzles, subcategory=constraint
-    # Reasoning: logical, spatial
+    # Meta: source=ReasoningGym, category=logic, turn=single
     """N Queens puzzle using reasoning-gym's N Queens dataset.
 
     The player must place queens on a chess board such that no two queens

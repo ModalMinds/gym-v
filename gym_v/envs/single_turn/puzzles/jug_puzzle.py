@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class JugPuzzleEnv(Env):
-    # Meta: source=RLVE, category=puzzles, subcategory=search
-    # Reasoning: mathematical, logical
+    # Meta: source=RLVE, category=puzzles, turn=single
     """RLVE Jug Puzzle as a single-turn environment.
 
     Given N jugs with specified capacities (initially empty), fill one jug

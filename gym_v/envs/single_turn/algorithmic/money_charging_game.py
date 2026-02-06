@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class MoneyChargingGameEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=counting
-    # Reasoning: mathematical, strategic
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Money Charging Game as a single-turn environment.
 
     Given N nodes, each with associated values A[i][1], A[i][2], A[i][3],

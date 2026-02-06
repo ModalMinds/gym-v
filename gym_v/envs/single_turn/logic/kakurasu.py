@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class KakurasuEnv(Env):
-    # Meta: source=ReasoningGym, category=puzzles, subcategory=constraint
-    # Reasoning: logical, mathematical
+    # Meta: source=ReasoningGym, category=logic, turn=single
     """Kakurasu puzzle using reasoning-gym's Kakurasu dataset.
 
     In Kakurasu (also known as Kukurasu), the player fills a grid with 1s and 0s

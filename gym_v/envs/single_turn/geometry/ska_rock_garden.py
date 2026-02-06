@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class SkaRockGardenEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=geometry
-    # Reasoning: spatial, logical
+    # Meta: source=RLVE, category=geometry, turn=single
     """RLVE Ska Rock Garden as a single-turn environment.
 
     Given N points in a 2D plane, each with coordinates (X[i], Y[i]) and a swap

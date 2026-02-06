@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class TowerOfHanoiEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: logical
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """Tower of Hanoi mathematical puzzle game using TextArena's TowerOfHanoi environment.
 

@@ -22,8 +22,7 @@ logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 
 class ContourPlotEnv(Env):
-    # Meta: source=Perception, category=perception, subcategory=chart
-    # Reasoning: mathematical, spatial
+    # Meta: source=Perception, category=perception, turn=single
     """Contour Plot perception environment.
 
     The agent must perceive a contour plot of z = f(x, y) and

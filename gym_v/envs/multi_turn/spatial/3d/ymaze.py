@@ -6,8 +6,7 @@ from .miniworld_base import MiniWorldBaseEnv
 
 
 class YMazeEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a Y-shaped maze to reach the goal.
 
@@ -37,8 +36,7 @@ class YMazeEnv(MiniWorldBaseEnv):
 
 
 class YMazeLeftEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a Y-shaped maze with the goal on the left.
 
@@ -67,8 +65,7 @@ class YMazeLeftEnv(MiniWorldBaseEnv):
 
 
 class YMazeRightEnv(MiniWorldBaseEnv):
-    # Meta: source=MiniWorld, category=spatial, subcategory=3d
-    # Reasoning: spatial
+    # Meta: source=MiniWorld, category=spatial, turn=multi
     # Overrides: visual_complexity=3d_rendering
     """Navigate through a Y-shaped maze with the goal on the right.
 

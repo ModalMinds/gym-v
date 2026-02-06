@@ -14,8 +14,7 @@ logger = get_logger()
 
 
 class LightsOutEnv(Env):
-    # Meta: source=TextArena, category=games, subcategory=textarena
-    # Reasoning: logical
+    # Meta: source=TextArena, category=games, turn=multi
     # Overrides: interaction_mode=multi_turn
     """Lights Out logic puzzle game using TextArena's LightsOut environment.
 

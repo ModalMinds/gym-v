@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class GraphIsomorphismEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: logical, pattern
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Graph Isomorphism as a single-turn visual environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

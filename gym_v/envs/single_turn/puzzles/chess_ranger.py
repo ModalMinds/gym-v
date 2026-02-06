@@ -631,8 +631,7 @@ def convert_to_chess_notation(row_idx: int, col_idx: int) -> str:
 
 
 class ChessRangerQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: spatial, logical
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Chess Ranger QA environment.
 

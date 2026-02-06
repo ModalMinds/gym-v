@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class GridTriangleCountingEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=grid
-    # Reasoning: mathematical, spatial
+    # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE Grid Triangle Counting as a single-turn environment.
 
     Count the number of non-degenerate triangles with all three vertices

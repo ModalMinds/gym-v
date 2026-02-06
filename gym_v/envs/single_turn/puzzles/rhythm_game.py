@@ -16,8 +16,7 @@ logger = get_logger()
 
 
 class RhythmGameQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: pattern
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Rhythm Game QA environment.
 

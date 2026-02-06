@@ -18,8 +18,7 @@ logger = get_logger()
 
 
 class MinimumDirectedSpanningTreeEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=graph
-    # Reasoning: logical, mathematical
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Minimum Directed Spanning Tree (Arborescence) as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

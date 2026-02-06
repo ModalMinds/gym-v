@@ -15,8 +15,7 @@ logger = get_logger()
 
 
 class HitoriPuzzleEnv(Env):
-    # Meta: source=RLVE, category=puzzles, subcategory=constraint
-    # Reasoning: logical
+    # Meta: source=RLVE, category=logic, turn=single
     """RLVE Hitori puzzle as a single-turn environment."""
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -240,8 +240,7 @@ class SphinxSymmetryFillBaseEnv(Env):
 
 
 class SymmetryFillEnv(SphinxSymmetryFillBaseEnv):
-    # Meta: source=Sphinx, category=perception, subcategory=pattern
-    # Reasoning: pattern, spatial
+    # Meta: source=Sphinx, category=cognition, turn=single
     # Overrides: visual_complexity=simple_geometry
     """Symmetry Fill task with colored grid patterns.
 
@@ -289,8 +288,7 @@ class SymmetryFillEnv(SphinxSymmetryFillBaseEnv):
 
 
 class SymmetryFillPolyEnv(SphinxSymmetryFillBaseEnv):
-    # Meta: source=Sphinx, category=perception, subcategory=pattern
-    # Reasoning: pattern, spatial
+    # Meta: source=Sphinx, category=cognition, turn=single
     # Overrides: visual_complexity=simple_geometry
     """Symmetry Fill task with icon shapes (original Sphinx style).
 

@@ -18,8 +18,7 @@ logger = get_logger()
 
 
 class TangramQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=pattern
-    # Reasoning: spatial
+    # Meta: source=GameRL, category=geometry, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """Tangram QA environment.
 

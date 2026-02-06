@@ -17,8 +17,7 @@ logger = get_logger()
 
 
 class TreeAddOneEdgeDiameterEnv(Env):
-    # Meta: source=RLVE, category=algorithmic, subcategory=tree
-    # Reasoning: logical, spatial
+    # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Tree Add One Edge Diameter as a single-turn visual environment.
 
     Given a tree with N vertices and a new edge weight L, find which two vertices

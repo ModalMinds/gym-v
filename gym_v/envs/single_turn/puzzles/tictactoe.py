@@ -233,8 +233,7 @@ GAME_RULES = dedent("""
 
 
 class TicTacToeQAEnv(Env):
-    # Meta: source=GameRL, category=puzzles, subcategory=interactive
-    # Reasoning: strategic, spatial
+    # Meta: source=GameRL, category=puzzles, turn=single
     # Overrides: interaction_mode=single_turn, action_format=open_ended
     """TicTacToe Question-Answering Environment.
 
