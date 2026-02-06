@@ -8,7 +8,7 @@ from gym_v.envs.registration import register
 
 # --- Arc (1 environment) ---
 
-# --- Algorithmic (26 environments) ---
+# --- Algorithmic (24 environments) ---
 
 register(
     id="Algorithmic/AdditionTable-v0",
@@ -814,15 +814,15 @@ register(
     ),
 )
 
-# --- Cognition (6 environments) ---
+# --- Cognition (8 environments) ---
 
 # --- Geometry (9 environments) ---
 
-# --- Graphs (27 environments) ---
+# --- Graphs (29 environments) ---
 
-# --- Logic (10 environments) ---
+# --- Logic (20 environments) ---
 
-# --- Puzzles (39 environments) ---
+# --- Puzzles (24 environments) ---
 
 register(
     id="Logic/Binairo-v0",
@@ -1432,7 +1432,7 @@ register(
     ),
 )
 
-# --- Perception (14 environments) ---
+# --- Perception (12 environments) ---
 
 register(
     id="Perception/3DReconstruction-QA-v0",
