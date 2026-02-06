@@ -911,15 +911,6 @@ register(
     ),
 )
 
-register(
-    id="Puzzles/Klondike-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.klondike:KlondikeQAEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        question_type=None,
-        num_players=1,
-    ),
-)
 
 register(
     id="Puzzles/KnightSwap-v0",

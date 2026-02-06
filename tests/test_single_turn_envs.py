@@ -145,7 +145,6 @@ ENVS_PUZZLES = {
     "Puzzles/Freecell-QA-v0": "freecell",
     "Puzzles/Jewel2-QA-v0": "jewel2",
     "Puzzles/KloBlocks-v0": "klo_blocks",
-    "Puzzles/Klondike-QA-v0": "klondike",
     "Puzzles/KnightSwap-v0": "knight_swap",
     "Puzzles/Maze-QA-v0": "maze_qa",
     "Puzzles/NinePuzzle-v0": "nine_puzzle",
