@@ -142,8 +142,8 @@ register(
 )
 
 register(
-    id="Algorithmic/FbiBinaryTree-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.fbi_binary_tree:FbiBinaryTreeEnv",
+    id="Graphs/FbiBinaryTree-v0",
+    entry_point="gym_v.envs.single_turn.graphs.fbi_binary_tree:FbiBinaryTreeEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=4,
@@ -864,8 +864,8 @@ register(
 )
 
 register(
-    id="Algorithmic/WeightedBinarytree-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.weighted_binarytree:WeightedBinarytreeEnv",
+    id="Graphs/WeightedBinarytree-v0",
+    entry_point="gym_v.envs.single_turn.graphs.weighted_binarytree:WeightedBinarytreeEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n=8,
@@ -927,8 +927,8 @@ register(
 )
 
 register(
-    id="Puzzles/BinarioNoAdjacencyRequirement-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.binario_no_adjacency_requirement:BinarioNoAdjacencyRequirementEnv",
+    id="Logic/BinarioNoAdjacencyRequirement-v0",
+    entry_point="gym_v.envs.single_turn.logic.binario_no_adjacency_requirement:BinarioNoAdjacencyRequirementEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=4,
@@ -940,8 +940,8 @@ register(
 )
 
 register(
-    id="Puzzles/CampsitePuzzle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.campsite_puzzle:CampsitePuzzleEnv",
+    id="Logic/CampsitePuzzle-v0",
+    entry_point="gym_v.envs.single_turn.logic.campsite_puzzle:CampsitePuzzleEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=4,
@@ -1001,8 +1001,8 @@ register(
 )
 
 register(
-    id="Puzzles/GridParityConstruction-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.grid_parity_construction:GridParityConstructionEnv",
+    id="Logic/GridParityConstruction-v0",
+    entry_point="gym_v.envs.single_turn.logic.grid_parity_construction:GridParityConstructionEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=8,
@@ -1025,8 +1025,8 @@ register(
 )
 
 register(
-    id="Puzzles/HitoriPuzzle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.hitori_puzzle:HitoriPuzzleEnv",
+    id="Logic/HitoriPuzzle-v0",
+    entry_point="gym_v.envs.single_turn.logic.hitori_puzzle:HitoriPuzzleEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=4,
@@ -1075,8 +1075,8 @@ register(
 )
 
 register(
-    id="Puzzles/Kakurasu-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.kakurasu:KakurasuEnv",
+    id="Logic/Kakurasu-v0",
+    entry_point="gym_v.envs.single_turn.logic.kakurasu:KakurasuEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -1145,8 +1145,8 @@ register(
 )
 
 register(
-    id="Puzzles/MagicSquarePuzzle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.magic_square_puzzle:MagicSquarePuzzleEnv",
+    id="Logic/MagicSquarePuzzle-v0",
+    entry_point="gym_v.envs.single_turn.logic.magic_square_puzzle:MagicSquarePuzzleEnv",
     max_episode_steps=1,
     kwargs=dict(
         min_n=3,
@@ -1183,8 +1183,8 @@ register(
 )
 
 register(
-    id="Puzzles/MiniSudoku-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.mini_sudoku:MiniSudokuEnv",
+    id="Logic/MiniSudoku-v0",
+    entry_point="gym_v.envs.single_turn.logic.mini_sudoku:MiniSudokuEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -1195,8 +1195,8 @@ register(
 )
 
 register(
-    id="Puzzles/NQueens-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.n_queens:NQueensEnv",
+    id="Logic/NQueens-v0",
+    entry_point="gym_v.envs.single_turn.logic.n_queens:NQueensEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
@@ -1220,8 +1220,8 @@ register(
 )
 
 register(
-    id="Puzzles/Numbrix-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.numbrix:NumbrixEnv",
+    id="Logic/Numbrix-v0",
+    entry_point="gym_v.envs.single_turn.logic.numbrix:NumbrixEnv",
     max_episode_steps=1,
     kwargs=dict(
         max_n_m=4,
@@ -1294,8 +1294,8 @@ register(
 )
 
 register(
-    id="Puzzles/SkyscraperPuzzle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.skyscraper_puzzle:SkyscraperPuzzleEnv",
+    id="Logic/SkyscraperPuzzle-v0",
+    entry_point="gym_v.envs.single_turn.logic.skyscraper_puzzle:SkyscraperPuzzleEnv",
     max_episode_steps=1,
     kwargs=dict(
         n=3,
@@ -1306,8 +1306,8 @@ register(
 )
 
 register(
-    id="Puzzles/SkyscraperSumPuzzle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.skyscraper_sum_puzzle:SkyscraperSumPuzzleEnv",
+    id="Logic/SkyscraperSumPuzzle-v0",
+    entry_point="gym_v.envs.single_turn.logic.skyscraper_sum_puzzle:SkyscraperSumPuzzleEnv",
     max_episode_steps=1,
     kwargs=dict(
         n=3,
@@ -1398,8 +1398,8 @@ register(
 )
 
 register(
-    id="Puzzles/Survo-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.survo:SurvoEnv",
+    id="Logic/Survo-v0",
+    entry_point="gym_v.envs.single_turn.logic.survo:SurvoEnv",
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500),
