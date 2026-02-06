@@ -34,6 +34,30 @@ register(
 )
 
 register(
+    id="Arc/ArcAgi-v0",
+    entry_point="gym_v.envs.single_turn.arc.arc_agi:ArcAgiEnv",
+    max_episode_steps=1,
+    kwargs=dict(
+        dataset_kwargs=dict(size=500),
+        cell_px=16,
+        padding=16,
+        num_players=1,
+    ),
+)
+
+register(
+    id="Arc/ReArc-v0",
+    entry_point="gym_v.envs.single_turn.arc.rearc:ReArcEnv",
+    max_episode_steps=1,
+    kwargs=dict(
+        dataset_kwargs=dict(size=500),
+        cell_px=16,
+        padding=16,
+        num_players=1,
+    ),
+)
+
+register(
     id="Algorithmic/BinaryMatrix-v0",
     entry_point="gym_v.envs.single_turn.algorithmic.binary_matrix:BinaryMatrixEnv",
     max_episode_steps=1,
