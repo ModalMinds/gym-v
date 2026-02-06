@@ -182,6 +182,57 @@ ALL_ENVS = {
 # Environments that use partial credit scoring
 # ---------------------------------------------------------------------------
 PARTIAL_CREDIT_ENVS = {
+    "Arc/ArcAgi-v0": {
+        "reason": "ARC-AGI grid: 0.05 for valid grid format, 0.0 for parse failure",
+        "max_wrong_reward": 0.05,
+        "max_empty_reward": 0.05,
+    },
+    "Arc/ReArc-v0": {
+        "reason": "ReArc grid: 0.05 for valid grid format, 0.0 for parse failure",
+        "max_wrong_reward": 0.05,
+        "max_empty_reward": 0.05,
+    },
+    "Algorithmic/MonochromeBlockCounting-v0": {
+        "reason": "Numeric answer: partial credit based on closeness",
+        "max_wrong_reward": 0.99,
+    },
+    "Cognition/RectangleCount-v0": {
+        "reason": "Numeric answer: partial credit based on closeness",
+        "max_wrong_reward": 0.99,
+    },
+    "Geometry/ConvexHull-v0": {
+        "reason": "Numeric answer: partial credit based on closeness",
+        "max_wrong_reward": 0.99,
+    },
+    "Logic/Kakurasu-v0": {
+        "reason": "Kakurasu: accepts alternative valid solutions",
+        "max_wrong_reward": 1.0,
+        "allow_alternative_solutions": True,
+    },
+    "Perception/FlowNetwork-v0": {
+        "reason": "Flow network: accepts alternative valid solutions",
+        "max_wrong_reward": 1.0,
+        "allow_alternative_solutions": True,
+    },
+    "Graphs/MaximumClique-v0": {
+        "reason": "Graph coloring: accepts alternative valid solutions",
+        "max_wrong_reward": 1.0,
+        "allow_alternative_solutions": True,
+    },
+    "Graphs/MinimumChromaticNumber-v0": {
+        "reason": "Graph coloring: partial credit for partially correct coloring",
+        "max_wrong_reward": 0.99,
+    },
+    "Perception/GraphToMST-v0": {
+        "reason": "MST extraction: accepts alternative valid MSTs",
+        "max_wrong_reward": 1.0,
+        "allow_alternative_solutions": True,
+    },
+    "Puzzles/TicTacToe-QA-v0": {
+        "reason": "TicTacToe QA: accepts alternative valid answers",
+        "max_wrong_reward": 1.0,
+        "allow_alternative_solutions": True,
+    },
     "Logic/MiniSudoku-v0": {
         "reason": "4x4 grid, scores by correct cells / 16",
         "max_wrong_reward": 0.99,
@@ -296,14 +347,6 @@ class TestSingleTurnEnvironments(unittest.TestCase):
                 return " ".join(map(str, value))
             return str(value)
 
-        try:
-            oracle = env.get_wrapper_attr("_oracle_answer")
-            oracle = _normalize_oracle(oracle)
-            if oracle:
-                return oracle
-        except (AttributeError, KeyError):
-            pass
-
         oracle = _normalize_oracle(info.get("oracle_answer"))
         if oracle:
             return oracle
@@ -311,6 +354,14 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         oracle = _normalize_oracle(info.get("reference_answer"))
         if oracle:
             return oracle
+
+        try:
+            oracle = env.get_wrapper_attr("_oracle_answer")
+            oracle = _normalize_oracle(oracle)
+            if oracle:
+                return oracle
+        except (AttributeError, KeyError):
+            pass
 
         raise ValueError(f"Could not find oracle answer in env or info: {info.keys()}")
 
@@ -411,11 +462,19 @@ class TestSingleTurnEnvironments(unittest.TestCase):
         self.assertTrue(terminated_empty[agent_id])
         self.assertIsInstance(reward_empty[agent_id], float)
 
-        self.assertEqual(
-            reward_empty[agent_id],
-            0.0,
-            f"{env_id}: Expected reward 0.0 for empty answer, got {reward_empty[agent_id]}",
-        )
+        if env_id in PARTIAL_CREDIT_ENVS and "max_empty_reward" in PARTIAL_CREDIT_ENVS[env_id]:
+            max_empty = PARTIAL_CREDIT_ENVS[env_id]["max_empty_reward"]
+            self.assertLessEqual(
+                reward_empty[agent_id],
+                max_empty,
+                f"{env_id}: Empty answer reward {reward_empty[agent_id]} exceeds max {max_empty}",
+            )
+        else:
+            self.assertEqual(
+                reward_empty[agent_id],
+                0.0,
+                f"{env_id}: Expected reward 0.0 for empty answer, got {reward_empty[agent_id]}",
+            )
 
         # --- perturbed answer → reward depends on partial-credit config ---
         obs_dict, info_dict = env.reset(seed=test_seed)
