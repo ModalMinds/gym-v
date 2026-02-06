@@ -8,7 +8,7 @@ from gym_v.envs.registration import register
 
 # --- Arc (1 environment) ---
 
-# --- Algorithmic (33 environments) ---
+# --- Algorithmic (29 environments) ---
 
 register(
     id="Algorithmic/AdditionTable-v0",
@@ -125,20 +125,6 @@ register(
         weight_multiple=2,
         cell_px=70,
         padding=24,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Algorithmic/ColoringCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.coloring_counting:ColoringCountingEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n=8,
-        edge_density=0.5,
-        node_radius=20,
-        image_size=800,
-        padding=60,
         num_players=1,
     ),
 )
@@ -262,18 +248,6 @@ register(
         max_n_m=4,
         cell_px=64,
         padding=24,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Algorithmic/GridTriangleCounting-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.grid_triangle_counting:GridTriangleCountingEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_n_m=12,
-        cell_px=48,
-        padding=32,
         num_players=1,
     ),
 )
@@ -577,18 +551,6 @@ register(
 )
 
 register(
-    id="Algorithmic/MoneyChargingGame-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.money_charging_game:MoneyChargingGameEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        n=5,
-        cell_px=60,
-        padding=32,
-        num_players=1,
-    ),
-)
-
-register(
     id="Algorithmic/MonochromeBlockCounting-v0",
     entry_point="gym_v.envs.single_turn.algorithmic.monochrome_block_counting:MonochromeBlockCountingEnv",
     max_episode_steps=1,
@@ -870,19 +832,6 @@ register(
         canvas_width=800,
         canvas_height=600,
         padding=60,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Algorithmic/WarehouseConstruction-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.warehouse_construction:WarehouseConstructionEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        n=6,
-        cell_height=80,
-        cell_width=120,
-        padding=40,
         num_players=1,
     ),
 )
