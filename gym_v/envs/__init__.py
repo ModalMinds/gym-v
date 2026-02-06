@@ -995,20 +995,6 @@ register(
 )
 
 register(
-    id="Puzzles/JugPuzzle-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.jug_puzzle:JugPuzzleEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        max_capacity_multiple=10,
-        operation_probabilities=None,
-        jug_width=80,
-        jug_height=200,
-        padding=40,
-        num_players=1,
-    ),
-)
-
-register(
     id="Logic/Kakurasu-v0",
     entry_point="gym_v.envs.single_turn.logic.kakurasu:KakurasuEnv",
     max_episode_steps=1,
@@ -1088,18 +1074,6 @@ register(
         sparsity=0.5,
         cell_px=64,
         padding=32,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Puzzles/Maze-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.maze:MazeEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        dataset_kwargs=dict(size=500),
-        cell_px=48,
-        padding=24,
         num_players=1,
     ),
 )
@@ -1261,18 +1235,6 @@ register(
         height=10,
         initial_snake_length=(10, 20),
         cell_size=40,
-        num_players=1,
-    ),
-)
-
-register(
-    id="Puzzles/Sokoban-QA-v0",
-    entry_point="gym_v.envs.single_turn.puzzles.sokoban:SokobanQAEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        question_type=None,
-        size=5,
-        num_boxes=1,
         num_players=1,
     ),
 )

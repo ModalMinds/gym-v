@@ -89,7 +89,6 @@ RLVE_SOURCE_ENVS = {
     "Logic/SkyscraperSumPuzzle-v0",
     # Puzzles
     "Puzzles/EightDigitPuzzle-v0",
-    "Puzzles/JugPuzzle-v0",
     "Puzzles/KloBlocks-v0",
     "Puzzles/NinePuzzle-v0",
     "Puzzles/TetrisAttack-v0",
@@ -112,7 +111,6 @@ ENVS_FROM_RG = {
     "Logic/CircuitLogic-v0": "circuit_logic",
     "Logic/Kakurasu-v0": "kakurasu",
     "Puzzles/KnightSwap-v0": "knight_swap",
-    "Puzzles/Maze-v0": "maze",
     "Logic/MiniSudoku-v0": "mini_sudoku",
     "Logic/NQueens-v0": "n_queens",
     "Logic/Survo-v0": "survo",
@@ -141,7 +139,6 @@ ENVS_FROM_GRL = {
     "Puzzles/PyramidChess-QA-v0": "pyramid_chess_qa",
     "Puzzles/RhythmGame-QA-v0": "rhythm_game_qa",
     "Puzzles/Snake-QA-v0": "snake_qa",
-    "Puzzles/Sokoban-QA-v0": "sokoban_qa",
     "Puzzles/SpaceInvaders-QA-v0": "space_invaders_qa",
     "Puzzles/SpiderSolitaire-QA-v0": "spider_solitaire_qa",
     "Puzzles/Tetris-QA-v0": "tetris_qa",
@@ -252,7 +249,6 @@ ENVS_FROM_RLVE = {
     "Logic/SkyscraperSumPuzzle-v0": "skyscraper_sum_puzzle",
     # Puzzles
     "Puzzles/EightDigitPuzzle-v0": "eight_digit_puzzle",
-    "Puzzles/JugPuzzle-v0": "jug_puzzle",
     "Puzzles/KloBlocks-v0": "klo_blocks",
     "Puzzles/NinePuzzle-v0": "nine_puzzle",
     "Puzzles/TetrisAttack-v0": "tetris_attack",
