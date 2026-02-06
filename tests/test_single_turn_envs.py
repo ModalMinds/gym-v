@@ -24,7 +24,7 @@ from gym_v.core import Observation
 RLVE_SOURCE_ENVS = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0",
-    "Algorithmic/BinaryTreeLeafNumExpectation-v0",
+    "Algorithmic/CardColoringCounting-v0",
     "Algorithmic/CirculatingGrid-v0",
     "Algorithmic/CoinSquareGame-v0",
     "Algorithmic/FaceRightWay-v0",
@@ -37,13 +37,11 @@ RLVE_SOURCE_ENVS = {
     "Algorithmic/MaxGridPathIntersection-v0",
     "Algorithmic/MonochromeBlockCounting-v0",
     "Algorithmic/NewNimGame-v0",
-    "Algorithmic/StoneGame-v0",
     "Algorithmic/StoneIntervalsGame-v0",
     # Geometry
     "Geometry/ConvexHull-v0",
     "Geometry/LargestConvexPolygon-v0",
     "Geometry/LargestRectangleAmongPoints-v0",
-    "Geometry/PipelineArrangement-v0",
     "Geometry/SkaRockGarden-v0",
     "Geometry/SmallestCircle-v0",
     "Geometry/SumTriangleArea-v0",
@@ -80,11 +78,9 @@ RLVE_SOURCE_ENVS = {
     "Logic/BinarioNoAdjacencyRequirement-v0",
     "Logic/CampsitePuzzle-v0",
     "Logic/GridParityConstruction-v0",
-    "Logic/HitoriPuzzle-v0",
     "Logic/MagicSquarePuzzle-v0",
     "Logic/Numbrix-v0",
     "Logic/SkyscraperPuzzle-v0",
-    "Logic/SkyscraperSumPuzzle-v0",
     # Puzzles
     "Puzzles/EightDigitPuzzle-v0",
     "Puzzles/KloBlocks-v0",
@@ -182,7 +178,7 @@ ENVS_FROM_SPHINX = {
 ENVS_FROM_RLVE = {
     # Algorithmic
     "Algorithmic/AdditionTable-v0": "addition_table",
-    "Algorithmic/BinaryTreeLeafNumExpectation-v0": "binary_tree_leaf_num_expectation",
+    "Algorithmic/CardColoringCounting-v0": "card_coloring_counting",
     "Algorithmic/CirculatingGrid-v0": "circulating_grid",
     "Algorithmic/CoinSquareGame-v0": "coin_square_game",
     "Algorithmic/FaceRightWay-v0": "face_right_way",
@@ -195,13 +191,11 @@ ENVS_FROM_RLVE = {
     "Algorithmic/MaxGridPathIntersection-v0": "max_grid_path_intersection",
     "Algorithmic/MonochromeBlockCounting-v0": "monochrome_block_counting",
     "Algorithmic/NewNimGame-v0": "new_nim_game",
-    "Algorithmic/StoneGame-v0": "stone_game",
     "Algorithmic/StoneIntervalsGame-v0": "stone_intervals_game",
     # Geometry
     "Geometry/ConvexHull-v0": "convex_hull",
     "Geometry/LargestConvexPolygon-v0": "largest_convex_polygon",
     "Geometry/LargestRectangleAmongPoints-v0": "largest_rectangle_among_points",
-    "Geometry/PipelineArrangement-v0": "pipeline_arrangement",
     "Geometry/SkaRockGarden-v0": "ska_rock_garden",
     "Geometry/SmallestCircle-v0": "smallest_circle",
     "Geometry/SumTriangleArea-v0": "sum_triangle_area",
@@ -238,11 +232,9 @@ ENVS_FROM_RLVE = {
     "Logic/BinarioNoAdjacencyRequirement-v0": "binario_no_adjacency_requirement",
     "Logic/CampsitePuzzle-v0": "campsite_puzzle",
     "Logic/GridParityConstruction-v0": "grid_parity_construction",
-    "Logic/HitoriPuzzle-v0": "hitori_puzzle",
     "Logic/MagicSquarePuzzle-v0": "magic_square_puzzle",
     "Logic/Numbrix-v0": "numbrix",
     "Logic/SkyscraperPuzzle-v0": "skyscraper_puzzle",
-    "Logic/SkyscraperSumPuzzle-v0": "skyscraper_sum_puzzle",
     # Puzzles
     "Puzzles/EightDigitPuzzle-v0": "eight_digit_puzzle",
     "Puzzles/KloBlocks-v0": "klo_blocks",
