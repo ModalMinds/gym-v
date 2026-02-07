@@ -37,7 +37,6 @@ ENVS_ALGORITHMIC = {
     "Algorithmic/MatrixPermutationMainDiagonalOne-v0": "matrix_permutation_main_diagonal_one",
     "Algorithmic/MaxGridPathIntersection-v0": "max_grid_path_intersection",
     "Algorithmic/MonochromeBlockCounting-v0": "monochrome_block_counting",
-    "Algorithmic/NewNimGame-v0": "new_nim_game",
     "Algorithmic/RotateMatrix-v0": "rotate_matrix",
     "Algorithmic/RottenOranges-v0": "rotten_oranges",
     "Algorithmic/SpiralMatrix-v0": "spiral_matrix",

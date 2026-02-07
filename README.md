@@ -49,7 +49,6 @@ ARC (Abstraction and Reasoning Corpus) 抽象推理任务。
 | `Algorithmic/MatrixPermutationMainDiagonalOne-v0` | 矩阵排列使主对角线均为 1 的方案计数 |
 | `Algorithmic/MaxGridPathIntersection-v0` | 网格路径最大交叉点数 |
 | `Algorithmic/MonochromeBlockCounting-v0` | 单色块计数 |
-| `Algorithmic/NewNimGame-v0` | 新型 Nim 博弈，给出最优取石策略 |
 | `Algorithmic/RotateMatrix-v0` | 矩阵旋转，输出旋转后的矩阵 |
 | `Algorithmic/RottenOranges-v0` | 腐烂橘子扩散模拟，计算全部腐烂所需时间 |
 | `Algorithmic/SpiralMatrix-v0` | 螺旋矩阵遍历，按螺旋顺序输出元素 |

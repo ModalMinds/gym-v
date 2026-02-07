@@ -474,24 +474,7 @@ register(
     ),
 )
 
-register(
-    id="Algorithmic/NewNimGame-v0",
-    entry_point="gym_v.envs.single_turn.algorithmic.new_nim_game:NewNimGameEnv",
-    max_episode_steps=1,
-    kwargs=dict(
-        match_number_range_coefficient=2,
-        wrong_format=-1.0,
-        invalid_solution=-0.5,
-        unsuccessful_solution=-0.2,
-        rewarding_strategy="(gold/answer)^beta",
-        rewarding_weight=1.0,
-        rewarding_beta=3.0,
-        pile_width=100,
-        pile_height=300,
-        padding=40,
-        num_players=1,
-    ),
-)
+
 
 register(
     id="Graphs/Patrol-v0",
