@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from importlib import resources
 from textwrap import dedent
 from typing import Any
@@ -174,7 +175,11 @@ class KakurasuEnv(Env):
     ]:
         agent_id = next(iter(self._agent_ids))
         answer = action[agent_id]
-        reward = self._dataset.score_answer(answer=answer, entry=self._entry)
+        # Only allow digits 0/1, spaces, and newlines
+        if not re.fullmatch(r'[01 \n]+', answer.strip()):
+            reward = 0.0
+        else:
+            reward = self._dataset.score_answer(answer=answer, entry=self._entry)
 
         obs = Observation(
             image=self.render(),

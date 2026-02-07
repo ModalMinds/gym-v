@@ -757,4 +757,4 @@ def score_exact(answer: str, oracle_answer: str) -> float:
     Returns:
         1.0 if correct, 0.0 otherwise
     """
-    return 1.0 if answer.strip().lower() == oracle_answer.strip().lower() else 0.0
+    return 1.0 if answer.strip() == oracle_answer.strip() else 0.0

@@ -333,7 +333,7 @@ class PacmanQAEnv(Env):
         agent_id = next(iter(self._agent_ids))
         action_str = action[agent_id]
 
-        answer = action_str.strip().upper()
+        answer = action_str.strip()
         reward = self._score_answer(answer)
 
         obs = Observation(
@@ -371,9 +371,9 @@ class PacmanQAEnv(Env):
         answer_format = self.QUESTION_TYPES[self._question_type_idx]["answer_format"]
 
         if answer_format == "multiple_choice":
-            match = re.search(r"[A-H]", answer.upper())
-            if match:
-                return 1.0 if match.group() == self._oracle_answer.upper() else 0.0
+            cleaned = answer.strip()
+            if len(cleaned) == 1 and cleaned in "ABCDEFGH":
+                return 1.0 if cleaned == self._oracle_answer else 0.0
             return 0.0
         elif answer_format == "fill_in_blank":
             match = re.search(r"-?\d+", answer)

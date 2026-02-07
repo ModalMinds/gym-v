@@ -13,6 +13,10 @@ from typing import Any
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
+
+if not hasattr(np, "alltrue"):
+    np.alltrue = np.all
+
 from PIL import Image, ImageFilter
 
 from gym_v import Env, Observation, get_logger
@@ -162,10 +166,14 @@ class FlowNetworkEnv(Env):
         )
 
     def _compute_reward(self, action: str) -> float:
-        """Compute reward by checking if max flow value is correct."""
+        """Compute reward by checking if max flow value, source, and sink are correct."""
         try:
             parsed_action = json.loads(action)
-            if parsed_action.get("max_flow") == self._current_max_flow:
+            if (
+                parsed_action.get("max_flow") == self._current_max_flow
+                and parsed_action.get("source") == "S"
+                and parsed_action.get("sink") == "T"
+            ):
                 return 1.0
             return 0.0
         except Exception:

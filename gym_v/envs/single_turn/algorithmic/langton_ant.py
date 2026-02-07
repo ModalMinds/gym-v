@@ -517,7 +517,7 @@ Grid (A=ant, #=black, .=white):
         oracle = self._oracle_answer.strip().upper()
 
         # For choice questions, accept just the letter
-        if self._current_q_type["answer_format"] == "choice":
+        if self._current_q_type["answer_format"] == "multiple_choice":
             return answer == oracle or answer.startswith(oracle + ")")
 
         # For number questions, exact match

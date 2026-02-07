@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 from importlib import resources
 from textwrap import dedent
 from typing import Any
@@ -387,23 +388,10 @@ Your task is to find four **distinct** points such that they form a rectangle (N
 
         # Convert to PIL Image
         fig.tight_layout()
-        fig.canvas.draw()
-
-        # Get the buffer from the canvas
-        buf = fig.canvas.buffer_rgba()
-
-        # Convert buffer to numpy array
-        # Note: On high-DPI screens, the buffer size might be larger than width*height*4
-        # We need to use the actual shape from the buffer
-        img_array = np.asarray(buf)
-
-        # Convert to PIL Image directly
-        img = Image.fromarray(img_array)
-
-        # Convert to RGB (drop alpha channel if present)
-        if img.mode == "RGBA":
-            img = img.convert("RGB")
-
+        buf = io.BytesIO()
+        fig.savefig(buf, format='png', bbox_inches='tight')
+        buf.seek(0)
+        img = Image.open(buf).convert("RGB")
         plt.close(fig)
 
         return img
