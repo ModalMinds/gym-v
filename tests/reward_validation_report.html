@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Reward Validation Report</title>
+<style>
+:root {
+  --bg: #0d1117; --fg: #c9d1d9; --card: #161b22; --border: #30363d;
+  --green: #3fb950; --red: #f85149; --yellow: #d29922; --blue: #58a6ff;
+  --purple: #bc8cff; --gray: #8b949e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+       background: var(--bg); color: var(--fg); line-height: 1.6; padding: 2rem; }
+h1 { color: #fff; margin-bottom: .5rem; font-size: 1.8rem; }
+h2 { color: var(--blue); margin: 2rem 0 1rem; font-size: 1.3rem;
+      border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+h3 { color: var(--purple); margin: 1.5rem 0 .8rem; font-size: 1.1rem; }
+.meta { color: var(--gray); font-size: .9rem; margin-bottom: 1.5rem; }
+.summary-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.summary-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 1.2rem; text-align: center;
+}
+.summary-card .number { font-size: 2rem; font-weight: 700; }
+.summary-card .label { font-size: .85rem; color: var(--gray); margin-top: .2rem; }
+.green { color: var(--green); }
+.red { color: var(--red); }
+.yellow { color: var(--yellow); }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0;
+         background: var(--card); border-radius: 8px; overflow: hidden; }
+th { background: #1c2128; color: var(--blue); text-align: left;
+     padding: .6rem .8rem; font-size: .85rem; font-weight: 600;
+     border-bottom: 2px solid var(--border); white-space: nowrap; }
+td { padding: .5rem .8rem; border-bottom: 1px solid var(--border);
+     font-size: .85rem; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover { background: #1c2128; }
+tr.fail-row { background: rgba(248,81,73,.06); }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: .78rem; font-weight: 600;
+}
+.badge.pass { background: rgba(63,185,80,.15); color: var(--green); }
+.badge.fail { background: rgba(248,81,73,.15); color: var(--red); }
+.badge.error { background: rgba(248,81,73,.25); color: var(--red); }
+.badge.perfect { background: rgba(63,185,80,.15); color: var(--green); }
+.badge.zero { background: rgba(139,148,158,.15); color: var(--gray); }
+.badge.partial { background: rgba(210,153,34,.15); color: var(--yellow); }
+.example-box {
+  background: #1c2128; border: 1px solid var(--border); border-radius: 6px;
+  padding: 1rem; margin: .5rem 0; font-size: .82rem;
+}
+.example-box .field { margin-bottom: .4rem; }
+.example-box .label { color: var(--gray); font-weight: 600; min-width: 120px; display: inline-block; }
+.example-box .value { color: var(--fg); }
+.example-box code { background: #0d1117; padding: 2px 6px; border-radius: 3px;
+                     font-family: 'SF Mono', Consolas, monospace; font-size: .8rem;
+                     word-break: break-all; }
+.example-box .reward { font-weight: 700; }
+.example-box .reward.r-ok { color: var(--green); }
+.example-box .reward.r-bad { color: var(--red); }
+.example-box .reward.r-partial { color: var(--yellow); }
+details { margin: .5rem 0; }
+summary { cursor: pointer; color: var(--blue); font-weight: 600; padding: .3rem 0; }
+summary:hover { text-decoration: underline; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 3px;
+       font-size: .75rem; margin-right: .3rem; }
+.tag.oracle-fail { background: rgba(248,81,73,.15); color: var(--red); }
+.tag.empty-fail { background: rgba(210,153,34,.15); color: var(--yellow); }
+.tag.pert-fail { background: rgba(188,140,255,.15); color: var(--purple); }
+.tag.crash { background: rgba(248,81,73,.3); color: var(--red); }
+.progress-bar { height: 8px; background: var(--border); border-radius: 4px;
+                overflow: hidden; margin-top: .3rem; }
+.progress-bar .fill { height: 100%; border-radius: 4px; }
+.section-anchor { scroll-margin-top: 2rem; }
+</style>
+</head>
+<body>
+<h1>Reward Validation Report</h1>
+<div class="meta">
+  Generated: 2026-02-07 21:36:26 &nbsp;|&nbsp;
+  Phase 1: 5 seeds/env &nbsp;|&nbsp;
+  Phase 2: 20 extra seeds for failing envs &nbsp;|&nbsp;
+  Total time: 173.2s
+</div>
+<div class="summary-grid">
+  <div class="summary-card">
+    <div class="number yellow">108/116</div>
+    <div class="label">All Checks Pass</div>
+    <div class="progress-bar"><div class="fill" style="width:93%;background:var(--green)"></div></div>
+  </div>
+  <div class="summary-card">
+    <div class="number red">114/116</div>
+    <div class="label">Oracle = 1.0</div>
+  </div>
+  <div class="summary-card">
+    <div class="number red">112/116</div>
+    <div class="label">Empty = 0.0</div>
+  </div>
+  <div class="summary-card">
+    <div class="number red">110/116</div>
+    <div class="label">Perturbed &lt; 1.0</div>
+  </div>
+  <div class="summary-card">
+    <div class="number yellow">3</div>
+    <div class="label">Envs with Partial Rewards</div>
+  </div>
+  <div class="summary-card">
+    <div class="number red">8</div>
+    <div class="label">Envs with Failures</div>
+  </div>
+</div>
+<h2>By Category</h2>
+<table>
+<tr><th>Category</th><th>Total</th><th>All Pass</th><th>Oracle</th><th>Empty</th><th>Perturbed</th><th>Partial Reward</th></tr>
+<tr class="fail-row"><td><b>Algorithmic</b></td><td>21</td><td><span class="badge fail">FAIL</span> 20/21</td><td>21/21</td><td>21/21</td><td>20/21</td><td>0</td></tr>
+<tr class="fail-row"><td><b>Arc</b></td><td>3</td><td><span class="badge fail">FAIL</span> 1/3</td><td>3/3</td><td>1/3</td><td>3/3</td><td>0</td></tr>
+<tr><td><b>Cognition</b></td><td>8</td><td><span class="badge pass">PASS</span> 8/8</td><td>8/8</td><td>8/8</td><td>8/8</td><td>0</td></tr>
+<tr class="fail-row"><td><b>Geometry</b></td><td>7</td><td><span class="badge fail">FAIL</span> 6/7</td><td>6/7</td><td>6/7</td><td>6/7</td><td>0</td></tr>
+<tr><td><b>Graphs</b></td><td>25</td><td><span class="badge pass">PASS</span> 25/25</td><td>25/25</td><td>25/25</td><td>25/25</td><td>0</td></tr>
+<tr class="fail-row"><td><b>Logic</b></td><td>17</td><td><span class="badge fail">FAIL</span> 16/17</td><td>17/17</td><td>17/17</td><td>16/17</td><td>1</td></tr>
+<tr class="fail-row"><td><b>Perception</b></td><td>12</td><td><span class="badge fail">FAIL</span> 11/12</td><td>11/12</td><td>11/12</td><td>11/12</td><td>0</td></tr>
+<tr class="fail-row"><td><b>Puzzles</b></td><td>23</td><td><span class="badge fail">FAIL</span> 21/23</td><td>23/23</td><td>23/23</td><td>21/23</td><td>1</td></tr>
+</table>
+<h2>Detailed Results</h2>
+<table>
+<tr><th>#</th><th>Environment</th><th>Oracle (=1.0)</th><th>Empty (=0.0)</th><th>Perturbed (&lt;1.0)</th><th>Partial?</th><th>Time</th></tr>
+<tr><td>1</td><td>Algorithmic/AdditionTable-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>2</td><td>Algorithmic/BinaryMatrix-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.4s</td></tr>
+<tr><td>3</td><td>Algorithmic/CirculatingGrid-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>4</td><td>Algorithmic/CoinSquareGame-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>5</td><td>Algorithmic/FaceRightWay-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>6</td><td>Algorithmic/GameOfLife-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>7</td><td>Algorithmic/GraMinimaGame-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>8</td><td>Algorithmic/GridBFS-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>9</td><td>Algorithmic/GridLocalMinimumCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>10</td><td>Algorithmic/LandformGenerationCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr class="fail-row"><td>11</td><td>Algorithmic/LangtonAnt-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge fail">FAIL</span></td><td></td><td>0.0s</td></tr>
+<tr><td>12</td><td>Algorithmic/Lifegame-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>13</td><td>Algorithmic/MatrixPermutationBothDiagonalOne-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>14</td><td>Algorithmic/MatrixPermutationMainDiagonalOne-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>15</td><td>Algorithmic/MaxGridPathIntersection-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>16</td><td>Algorithmic/MonochromeBlockCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>17</td><td>Algorithmic/RotateMatrix-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>18</td><td>Algorithmic/RottenOranges-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>19</td><td>Algorithmic/SpiralMatrix-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>20</td><td>Algorithmic/StoneIntervalsGame-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>21</td><td>Algorithmic/TuringMachine2d-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>4.4s</td></tr>
+<tr><td>22</td><td>Arc/Arc1D-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.4s</td></tr>
+<tr class="fail-row"><td>23</td><td>Arc/ArcAgi-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge fail">FAIL</span></td><td><span class="badge pass">PASS</span></td><td></td><td>8.7s</td></tr>
+<tr class="fail-row"><td>24</td><td>Arc/ReArc-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge fail">FAIL</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.4s</td></tr>
+<tr><td>25</td><td>Cognition/Hue-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>26</td><td>Cognition/Maze3D-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>4.1s</td></tr>
+<tr><td>27</td><td>Cognition/OddOneOutPoly-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>28</td><td>Cognition/RectangleCount-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.5s</td></tr>
+<tr><td>29</td><td>Cognition/RubiksCube-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>11.6s</td></tr>
+<tr><td>30</td><td>Cognition/SequenceCompletionPoly-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.0s</td></tr>
+<tr><td>31</td><td>Cognition/SymmetryFillPoly-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.5s</td></tr>
+<tr><td>32</td><td>Cognition/TransformResultPoly-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.8s</td></tr>
+<tr><td>33</td><td>Geometry/ConvexHull-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr class="fail-row"><td>34</td><td>Geometry/LargestRectangleAmongPoints-v0</td><td><span class="badge fail">FAIL</span></td><td><span class="badge fail">FAIL</span></td><td><span class="badge fail">FAIL</span></td><td></td><td>1.1s</td></tr>
+<tr><td>35</td><td>Geometry/SkaRockGarden-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>36</td><td>Geometry/SmallestCircle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.2s</td></tr>
+<tr><td>37</td><td>Geometry/SumTriangleArea-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.5s</td></tr>
+<tr><td>38</td><td>Geometry/Tangram-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>39</td><td>Geometry/VisibleLine-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>40</td><td>Graphs/FbiBinaryTree-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>41</td><td>Graphs/GraphContainTreeCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>42</td><td>Graphs/GraphIsomorphism-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>43</td><td>Graphs/GridComponent-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>44</td><td>Graphs/HamiltonianPath-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>45</td><td>Graphs/LargestIsland-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>46</td><td>Graphs/LongestPath-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.4s</td></tr>
+<tr><td>47</td><td>Graphs/MaximumAchromaticNumber-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>48</td><td>Graphs/MaximumClique-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>49</td><td>Graphs/MaximumIndependentSetGrid-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.5s</td></tr>
+<tr><td>50</td><td>Graphs/MaximumIndependentSetTree-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>51</td><td>Graphs/MaximumWeightMatching-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>52</td><td>Graphs/MinimumChromaticNumber-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>53</td><td>Graphs/MinimumDirectedSpanningTree-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>54</td><td>Graphs/MinimumSpanningTreeCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>55</td><td>Graphs/MixedGraphEulerianCircuit-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>56</td><td>Graphs/Patrol-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>57</td><td>Graphs/ShortestPath-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>58</td><td>Graphs/TreeCenter-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>59</td><td>Graphs/TreeChangeOneEdgeDiameter-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>60</td><td>Graphs/TreeColoring-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>61</td><td>Graphs/TreeDistanceEqualTriadCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>62</td><td>Graphs/TreeEvenPartitioning-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>63</td><td>Graphs/TreeTopologicalSequenceCounting-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>64</td><td>Graphs/WeightedBinarytree-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.3s</td></tr>
+<tr><td>65</td><td>Logic/Binairo-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>66</td><td>Logic/BinarioNoAdjacencyRequirement-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>67</td><td>Logic/CampsitePuzzle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>68</td><td>Logic/CircuitLogic-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.9s</td></tr>
+<tr><td>69</td><td>Logic/Futoshiki-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>70</td><td>Logic/GridParityConstruction-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr class="fail-row"><td>71</td><td>Logic/Kakurasu-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge fail">FAIL</span></td><td></td><td>0.2s</td></tr>
+<tr><td>72</td><td>Logic/MagicSquarePuzzle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>73</td><td>Logic/MiniSudoku-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge partial">YES</span></td><td>0.1s</td></tr>
+<tr><td>74</td><td>Logic/NQueens-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.6s</td></tr>
+<tr><td>75</td><td>Logic/Numbrix-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>76</td><td>Logic/Renzoku-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.6s</td></tr>
+<tr><td>77</td><td>Logic/SkyscraperPuzzle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>78</td><td>Logic/StarBattle-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>79</td><td>Logic/Survo-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>80</td><td>Logic/Tents-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.8s</td></tr>
+<tr><td>81</td><td>Logic/Thermometers-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>82</td><td>Perception/3DReconstruction-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>8.5s</td></tr>
+<tr><td>83</td><td>Perception/ChartToTable-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.0s</td></tr>
+<tr><td>84</td><td>Perception/ContourPlot-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.9s</td></tr>
+<tr><td>85</td><td>Perception/DAGToTopoOrder-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.3s</td></tr>
+<tr class="fail-row"><td>86</td><td>Perception/FlowNetwork-v0</td><td><span class="badge fail">FAIL</span></td><td><span class="badge fail">FAIL</span></td><td><span class="badge fail">FAIL</span></td><td></td><td>1.3s</td></tr>
+<tr><td>87</td><td>Perception/FunctionGraph-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.6s</td></tr>
+<tr><td>88</td><td>Perception/GraphToAdjacency-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.4s</td></tr>
+<tr><td>89</td><td>Perception/GraphToMST-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.5s</td></tr>
+<tr><td>90</td><td>Perception/ParametricCurve-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.6s</td></tr>
+<tr><td>91</td><td>Perception/PolarPlot-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.6s</td></tr>
+<tr><td>92</td><td>Perception/TreeToTraversal-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.2s</td></tr>
+<tr><td>93</td><td>Perception/VectorField-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>3.4s</td></tr>
+<tr><td>94</td><td>Puzzles/ChessRanger-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>1.5s</td></tr>
+<tr><td>95</td><td>Puzzles/EightDigitPuzzle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>96</td><td>Puzzles/Freecell-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.5s</td></tr>
+<tr><td>97</td><td>Puzzles/Jewel2-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>16.6s</td></tr>
+<tr><td>98</td><td>Puzzles/KloBlocks-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>99</td><td>Puzzles/KnightSwap-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>2.4s</td></tr>
+<tr><td>100</td><td>Puzzles/Maze-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>101</td><td>Puzzles/NinePuzzle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr class="fail-row"><td>102</td><td>Puzzles/Pacman-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge fail">FAIL</span></td><td></td><td>0.1s</td></tr>
+<tr><td>103</td><td>Puzzles/PyramidChess-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>16.6s</td></tr>
+<tr><td>104</td><td>Puzzles/RhythmGame-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>105</td><td>Puzzles/Snake-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>106</td><td>Puzzles/SpaceInvaders-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr class="fail-row"><td>107</td><td>Puzzles/SpiderSolitaire-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge fail">FAIL</span></td><td></td><td>0.1s</td></tr>
+<tr><td>108</td><td>Puzzles/Tetris-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>109</td><td>Puzzles/TetrisAttack-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>110</td><td>Puzzles/TicTacToe-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>111</td><td>Puzzles/TowerOfHanoi-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>112</td><td>Puzzles/Tsumego-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge partial">YES</span></td><td>0.1s</td></tr>
+<tr><td>113</td><td>Puzzles/TwiddlePuzzle-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.0s</td></tr>
+<tr><td>114</td><td>Puzzles/UltraTicTacToe-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.1s</td></tr>
+<tr><td>115</td><td>Puzzles/WordSearch-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>0.2s</td></tr>
+<tr><td>116</td><td>Puzzles/Zuma-QA-v0</td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td><span class="badge pass">PASS</span></td><td></td><td>7.0s</td></tr>
+</table>
+<h2 id="failures" class="section-anchor">Failure Details</h2>
+<p style="color:var(--gray)">Showing examples from Phase 1 (5 seeds) + Phase 2 (20 extra seeds) for each failing env.</p>
+<h3>Algorithmic/LangtonAnt-QA-v0 <span class="tag pert-fail">Perturbed == 1.0</span></h3>
+<details open><summary>Perturbed Reward == 1.0 (1 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Oracle Answer:</span> <code>A</code></div><div class="field"><span class="label">Perturbed:</span> <code>b</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+</details>
+<h3>Arc/ArcAgi-v0 <span class="tag empty-fail">Empty != 0.0</span></h3>
+<details open><summary>Empty Reward != 0.0 (25 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83810</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>4 4 4 4 4 4 4 4 4 4
+4 4 4 4 4 4 4 4 4 4
+4 4 4 4 4 4 4 4 4 4
+4 4 4 4 4 4 4 4 4 4
+4 4 4 4 4 4 4 4 4 4
+4 4 4 4 4 4 4 4 4 4
+...</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 14592</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>8 8 8 8 8</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 3278</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+5 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+6 5 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+...</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>7 7 7 7 7 7 7 7 2 7 7 7 7 7 7 7 7
+7 7 7 7 7 7 7 2 7 2 7 7 7 7 7 7 7
+7 7 7 7 7 7 2 7 7 7 2 7 7 7 7 7 7
+7 7 7 7 7 2 7 5 7 ...</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 36048</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>0 0 0 0 9 9 0 9 0 0 0 0 0 0 0 0 9 9 0 9 0 0 0 0
+0 0 0 0 9 9 0 0 0 0 0 0 0 0 0 0 9 9 0 0 0 0 0 0
+0 0 0 0 0 0 9 9 0 0 0 0 ...</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 47190</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>8 8 8 8 8 8 8 8 8 8
+8 8 8 8 8 8 8 8 8 8
+4 4 7 4 7 4 7 7 4 7
+8 8 8 8 8 8 8 8 8 8
+7 7 0 7 0 7 0 0 7 0
+8 8 8 8 8 8 8 8 8 8
+...</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83904</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>2 2 9
+9 2 9
+9 2 2</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 50353</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>6 6 1 9 9 9 9 9 1
+6 1 9 1 9 9 9 1 6
+1 9 9 9 1 9 1 6 6
+6 6 6 6 6 1 6 6 6</code></div></div>
+</details>
+<h3>Arc/ReArc-v0 <span class="tag empty-fail">Empty != 0.0</span></h3>
+<details open><summary>Empty Reward != 0.0 (25 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83810</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>2 9 2 9
+2 2 9 2
+2 9 2 9
+2 2 9 2</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 14592</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>1 1
+4 1</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 3278</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>6 9 9 9 6 9
+9 9 9 9 9 9
+9 9 9 9 9 9
+9 9 9 9 9 9
+9 9 9 9 9 9
+2 9 9 9 2 6</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>7 8 8 7 7 8 8 7 7 8 8 7 7
+7 8 8 7 7 8 8 7 7 8 8 7 7
+8 7 7 8 8 7 7 8 8 7 7 8 8
+8 7 7 8 8 7 7 8 8 7 7 8 8
+7 8 8 7 7 8 8 7 ...</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 36048</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>4 2 2 2
+2 2 2 4
+2 2 2 2
+2 5 2 2
+2 2 2 2</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 47190</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>6 7 6
+6 7 4</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83904</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>3</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 50353</div><div class="field"><span class="label">Empty Reward:</span> <span class="reward r-bad">0.05</span> (expected 0.0)</div><div class="field"><span class="label">Oracle Answer:</span> <code>3 7 3 7 3 7 3 7 3 7 3 7
+7 3 7 3 7 3 7 3 7 3 7 3
+7 3 7 3 7 3 7 3 7 3 7 3
+3 7 3 7 3 7 3 7 3 7 3 7
+3 7 3 7 3 7 3 7 3 7 3 7
+...</code></div></div>
+</details>
+<h3>Geometry/LargestRectangleAmongPoints-v0 <span class="tag crash">Crash</span></h3>
+<details open><summary>Crash Examples (5 seeds)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83810</div><div class="field"><span class="label">Error:</span> <code>ValueError: cannot reshape array of size 10240000 into shape (800,800,4)</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 14592</div><div class="field"><span class="label">Error:</span> <code>ValueError: cannot reshape array of size 10240000 into shape (800,800,4)</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 3278</div><div class="field"><span class="label">Error:</span> <code>ValueError: cannot reshape array of size 10240000 into shape (800,800,4)</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Error:</span> <code>ValueError: cannot reshape array of size 10240000 into shape (800,800,4)</code></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 36048</div><div class="field"><span class="label">Error:</span> <code>ValueError: cannot reshape array of size 10240000 into shape (800,800,4)</code></div></div>
+</details>
+<h3>Logic/Kakurasu-v0 <span class="tag pert-fail">Perturbed == 1.0</span></h3>
+<details open><summary>Perturbed Reward == 1.0 (3 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 3278</div><div class="field"><span class="label">Oracle Answer:</span> <code>1 0 0 1
+0 0 0 1
+0 0 0 1
+0 0 1 0
+0 1 1 0</code></div><div class="field"><span class="label">Perturbed:</span> <code>1f0 0 1
+0 0 0 1
+0 0 0 1
+0 0 1 0
+0 1 1 0</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83904</div><div class="field"><span class="label">Oracle Answer:</span> <code>0 0 0 1 1
+1 0 0 0 0
+0 0 1 0 0
+1 1 1 0 0</code></div><div class="field"><span class="label">Perturbed:</span> <code>0 0 0 1 1
+1 0 0 0 0
+0 0 1 0 0
+1v1 1 0 0</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 47251</div><div class="field"><span class="label">Oracle Answer:</span> <code>0 0 1 0 0
+0 0 1 0 0
+0 1 0 1 0
+1 0 0 0 1
+0 0 0 1 1</code></div><div class="field"><span class="label">Perturbed:</span> <code>0 0 1 0 0
+0 0 1 0 0
+0l1 0K1 0
+1 0 0 0 1
+0 0 0 1 1</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+</details>
+<h3>Perception/FlowNetwork-v0 <span class="tag pert-fail">Perturbed == 1.0</span><span class="tag crash">Crash</span></h3>
+<details open><summary>Crash Examples (1 seeds)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Error:</span> <code>AttributeError: `np.alltrue` was removed in the NumPy 2.0 release. Use `np.all` instead.</code></div></div>
+</details>
+<details open><summary>Perturbed Reward == 1.0 (2 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 32271</div><div class="field"><span class="label">Oracle Answer:</span> <code>{&quot;max_flow&quot;: 16, &quot;source&quot;: &quot;S&quot;, &quot;sink&quot;: &quot;T&quot;}</code></div><div class="field"><span class="label">Perturbed:</span> <code>{&quot;max_flow&quot;: 16, &quot;sAurce&quot;: &quot;S&quot;, &quot;sink&quot;: &quot;T&quot;}</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 65978</div><div class="field"><span class="label">Oracle Answer:</span> <code>{&quot;max_flow&quot;: 0, &quot;source&quot;: &quot;S&quot;, &quot;sink&quot;: &quot;T&quot;}</code></div><div class="field"><span class="label">Perturbed:</span> <code>{&quot;max_flow&quot;: 0, &quot;source&quot;: &quot;S&quot;, &quot;scnk&quot;: &quot;T&quot;}</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+</details>
+<h3>Puzzles/Pacman-QA-v0 <span class="tag pert-fail">Perturbed == 1.0</span></h3>
+<details open><summary>Perturbed Reward == 1.0 (2 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Oracle Answer:</span> <code>B</code></div><div class="field"><span class="label">Perturbed:</span> <code>b</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 32271</div><div class="field"><span class="label">Oracle Answer:</span> <code>A</code></div><div class="field"><span class="label">Perturbed:</span> <code>A_WRONG</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+</details>
+<h3>Puzzles/SpiderSolitaire-QA-v0 <span class="tag pert-fail">Perturbed == 1.0</span></h3>
+<details open><summary>Perturbed Reward == 1.0 (1 examples)</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Oracle Answer:</span> <code>A</code></div><div class="field"><span class="label">Perturbed:</span> <code>b</code></div><div class="field"><span class="label">Perturbed Reward:</span> <span class="reward r-bad">1.0</span> (expected &lt; 1.0)</div></div>
+</details>
+<h2 id="partials" class="section-anchor">Partial Reward Examples (0 &lt; reward &lt; 1)</h2>
+<p style="color:var(--gray)">3 environments produced partial rewards on perturbed answers. These graders give credit for partially-correct answers.</p>
+<h3>Arc/ReArc-v0 <span class="badge partial">2 examples</span></h3>
+<details open><summary>Show examples</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 47251</div><div class="field"><span class="label">Oracle Answer:</span> <code>3</code></div><div class="field"><span class="label">Perturbed:</span> <code>7</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.050000</span></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 13822</div><div class="field"><span class="label">Oracle Answer:</span> <code>0</code></div><div class="field"><span class="label">Perturbed:</span> <code>6</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.050000</span></div></div>
+</details>
+<h3>Logic/MiniSudoku-v0 <span class="badge partial">2 examples</span></h3>
+<details open><summary>Show examples</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 14592</div><div class="field"><span class="label">Oracle Answer:</span> <code>2 3 4 1
+1 4 2 3
+3 2 1 4
+4 1 3 2</code></div><div class="field"><span class="label">Perturbed:</span> <code>2 3R4 1
+1 4 2 3
+3f2 1 454 1 3 2</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.450000</span></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Oracle Answer:</span> <code>4 3 2 1
+1 2 3 4
+2 4 1 3
+3 1 4 2</code></div><div class="field"><span class="label">Perturbed:</span> <code>4 3 2 1
+1 2 3 4
+2m4b1 P
+3 1 4 2</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.450000</span></div></div>
+</details>
+<h3>Puzzles/Tsumego-v0 <span class="badge partial">5 examples</span></h3>
+<details open><summary>Show examples</summary>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 97196</div><div class="field"><span class="label">Oracle Answer:</span> <code>J8</code></div><div class="field"><span class="label">Perturbed:</span> <code>J8_WRONG</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.250000</span></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 83810</div><div class="field"><span class="label">Oracle Answer:</span> <code>K6</code></div><div class="field"><span class="label">Perturbed:</span> <code>i6</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.050000</span></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 14592</div><div class="field"><span class="label">Oracle Answer:</span> <code>K7</code></div><div class="field"><span class="label">Perturbed:</span> <code>L7</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.050000</span></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 3278</div><div class="field"><span class="label">Oracle Answer:</span> <code>C1</code></div><div class="field"><span class="label">Perturbed:</span> <code>n1</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.050000</span></div></div>
+<div class="example-box"><div class="field"><span class="label">Seed:</span> 36048</div><div class="field"><span class="label">Oracle Answer:</span> <code>F3</code></div><div class="field"><span class="label">Perturbed:</span> <code>Fo</code></div><div class="field"><span class="label">Reward:</span> <span class="reward r-partial">0.010000</span></div></div>
+</details>
+</body></html>
