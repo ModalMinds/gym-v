@@ -483,10 +483,8 @@ e e e e e
             row = []
             for val in line.split():
                 val = val.strip().lower()
-                if val in ["s", "1"]:
-                    row.append("s")
-                elif val in ["e", "0"]:
-                    row.append("e")
+                if val in ["s", "e"]:
+                    row.append(val)
                 else:
                     row.append("e")
             if row:
