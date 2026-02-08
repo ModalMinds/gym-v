@@ -9,7 +9,9 @@ Images are saved to tests/test_images/<env_id>/.
 
 from __future__ import annotations
 
+import json
 import random
+import re
 import string
 from pathlib import Path
 
@@ -148,7 +150,7 @@ ALL_ENV_IDS = [
     "Puzzles/Zuma-QA-v0",
 ]
 
-NUM_SEEDS = 5
+NUM_SEEDS = 10
 
 IMAGE_DIR = Path(__file__).resolve().parent / "test_images"
 
@@ -180,16 +182,187 @@ def _get_oracle(env, info: dict) -> str:
 
 
 def _perturb(answer: str, rng: random.Random) -> str:
-    """Randomly mutate 1-3 characters in the answer so it differs."""
+    """Create a semantically perturbed answer that should score < 1.0.
+
+    Unlike naive character-level mutation, this understands common answer
+    formats (JSON, multiple-choice, numbers, grids) and perturbs them in ways
+    that survive normalisation (case-folding, whitespace stripping, partial-
+    field checking).
+    """
     if not answer:
         return "WRONG_ANSWER"
-    chars = list(answer)
-    n = min(rng.randint(1, 3), len(chars))
+    stripped = answer.strip()
+
+    # ---- JSON object: change every numeric value ----
+    try:
+        obj = json.loads(stripped)
+        if isinstance(obj, dict):
+            return _perturb_json_obj(obj, rng)
+    except (json.JSONDecodeError, ValueError):
+        pass
+
+    # ---- Multiple-choice like (a), (b), ..., (h) ----
+    mc = re.fullmatch(r"\(([a-zA-Z])\)", stripped)
+    if mc:
+        letter = mc.group(1).lower()
+        choices = [c for c in "abcdefgh" if c != letter]
+        return f"({rng.choice(choices)})"
+
+    # ---- Coordinate like (7, 3) ----
+    coord = re.match(r"\(?\s*(-?\d+)\s*,\s*(-?\d+)\s*\)?", stripped)
+    if coord:
+        x, y = int(coord.group(1)), int(coord.group(2))
+        return f"({x + 999}, {y + 999})"
+
+    # ---- Single character ----
+    if len(stripped) == 1:
+        return _perturb_single_char(stripped, rng)
+
+    # ---- Multi-line grid (rows of space-separated tokens) ----
+    lines = stripped.split("\n")
+    if len(lines) > 1:
+        return _perturb_grid(lines, rng)
+
+    # ---- Space-separated number list ----
+    tokens = stripped.split()
+    if len(tokens) > 1 and all(_looks_numeric(t) for t in tokens):
+        return _perturb_number_list(tokens, rng)
+
+    # ---- Single number ----
+    if _looks_numeric(stripped):
+        return _perturb_number(stripped, rng)
+
+    # ---- Fallback: aggressive mutation ----
+    return _perturb_aggressive(stripped, rng)
+
+
+def _perturb_json_obj(obj: dict, rng: random.Random) -> str:
+    """Perturb all numeric values in a JSON dict."""
+    new = {}
+    for k, v in obj.items():
+        if isinstance(v, (int, float)):
+            new[k] = v + rng.choice([-999, -100, -10, 10, 100, 999])
+        elif isinstance(v, list):
+            new[k] = [_perturb_json_value(item, rng) for item in v]
+        elif isinstance(v, str):
+            new[k] = v + "_WRONG"
+        else:
+            new[k] = v
+    return json.dumps(new)
+
+
+def _perturb_json_value(val, rng: random.Random):
+    """Perturb a single value inside a JSON structure."""
+    if isinstance(val, (int, float)):
+        return val + rng.choice([-999, -100, -10, 10, 100, 999])
+    if isinstance(val, str):
+        return val + "_WRONG"
+    if isinstance(val, list):
+        return [_perturb_json_value(item, rng) for item in val]
+    return val
+
+
+def _perturb_single_char(ch: str, rng: random.Random) -> str:
+    """Perturb a single character to a guaranteed-wrong value.
+
+    Returns a string with no letters (avoids matching choice-scoring regexes)
+    and no valid numbers (avoids matching numeric scoring). The '###' format
+    is unparseable by JSON, coordinate, choice, and number scorers.
+    """
+    return "###"
+
+
+def _perturb_grid(lines: list[str], rng: random.Random) -> str:
+    """Perturb a multi-line grid answer by flipping values in every row."""
+    new_lines = []
+    for line in lines:
+        tokens = line.strip().split()
+        if tokens:
+            idx = rng.randint(0, len(tokens) - 1)
+            tok = tokens[idx]
+            if _looks_numeric(tok):
+                tokens[idx] = str(_flip_number(tok, rng))
+            else:
+                tokens[idx] = _flip_token(tok)
+            new_lines.append(" ".join(tokens))
+        else:
+            new_lines.append(line)
+    return "\n".join(new_lines)
+
+
+def _flip_token(tok: str) -> str:
+    """Flip a non-numeric grid token to a guaranteed-different value."""
+    low = tok.strip().lower()
+    if low == "e":
+        return "s"
+    if low == "s":
+        return "e"
+    if low in ("0", "false", "no", "n"):
+        return "1"
+    if low in ("1", "true", "yes", "y"):
+        return "0"
+    return "###"
+
+
+def _perturb_number_list(tokens: list[str], rng: random.Random) -> str:
+    """Perturb a space-separated list of numbers.
+
+    Changes values AND appends an extra element to break length-based
+    validation (e.g. coloring problems where relabelled colors are equivalent).
+    """
+    tokens = list(tokens)
+    n_change = max(1, len(tokens) // 2)
+    indices = rng.sample(range(len(tokens)), min(n_change, len(tokens)))
+    for i in indices:
+        tokens[i] = str(_flip_number(tokens[i], rng))
+    tokens.append("999")
+    return " ".join(tokens)
+
+
+def _perturb_number(s: str, rng: random.Random) -> str:
+    """Perturb a single number string."""
+    return str(_flip_number(s, rng))
+
+
+def _flip_number(s: str, rng: random.Random):
+    """Change a numeric string to a significantly different value."""
+    try:
+        if "." in s:
+            v = float(s)
+            decimals = len(s.split(".")[-1])
+            return round(v + rng.choice([-100.0, -10.0, 10.0, 100.0]), decimals)
+        else:
+            v = int(s)
+            return v + rng.choice([-999, -100, -10, 10, 100, 999])
+    except ValueError:
+        return s + "_WRONG"
+
+
+def _perturb_aggressive(s: str, rng: random.Random) -> str:
+    """Aggressively mutate a string to be clearly wrong."""
+    if len(s) <= 3:
+        return "WRONG_" + s
+    chars = list(s)
+    n = max(len(chars) // 3, 2)
     for _ in range(n):
         i = rng.randint(0, len(chars) - 1)
-        chars[i] = rng.choice(string.ascii_letters + string.digits)
+        if chars[i].isdigit():
+            chars[i] = rng.choice(string.ascii_uppercase)
+        elif chars[i].isalpha():
+            chars[i] = rng.choice(string.digits)
+        else:
+            chars[i] = rng.choice(string.digits)
     result = "".join(chars)
-    return result if result != answer else answer + "_WRONG"
+    return result if result.lower() != s.lower() else "WRONG_" + s
+
+
+def _looks_numeric(s: str) -> bool:
+    """Check if string looks like a number (int or float)."""
+    try:
+        float(s)
+        return True
+    except ValueError:
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -242,8 +415,9 @@ def test_single_turn_env(env_id: str):
         )
 
         # ---- 3. perturbed answer → reward < 1.0 ----
-        env.reset(seed=seed)
-        perturbed = _perturb(oracle, rng)
+        _, info_p = env.reset(seed=seed)
+        oracle_p = _get_oracle(env, info_p["agent_0"])
+        perturbed = _perturb(oracle_p, rng)
         _, rwd_p, _, _, _ = env.step({"agent_0": perturbed})
         r_perturbed = rwd_p["agent_0"]
         assert r_perturbed < 1.0, (
