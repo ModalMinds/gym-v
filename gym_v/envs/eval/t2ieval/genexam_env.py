@@ -385,14 +385,11 @@ class GenExamEnv(Env):
     ):
         super().__init__(max_episode_steps=1)
 
-        dataset_root = os.environ.get("DATASET_ROOT", dataset_root)
-        dataset_path = os.environ.get("DATASET_PATH", dataset_path)
         openai_base_url = os.environ.get("OPENAI_BASE_URL")
         openai_api_key = os.environ.get("OPENAI_API_KEY")
         if dataset_root is None and dataset_path is None:
             raise ValueError(
-                "GenExam requires dataset_root or dataset_path "
-                "(or DATASET_ROOT / DATASET_PATH)."
+                "GenExam requires dataset_root or dataset_path."
             )
         if dataset_root is None and dataset_path is not None:
             parent_dir = os.path.dirname(os.path.abspath(dataset_path))

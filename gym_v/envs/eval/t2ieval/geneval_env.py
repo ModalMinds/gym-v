@@ -175,8 +175,6 @@ class GenevalEnv(Env):
         super().__init__(max_episode_steps=1)
 
         server_url = os.environ.get("SERVER_URL", server_url)
-        dataset_root = os.environ.get("DATASET_ROOT", dataset_root)
-        dataset_path = os.environ.get("DATASET_PATH", dataset_path)
         if dataset_root is None and dataset_path is None:
             raise ValueError(
                 "Geneval requires dataset_root or dataset_path."

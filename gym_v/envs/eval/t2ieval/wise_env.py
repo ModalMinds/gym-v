@@ -311,11 +311,10 @@ class WiseEnv(Env):
     ):
         super().__init__(max_episode_steps=1)
 
-        dataset_path = os.environ.get("DATASET_PATH", dataset_path)
         openai_base_url = os.environ.get("OPENAI_BASE_URL")
         openai_api_key = os.environ.get("OPENAI_API_KEY")
         if not dataset_path:
-            raise ValueError("WISE requires DATASET_PATH or dataset_path.")
+            raise ValueError("WISE requires dataset_path.")
 
         self.dataset = WisePromptDataset(dataset_path=dataset_path)
         self.prompts = self.dataset.prompts
