@@ -372,8 +372,6 @@ class GenExamEnv(Env):
         self,
         dataset_root: str | None = None,
         dataset_path: str | None = None,
-        openai_base_url: str | None = None,
-        openai_api_key: str | None = None,
         model: str | None = "gpt-5-2025-08-07",
         reward_mode: str = "relaxed",
         max_tokens: int = 16384,
@@ -389,8 +387,8 @@ class GenExamEnv(Env):
 
         dataset_root = os.environ.get("DATASET_ROOT", dataset_root)
         dataset_path = os.environ.get("DATASET_PATH", dataset_path)
-        openai_base_url = os.environ.get("OPENAI_BASE_URL", openai_base_url)
-        openai_api_key = os.environ.get("OPENAI_API_KEY", openai_api_key)
+        openai_base_url = os.environ.get("OPENAI_BASE_URL")
+        openai_api_key = os.environ.get("OPENAI_API_KEY")
         if dataset_root is None and dataset_path is None:
             raise ValueError(
                 "GenExam requires dataset_root or dataset_path "
@@ -416,8 +414,8 @@ class GenExamEnv(Env):
 
         if not openai_base_url or not openai_api_key:
             raise ValueError(
-                "GenExam requires openai_base_url/openai_api_key "
-                "(or OPENAI_BASE_URL / OPENAI_API_KEY)."
+                "GenExam requires OPENAI_BASE_URL and OPENAI_API_KEY "
+                "environment variables."
             )
 
         self.reward_mode = reward_mode

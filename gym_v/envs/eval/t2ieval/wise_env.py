@@ -300,8 +300,6 @@ class WiseEnv(Env):
     def __init__(
         self,
         dataset_path: str | None = None,
-        openai_base_url: str | None = None,
-        openai_api_key: str | None = None,
         model: str | None = None,
         max_tokens: int = 2000,
         wise_report_enabled: bool = False,
@@ -314,8 +312,8 @@ class WiseEnv(Env):
         super().__init__(max_episode_steps=1)
 
         dataset_path = os.environ.get("DATASET_PATH", dataset_path)
-        openai_base_url = os.environ.get("OPENAI_BASE_URL", openai_base_url)
-        openai_api_key = os.environ.get("OPENAI_API_KEY", openai_api_key)
+        openai_base_url = os.environ.get("OPENAI_BASE_URL")
+        openai_api_key = os.environ.get("OPENAI_API_KEY")
         if not dataset_path:
             raise ValueError("WISE requires DATASET_PATH or dataset_path.")
 
@@ -328,7 +326,8 @@ class WiseEnv(Env):
         self._active_indices = self.indices
         if not openai_base_url or not openai_api_key:
             raise ValueError(
-                "WISE requires OPENAI_BASE_URL and OPENAI_API_KEY."
+                "WISE requires OPENAI_BASE_URL and OPENAI_API_KEY "
+                "environment variables."
             )
 
         self.max_tokens = max_tokens
