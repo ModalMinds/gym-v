@@ -111,10 +111,6 @@ class RectangleCountEnv(Env):
                     break
                 self._entry_idx = (self._entry_idx + 1) % ds_len
                 self._entry = self._dataset[self._entry_idx]
-            else:
-                raise ValueError(
-                    f"No entry in dataset has >= {self._min_rectangles} rectangles"
-                )
 
         self._oracle_answer = self._entry["answer"]
         self._metadata = self._entry.get("metadata", {})
