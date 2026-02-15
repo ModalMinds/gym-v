@@ -31,6 +31,7 @@ class RectangleCountEnv(Env):
     def __init__(
         self,
         dataset_kwargs: dict[str, Any] | None = None,
+        min_rectangles: int = 1,
         cell_px: int = 20,
         padding: int = 40,
         num_players: int = 1,
@@ -38,6 +39,7 @@ class RectangleCountEnv(Env):
     ):
         super().__init__(**kwargs)
         self._dataset_kwargs = dataset_kwargs or {}
+        self._min_rectangles = min_rectangles
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players
@@ -97,8 +99,20 @@ class RectangleCountEnv(Env):
         self._seed = seed
 
         self._dataset = self._make_dataset(seed=self._seed)
-        self._entry_idx = int(self.np_random.integers(0, len(self._dataset)))
+        ds_len = len(self._dataset)
+        self._entry_idx = int(self.np_random.integers(0, ds_len))
         self._entry = self._dataset[self._entry_idx]
+
+        # Skip entries with fewer rectangles than min_rectangles
+        if self._min_rectangles > 1:
+            attempts = 0
+            while attempts < ds_len:
+                num_rect = self._entry.get("metadata", {}).get("num_rectangles", 0)
+                if num_rect >= self._min_rectangles:
+                    break
+                self._entry_idx = (self._entry_idx + 1) % ds_len
+                self._entry = self._dataset[self._entry_idx]
+                attempts += 1
 
         self._oracle_answer = self._entry["answer"]
         self._metadata = self._entry.get("metadata", {})
