@@ -181,21 +181,12 @@ class TowerOfHanoiEnv(Env):
 
             if steps_to_take > 0:
                 for i in range(steps_to_take):
-                    move_line = moves[i].strip()
-                    try:
-                        parts = move_line.split()
-                        disk_val = int(parts[2])
-                        from_peg = int(parts[5])
-                        to_peg = int(parts[8])
-                        if (
-                            pegs_state[from_peg]
-                            and pegs_state[from_peg][-1] == disk_val
-                        ):
-                            pegs_state[from_peg].pop()
-                            pegs_state[to_peg].append(disk_val)
-                    except (ValueError, IndexError) as e:
-                        logger.warning(f"Failed to parse move: {e}")
-                        continue
+                    parts = moves[i].strip().split()
+                    disk_val = int(parts[2])
+                    from_peg = int(parts[5])
+                    to_peg = int(parts[8])
+                    pegs_state[from_peg].pop()
+                    pegs_state[to_peg].append(disk_val)
 
                 # Save prefix moves for scoring
                 self._prefix_moves = "\n".join(moves[:steps_to_take])
