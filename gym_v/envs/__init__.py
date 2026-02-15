@@ -301,6 +301,7 @@ register(
     entry_point="gym_v.envs.single_turn.graphs.longest_path:LongestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
+        min_n=4,
         max_n=8,
         edge_density=0.5,
         node_radius=18,
@@ -1202,6 +1203,7 @@ register(
     max_episode_steps=1,
     kwargs=dict(
         dataset_kwargs=dict(size=500, min_disks=3, max_disks=3, min_pegs=3, max_pegs=3),
+        random_start_steps=2,
         peg_width=150,
         peg_height=250,
         padding=40,

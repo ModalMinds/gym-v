@@ -105,14 +105,16 @@ class RectangleCountEnv(Env):
 
         # Skip entries with fewer rectangles than min_rectangles
         if self._min_rectangles > 1:
-            attempts = 0
-            while attempts < ds_len:
+            for _ in range(ds_len):
                 num_rect = self._entry.get("metadata", {}).get("num_rectangles", 0)
                 if num_rect >= self._min_rectangles:
                     break
                 self._entry_idx = (self._entry_idx + 1) % ds_len
                 self._entry = self._dataset[self._entry_idx]
-                attempts += 1
+            else:
+                raise ValueError(
+                    f"No entry in dataset has >= {self._min_rectangles} rectangles"
+                )
 
         self._oracle_answer = self._entry["answer"]
         self._metadata = self._entry.get("metadata", {})

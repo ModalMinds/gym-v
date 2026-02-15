@@ -55,13 +55,7 @@ class TowerOfHanoiEnv(Env):
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
-        default_kwargs = {
-            "min_disks": 3,
-            "max_disks": 5,
-            "min_pegs": 3,
-            "max_pegs": 3,
-        }
-        self._dataset_kwargs = {**default_kwargs, **(dataset_kwargs or {})}
+        self._dataset_kwargs = dataset_kwargs or {}
         self._peg_width = peg_width
         self._peg_height = peg_height
         self._padding = padding
