@@ -76,6 +76,7 @@ class TowerOfHanoiEnv(Env):
         self._metadata: dict[str, Any] | None = None
         self._oracle_answer: str | None = None
         self._current_pegs_state: dict[int, list[int]] | None = None
+        self._prefix_moves: str = ""  # moves already applied by random_start_steps
 
     @property
     def description(self) -> str:
@@ -170,6 +171,7 @@ class TowerOfHanoiEnv(Env):
         # Apply random start steps if requested.
         # random_start_steps is treated as the upper bound; actual steps are
         # drawn uniformly from [0, random_start_steps] for diversity.
+        self._prefix_moves = ""
         if self._random_start_steps > 0 and self._oracle_answer:
             moves = self._oracle_answer.strip().split("\n")
             max_steps = min(
@@ -195,6 +197,8 @@ class TowerOfHanoiEnv(Env):
                         logger.warning(f"Failed to parse move: {e}")
                         continue
 
+                # Save prefix moves for scoring
+                self._prefix_moves = "\n".join(moves[:steps_to_take])
                 # Update oracle answer to be the remaining moves
                 self._oracle_answer = "\n".join(moves[steps_to_take:])
 
@@ -230,7 +234,14 @@ class TowerOfHanoiEnv(Env):
     ]:
         agent_id = next(iter(self._agent_ids))
         answer = action[agent_id]
-        reward = self._dataset.score_answer(answer=answer, entry=self._entry)
+        # Prepend the moves already applied by random_start_steps so that
+        # score_answer (which replays from the original start state) sees the
+        # full move sequence.
+        if self._prefix_moves:
+            full_answer = self._prefix_moves + "\n" + answer
+        else:
+            full_answer = answer
+        reward = self._dataset.score_answer(answer=full_answer, entry=self._entry)
 
         obs = Observation(
             image=self.render(),
