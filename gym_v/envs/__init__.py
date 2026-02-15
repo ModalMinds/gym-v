@@ -62,7 +62,7 @@ register(
     entry_point="gym_v.envs.single_turn.algorithmic.binary_matrix:BinaryMatrixEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, max_n=5),
         cell_px=40,
         padding=20,
         num_players=1,
@@ -74,7 +74,7 @@ register(
     entry_point="gym_v.envs.single_turn.logic.circuit_logic:CircuitLogicEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, max_terms=3, max_inputs=2),
         padding=24,
         num_players=1,
     ),
@@ -262,10 +262,12 @@ register(
     kwargs=dict(
         dataset_kwargs=dict(
             size=500,
-            min_num_islands=2,    # 至少生成 2 个岛屿
-            max_num_islands=5,    # 最多 5 个
-            min_island_size=0,    # 岛屿至少由 3 个格子组成
-            max_island_size=10,   # 最大 10 个格子
+            max_rows=6,
+            max_cols=6,
+            min_num_islands=2,
+            max_num_islands=3,
+            min_island_size=0,
+            max_island_size=6,
             ),
         cell_px=40,
         padding=24,
@@ -292,8 +294,8 @@ register(
     entry_point="gym_v.envs.single_turn.graphs.longest_path:LongestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
-        max_n=8,
-        edge_density=0.4,
+        max_n=6,
+        edge_density=0.3,
         node_radius=18,
         image_size=700,
         padding=60,
@@ -500,7 +502,7 @@ register(
     entry_point="gym_v.envs.single_turn.cognition.rectangle_count:RectangleCountEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, max_rectangles=4),
         cell_px=8,
         padding=16,
         num_players=1,
@@ -514,8 +516,8 @@ register(
     kwargs=dict(
         dataset_kwargs=dict(
             size=500,
-            min_n=5,
-            max_n=9,
+            min_n=3,
+            max_n=6,
             ),
         cell_px=36,
         padding=20,
@@ -528,7 +530,7 @@ register(
     entry_point="gym_v.envs.single_turn.graphs.shortest_path:ShortestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, max_rows=5, max_cols=5),
         cell_px=48,
         padding=24,
         num_players=1,
@@ -552,7 +554,7 @@ register(
     entry_point="gym_v.envs.single_turn.geometry.smallest_circle:SmallestCircleEnv",
     max_episode_steps=1,
     kwargs=dict(
-        n_points=10,
+        n_points=5,
         rewarding_strategy="(gold/answer)^beta",
         rewarding_weight=1.0,
         rewarding_beta=10.0,
@@ -862,7 +864,7 @@ register(
     entry_point="gym_v.envs.single_turn.puzzles.knight_swap:KnightSwapEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, max_nodes=6, max_steps=8),
         cell_px=64,
         padding=24,
         num_players=1,
@@ -1188,7 +1190,7 @@ register(
     entry_point="gym_v.envs.single_turn.puzzles.tower_of_hanoi:TowerOfHanoiEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, max_disks=3),
         peg_width=150,
         peg_height=250,
         padding=40,
@@ -1349,7 +1351,9 @@ register(
     kwargs=dict(
         img_size=(640, 480),
         min_nodes=4,
-        max_nodes=8,
+        max_nodes=5,
+        allow_directed=False,
+        allow_weighted=False,
         num_players=1,
     ),
 )
@@ -1383,9 +1387,9 @@ register(
     max_episode_steps=1,
     kwargs=dict(
         img_size=200,
-        num_points=8,
+        num_points=5,
         line_width=3,
-        grid_divisions=8,
+        grid_divisions=4,
         option_size=200,
         padding=15,
     ),
