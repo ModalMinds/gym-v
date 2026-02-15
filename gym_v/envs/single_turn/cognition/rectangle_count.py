@@ -31,6 +31,7 @@ class RectangleCountEnv(Env):
     def __init__(
         self,
         dataset_kwargs: dict[str, Any] | None = None,
+        min_rectangles: int = 1,
         cell_px: int = 20,
         padding: int = 40,
         num_players: int = 1,
@@ -38,6 +39,7 @@ class RectangleCountEnv(Env):
     ):
         super().__init__(**kwargs)
         self._dataset_kwargs = dataset_kwargs or {}
+        self._min_rectangles = min_rectangles
         self._cell_px = cell_px
         self._padding = padding
         self.num_players = num_players
@@ -97,8 +99,20 @@ class RectangleCountEnv(Env):
         self._seed = seed
 
         self._dataset = self._make_dataset(seed=self._seed)
-        self._entry_idx = int(self.np_random.integers(0, len(self._dataset)))
+        ds_len = len(self._dataset)
+        self._entry_idx = int(self.np_random.integers(0, ds_len))
         self._entry = self._dataset[self._entry_idx]
+
+        # Skip entries with fewer rectangles than min_rectangles
+        if self._min_rectangles > 1:
+            attempts = 0
+            while attempts < ds_len:
+                num_rect = self._entry.get("metadata", {}).get("num_rectangles", 0)
+                if num_rect >= self._min_rectangles:
+                    break
+                self._entry_idx = (self._entry_idx + 1) % ds_len
+                self._entry = self._dataset[self._entry_idx]
+                attempts += 1
 
         self._oracle_answer = self._entry["answer"]
         self._metadata = self._entry.get("metadata", {})
@@ -219,42 +233,24 @@ class RectangleCountEnv(Env):
         rows = len(lines)
         cols = max(len(line) for line in lines) if lines else 0
 
-        # Layout calculations
-        header_h = 80
-        legend_h = 50
+        # Measure legend text to ensure image is wide enough
+        legend_label = "█ = Overlap (count as 2)"
+        _tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        _lb = _tmp.textbbox((0, 0), legend_label, font=small_font)
+        legend_text_w = _lb[2] - _lb[0] + cell_px + 30
+
+        legend_h = 30
         grid_w = cell_px * cols
         grid_h = cell_px * rows
 
-        width = padding * 2 + grid_w
-        height = padding * 2 + header_h + grid_h + legend_h
+        width = max(padding * 2 + grid_w, padding * 2 + legend_text_w)
+        height = padding * 2 + grid_h + legend_h
 
         img = Image.new("RGB", (width, height), bg)
         draw = ImageDraw.Draw(img)
 
-        # Draw title
-        title = "Rectangle Count Challenge"
-        bbox = draw.textbbox((0, 0), title, font=title_font)
-        tw = bbox[2] - bbox[0]
-        draw.text(
-            (width // 2 - tw // 2, padding),
-            title,
-            fill=(40, 80, 120),
-            font=title_font,
-        )
-
-        # Draw subtitle
-        subtitle = "Count all rectangles in the grid below"
-        bbox = draw.textbbox((0, 0), subtitle, font=small_font)
-        tw = bbox[2] - bbox[0]
-        draw.text(
-            (width // 2 - tw // 2, padding + 30),
-            subtitle,
-            fill=(100, 100, 100),
-            font=small_font,
-        )
-
         # Draw grid background
-        grid_y = padding + header_h
+        grid_y = padding
         grid_x = padding
         draw.rectangle(
             [grid_x - 2, grid_y - 2, grid_x + grid_w + 2, grid_y + grid_h + 2],
@@ -319,7 +315,7 @@ class RectangleCountEnv(Env):
         )
         draw.text(
             (legend_x + cell_px + 10, legend_y + 2),
-            "█ = Two rectangles overlap (count as 2)",
+            legend_label,
             fill=(60, 60, 60),
             font=small_font,
         )

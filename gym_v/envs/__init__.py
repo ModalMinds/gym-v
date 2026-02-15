@@ -62,7 +62,7 @@ register(
     entry_point="gym_v.envs.single_turn.algorithmic.binary_matrix:BinaryMatrixEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, min_n=5, max_n=5, p_zero=0.3),
         cell_px=40,
         padding=20,
         num_players=1,
@@ -74,7 +74,14 @@ register(
     entry_point="gym_v.envs.single_turn.logic.circuit_logic:CircuitLogicEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(
+            size=500,
+            min_inputs=3,
+            max_inputs=3,
+            min_terms=2,
+            max_terms=2,
+            allow_reuse=False,
+        ),
         padding=24,
         num_players=1,
     ),
@@ -260,7 +267,15 @@ register(
     entry_point="gym_v.envs.single_turn.geometry.largest_island:LargestIslandEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(
+            size=500,
+            min_rows=8,
+            max_rows=8,
+            min_cols=8,
+            max_cols=8,
+            min_num_islands=3,
+            max_num_islands=5,
+        ),
         cell_px=40,
         padding=24,
         num_players=1,
@@ -286,7 +301,7 @@ register(
     entry_point="gym_v.envs.single_turn.graphs.longest_path:LongestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
-        max_n=10,
+        max_n=8,
         edge_density=0.5,
         node_radius=18,
         image_size=700,
@@ -475,7 +490,6 @@ register(
 )
 
 
-
 register(
     id="Graphs/Patrol-v0",
     entry_point="gym_v.envs.single_turn.graphs.patrol:PatrolEnv",
@@ -494,7 +508,8 @@ register(
     entry_point="gym_v.envs.single_turn.cognition.rectangle_count:RectangleCountEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, width=20, height=20, max_rectangles=5),
+        min_rectangles=2,
         cell_px=8,
         padding=16,
         num_players=1,
@@ -506,7 +521,7 @@ register(
     entry_point="gym_v.envs.single_turn.algorithmic.rotten_oranges:RottenOrangesEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, min_n=5, max_n=5, p_oranges=0.55, p_rotten=0.2),
         cell_px=36,
         padding=20,
         num_players=1,
@@ -518,7 +533,7 @@ register(
     entry_point="gym_v.envs.single_turn.graphs.shortest_path:ShortestPathEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, min_rows=7, max_rows=7, min_cols=7, max_cols=7),
         cell_px=48,
         padding=24,
         num_players=1,
@@ -852,7 +867,15 @@ register(
     entry_point="gym_v.envs.single_turn.puzzles.knight_swap:KnightSwapEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(
+            size=500,
+            min_nodes=8,
+            max_nodes=8,
+            min_pieces=2,
+            max_pieces=2,
+            min_steps=5,
+            max_steps=5,
+        ),
         cell_px=64,
         padding=24,
         num_players=1,
@@ -1178,7 +1201,7 @@ register(
     entry_point="gym_v.envs.single_turn.puzzles.tower_of_hanoi:TowerOfHanoiEnv",
     max_episode_steps=1,
     kwargs=dict(
-        dataset_kwargs=dict(size=500),
+        dataset_kwargs=dict(size=500, min_disks=3, max_disks=3, min_pegs=3, max_pegs=3),
         peg_width=150,
         peg_height=250,
         padding=40,

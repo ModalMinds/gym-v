@@ -51,14 +51,22 @@ class TowerOfHanoiEnv(Env):
         peg_height: int = 250,
         padding: int = 40,
         num_players: int = 1,
+        random_start_steps: int = 2,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
-        self._dataset_kwargs = dataset_kwargs or {}
+        default_kwargs = {
+            "min_disks": 3,
+            "max_disks": 5,
+            "min_pegs": 3,
+            "max_pegs": 3,
+        }
+        self._dataset_kwargs = {**default_kwargs, **(dataset_kwargs or {})}
         self._peg_width = peg_width
         self._peg_height = peg_height
         self._padding = padding
         self.num_players = num_players
+        self._random_start_steps = random_start_steps
         self._agent_ids = {f"agent_{i}" for i in range(num_players)}
 
         self._seed: int | None = None
@@ -67,6 +75,8 @@ class TowerOfHanoiEnv(Env):
         self._entry_idx: int | None = None
         self._metadata: dict[str, Any] | None = None
         self._oracle_answer: str | None = None
+        self._current_pegs_state: dict[int, list[int]] | None = None
+        self._prefix_moves: str = ""  # moves already applied by random_start_steps
 
     @property
     def description(self) -> str:
@@ -102,7 +112,6 @@ class TowerOfHanoiEnv(Env):
         """
         num_disks = self._metadata.get("num_disks", 3) if self._metadata else 3
         num_pegs = self._metadata.get("num_pegs", 3) if self._metadata else 3
-        start_peg = self._metadata.get("start_peg", 1) if self._metadata else 1
         target_peg = self._metadata.get("target_peg", 3) if self._metadata else 3
 
         return dedent(f"""
@@ -110,10 +119,10 @@ class TowerOfHanoiEnv(Env):
 
             In the image:
             - Disks are shown as colored rectangles with numbers
-            - All disks start on Peg {start_peg}
+            - The current disk placement is shown in the image
             - Each peg is labeled at the bottom
 
-            Goal: Move all disks from Peg {start_peg} to Peg {target_peg}.
+            Goal: Move all disks to Peg {target_peg}.
 
             Rules:
             - Only one disk can be moved at a time
@@ -150,9 +159,53 @@ class TowerOfHanoiEnv(Env):
         self._oracle_answer = self._entry["answer"]
         self._metadata = self._entry.get("metadata", {})
 
+        # Initialize pegs state
+        num_pegs = self._metadata.get("num_pegs", 3)
+        num_disks = self._metadata.get("num_disks", 3)
+        start_peg = self._metadata.get("start_peg", 1)
+
+        pegs_state: dict[int, list[int]] = {i: [] for i in range(1, num_pegs + 1)}
+        for disk in range(num_disks, 0, -1):
+            pegs_state[start_peg].append(disk)
+
+        # Apply random start steps if requested.
+        # random_start_steps is treated as the upper bound; actual steps are
+        # drawn uniformly from [0, random_start_steps] for diversity.
+        self._prefix_moves = ""
+        if self._random_start_steps > 0 and self._oracle_answer:
+            moves = self._oracle_answer.strip().split("\n")
+            max_steps = min(
+                self._random_start_steps, len(moves) - 1
+            )  # Keep at least 1 remaining move
+            steps_to_take = int(self.np_random.integers(0, max_steps + 1))
+
+            if steps_to_take > 0:
+                for i in range(steps_to_take):
+                    move_line = moves[i].strip()
+                    try:
+                        parts = move_line.split()
+                        disk_val = int(parts[2])
+                        from_peg = int(parts[5])
+                        to_peg = int(parts[8])
+                        if (
+                            pegs_state[from_peg]
+                            and pegs_state[from_peg][-1] == disk_val
+                        ):
+                            pegs_state[from_peg].pop()
+                            pegs_state[to_peg].append(disk_val)
+                    except (ValueError, IndexError) as e:
+                        logger.warning(f"Failed to parse move: {e}")
+                        continue
+
+                # Save prefix moves for scoring
+                self._prefix_moves = "\n".join(moves[:steps_to_take])
+                # Update oracle answer to be the remaining moves
+                self._oracle_answer = "\n".join(moves[steps_to_take:])
+
+        self._current_pegs_state = pegs_state
+
         logger.info("Reset ReasoningGym Tower of Hanoi.")
 
-        # obs.text = None (原始 reasoning-gym question 没有显示初始状态)
         obs = Observation(
             image=self.render(),
             text=None,
@@ -181,7 +234,14 @@ class TowerOfHanoiEnv(Env):
     ]:
         agent_id = next(iter(self._agent_ids))
         answer = action[agent_id]
-        reward = self._dataset.score_answer(answer=answer, entry=self._entry)
+        # Prepend the moves already applied by random_start_steps so that
+        # score_answer (which replays from the original start state) sees the
+        # full move sequence.
+        if self._prefix_moves:
+            full_answer = self._prefix_moves + "\n" + answer
+        else:
+            full_answer = answer
+        reward = self._dataset.score_answer(answer=full_answer, entry=self._entry)
 
         obs = Observation(
             image=self.render(),
@@ -232,7 +292,6 @@ class TowerOfHanoiEnv(Env):
     ) -> Image.Image:
         num_pegs = self._metadata.get("num_pegs", 3)
         num_disks = self._metadata.get("num_disks", 3)
-        start_peg = self._metadata.get("start_peg", 1)
 
         # Calculate image dimensions
         total_width = padding * 2 + peg_width * num_pegs + padding * (num_pegs - 1)
@@ -250,10 +309,8 @@ class TowerOfHanoiEnv(Env):
             font = ImageFont.load_default()
             label_font = font
 
-        # Build initial peg state (all disks on start peg)
-        pegs_state: dict[int, list[int]] = {i: [] for i in range(1, num_pegs + 1)}
-        for disk in range(num_disks, 0, -1):
-            pegs_state[start_peg].append(disk)
+        # Use current pegs state (may reflect random start steps)
+        pegs_state = self._current_pegs_state or {i: [] for i in range(1, num_pegs + 1)}
 
         disk_height = min(30, (peg_height - 40) // max(num_disks, 1))
         max_disk_width = peg_width - 20

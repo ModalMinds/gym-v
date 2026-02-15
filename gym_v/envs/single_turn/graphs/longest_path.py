@@ -36,6 +36,7 @@ Example: `0 1 {N_minus_1}` (do **NOT** include the backticks or quotes); this me
 
     def __init__(
         self,
+        min_n: int = 4,
         max_n: int = 10,
         edge_density: float = 0.5,
         node_radius: int = 18,
@@ -45,6 +46,7 @@ Example: `0 1 {N_minus_1}` (do **NOT** include the backticks or quotes); this me
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
+        self._min_n = min_n
         self._max_n = max_n
         self._edge_density = edge_density
         self._node_radius = node_radius
@@ -147,7 +149,7 @@ Example: `0 1 {N_minus_1}` (do **NOT** include the backticks or quotes); this me
 
     def _generate(self) -> None:
         """Generate problem instance - ported from RLVE."""
-        N = int(self.np_random.integers(6, self._max_n + 1))
+        N = int(self.np_random.integers(self._min_n, self._max_n + 1))
         self._N = N
 
         # Generate edges based on edge density
