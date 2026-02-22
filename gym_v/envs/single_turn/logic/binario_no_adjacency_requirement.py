@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -23,6 +23,19 @@ class BinarioNoAdjacencyRequirementEnv(Env):
     2. Each row has equal number of 0s and 1s
     3. Each column has equal number of 0s and 1s
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n_m": 2, "sparsity": 0.48},
+        1: {"max_n_m": 2, "sparsity": 0.43},
+        2: {"max_n_m": 3, "sparsity": 0.38},
+        3: {"max_n_m": 3, "sparsity": 0.34},
+        4: {"max_n_m": 4, "sparsity": 0.29},
+        5: {"max_n_m": 4, "sparsity": 0.24},
+        6: {"max_n_m": 5, "sparsity": 0.19},
+        7: {"max_n_m": 5, "sparsity": 0.15},
+        8: {"max_n_m": 6, "sparsity": 0.1},
+        9: {"max_n_m": 6, "sparsity": 0.05},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

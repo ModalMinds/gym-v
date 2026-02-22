@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,6 +17,19 @@ logger = get_logger()
 class CampsitePuzzleEnv(Env):
     # Meta: source=RLVE, category=logic, turn=single
     """RLVE Campsite puzzle as a single-turn environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n_m": 2, "sparsity": 0.8},
+        1: {"max_n_m": 3, "sparsity": 0.72},
+        2: {"max_n_m": 4, "sparsity": 0.64},
+        3: {"max_n_m": 5, "sparsity": 0.56},
+        4: {"max_n_m": 6, "sparsity": 0.48},
+        5: {"max_n_m": 7, "sparsity": 0.4},
+        6: {"max_n_m": 9, "sparsity": 0.32},
+        7: {"max_n_m": 10, "sparsity": 0.24},
+        8: {"max_n_m": 11, "sparsity": 0.16},
+        9: {"max_n_m": 12, "sparsity": 0.07},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

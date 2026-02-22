@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -22,6 +22,19 @@ class GridParityConstructionEnv(Env):
     computing the parity at each cell (XOR of cell value with all 4-neighbors),
     it matches a given target parity matrix.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n_m": 3, "wrong_format": 0.1},
+        1: {"max_n_m": 5, "wrong_format": 0.2},
+        2: {"max_n_m": 8, "wrong_format": 0.3},
+        3: {"max_n_m": 10, "wrong_format": 0.4},
+        4: {"max_n_m": 12, "wrong_format": 0.5},
+        5: {"max_n_m": 15, "wrong_format": 0.6},
+        6: {"max_n_m": 17, "wrong_format": 0.7},
+        7: {"max_n_m": 19, "wrong_format": 0.8},
+        8: {"max_n_m": 22, "wrong_format": 0.9},
+        9: {"max_n_m": 24, "wrong_format": 1.0},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

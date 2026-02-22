@@ -9,7 +9,7 @@ import copy
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -438,6 +438,19 @@ class Jewel2QAEnv(Env):
     A match-3 puzzle game QA environment where players answer questions
     about game state, action outcomes, and optimal strategies.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"size": 2},
+        1: {"size": 3},
+        2: {"size": 5},
+        3: {"size": 6},
+        4: {"size": 8},
+        5: {"size": 9},
+        6: {"size": 11},
+        7: {"size": 12},
+        8: {"size": 14},
+        9: {"size": 15},
+    }
 
     QUESTION_TYPES = [
         {

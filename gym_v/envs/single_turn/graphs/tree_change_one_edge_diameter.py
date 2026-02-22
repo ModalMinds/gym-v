@@ -6,7 +6,7 @@ from collections import deque
 from importlib import resources
 import math
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import networkx as nx
 from PIL import Image, ImageDraw, ImageFont
@@ -20,6 +20,19 @@ logger = get_logger()
 class TreeChangeOneEdgeDiameterEnv(Env):
     # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Tree Change One Edge Diameter as a single-turn visual environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"N": 3},
+        1: {"N": 6},
+        2: {"N": 8},
+        3: {"N": 10},
+        4: {"N": 12},
+        5: {"N": 15},
+        6: {"N": 17},
+        7: {"N": 19},
+        8: {"N": 22},
+        9: {"N": 24},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import math
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -18,6 +18,19 @@ logger = get_logger()
 class MaximumIndependentSetTreeEnv(Env):
     # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Maximum Independent Set Tree as a single-turn visual environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 4},
+        1: {"max_n": 7},
+        2: {"max_n": 10},
+        3: {"max_n": 13},
+        4: {"max_n": 16},
+        5: {"max_n": 18},
+        6: {"max_n": 21},
+        7: {"max_n": 24},
+        8: {"max_n": 27},
+        9: {"max_n": 30},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

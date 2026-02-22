@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import deque
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,6 +24,19 @@ class MaxGridPathIntersectionEnv(Env):
     only move right or down. When stepping on a cell, collect its value and
     set it to 0 for future paths.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"n": 2},
+        1: {"n": 3},
+        2: {"n": 5},
+        3: {"n": 6},
+        4: {"n": 8},
+        5: {"n": 9},
+        6: {"n": 11},
+        7: {"n": 12},
+        8: {"n": 14},
+        9: {"n": 15},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

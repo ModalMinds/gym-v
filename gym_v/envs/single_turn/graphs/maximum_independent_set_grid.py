@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,6 +17,19 @@ logger = get_logger()
 class MaximumIndependentSetGridEnv(Env):
     # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Maximum Independent Set Grid as a single-turn environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n_m": 2},
+        1: {"max_n_m": 3},
+        2: {"max_n_m": 4},
+        3: {"max_n_m": 5},
+        4: {"max_n_m": 6},
+        5: {"max_n_m": 7},
+        6: {"max_n_m": 9},
+        7: {"max_n_m": 10},
+        8: {"max_n_m": 11},
+        9: {"max_n_m": 12},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

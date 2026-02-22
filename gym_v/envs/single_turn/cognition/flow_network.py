@@ -8,7 +8,7 @@ import logging
 import random
 import string
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -29,6 +29,19 @@ class FlowNetworkEnv(Env):
     The agent must perceive a network flow graph visualization with
     capacities and compute the maximum flow from source to sink.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"min_nodes": 2, "max_nodes": 3, "min_capacity": 1, "max_capacity": 6},
+        1: {"min_nodes": 3, "max_nodes": 6, "min_capacity": 1, "max_capacity": 10},
+        2: {"min_nodes": 5, "max_nodes": 8, "min_capacity": 1, "max_capacity": 15},
+        3: {"min_nodes": 6, "max_nodes": 10, "min_capacity": 2, "max_capacity": 19},
+        4: {"min_nodes": 8, "max_nodes": 12, "min_capacity": 2, "max_capacity": 23},
+        5: {"min_nodes": 9, "max_nodes": 15, "min_capacity": 2, "max_capacity": 28},
+        6: {"min_nodes": 11, "max_nodes": 17, "min_capacity": 2, "max_capacity": 32},
+        7: {"min_nodes": 12, "max_nodes": 19, "min_capacity": 3, "max_capacity": 36},
+        8: {"min_nodes": 14, "max_nodes": 22, "min_capacity": 3, "max_capacity": 41},
+        9: {"min_nodes": 15, "max_nodes": 24, "min_capacity": 3, "max_capacity": 45},
+    }
 
     def __init__(
         self,

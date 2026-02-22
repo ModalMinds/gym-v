@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import io
 import random
-from typing import Any
+from typing import Any, ClassVar
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,6 +33,19 @@ class TuringMachineQAEnv(Env):
         cell_size: Size of each cell in pixels for rendering (default 50)
         question_type: Type of question to ask
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"num_states": 2, "num_symbols": 2, "max_steps": 3},
+        1: {"num_states": 2, "num_symbols": 2, "max_steps": 5},
+        2: {"num_states": 3, "num_symbols": 3, "max_steps": 8},
+        3: {"num_states": 3, "num_symbols": 3, "max_steps": 10},
+        4: {"num_states": 4, "num_symbols": 4, "max_steps": 12},
+        5: {"num_states": 4, "num_symbols": 4, "max_steps": 15},
+        6: {"num_states": 5, "num_symbols": 5, "max_steps": 17},
+        7: {"num_states": 5, "num_symbols": 5, "max_steps": 19},
+        8: {"num_states": 6, "num_symbols": 6, "max_steps": 22},
+        9: {"num_states": 6, "num_symbols": 6, "max_steps": 24},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 
@@ -189,7 +202,9 @@ Coordinates are (row, column) with (0,0) at top-left."""
 
         # Select question type
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             self._question_type_idx = self._question_type_param
 

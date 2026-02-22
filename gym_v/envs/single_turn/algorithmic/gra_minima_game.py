@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,6 +24,19 @@ class GraMinimaGameEnv(Env):
     their score minus their opponent's score. The objective is to compute the final
     value of (Alice's score - Bob's score).
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"n": 3},
+        1: {"n": 6},
+        2: {"n": 8},
+        3: {"n": 10},
+        4: {"n": 12},
+        5: {"n": 15},
+        6: {"n": 17},
+        7: {"n": 19},
+        8: {"n": 22},
+        9: {"n": 24},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

@@ -7,7 +7,7 @@ import json
 import logging
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
@@ -37,6 +37,19 @@ class TreeToTraversalEnv(Env):
     The agent must perceive a binary tree visualization and extract
     the tree traversal sequences (preorder, inorder, postorder).
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"min_nodes": 2, "max_nodes": 5},
+        1: {"min_nodes": 3, "max_nodes": 8},
+        2: {"min_nodes": 5, "max_nodes": 12},
+        3: {"min_nodes": 6, "max_nodes": 15},
+        4: {"min_nodes": 8, "max_nodes": 19},
+        5: {"min_nodes": 9, "max_nodes": 22},
+        6: {"min_nodes": 11, "max_nodes": 26},
+        7: {"min_nodes": 12, "max_nodes": 29},
+        8: {"min_nodes": 14, "max_nodes": 33},
+        9: {"min_nodes": 15, "max_nodes": 36},
+    }
 
     def __init__(
         self,

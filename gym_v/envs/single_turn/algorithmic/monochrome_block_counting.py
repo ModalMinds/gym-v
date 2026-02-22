@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -22,6 +22,19 @@ class MonochromeBlockCountingEnv(Env):
     a tower of blocks with the maximum number of layers, subject to constraints
     on the number of black and white blocks available.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_a_b": 4},
+        1: {"max_a_b": 7},
+        2: {"max_a_b": 10},
+        3: {"max_a_b": 13},
+        4: {"max_a_b": 16},
+        5: {"max_a_b": 18},
+        6: {"max_a_b": 21},
+        7: {"max_a_b": 24},
+        8: {"max_a_b": 27},
+        9: {"max_a_b": 30},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

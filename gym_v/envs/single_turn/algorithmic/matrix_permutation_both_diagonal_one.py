@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,6 +17,19 @@ logger = get_logger()
 class MatrixPermutationBothDiagonalOneEnv(Env):
     # Meta: source=RLVE, category=algorithmic, turn=single
     """RLVE matrix permutation with both diagonals constraint as a single-turn environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"N": 2},
+        1: {"N": 3},
+        2: {"N": 4},
+        3: {"N": 5},
+        4: {"N": 6},
+        5: {"N": 7},
+        6: {"N": 9},
+        7: {"N": 10},
+        8: {"N": 11},
+        9: {"N": 12},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

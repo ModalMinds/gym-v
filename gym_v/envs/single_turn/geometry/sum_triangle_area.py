@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import functools
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -24,6 +24,19 @@ class SumTriangleAreaEnv(Env):
 
     Source: https://www.luogu.com.cn/problem/P3476
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 4},
+        1: {"max_n": 7},
+        2: {"max_n": 10},
+        3: {"max_n": 13},
+        4: {"max_n": 16},
+        5: {"max_n": 18},
+        6: {"max_n": 21},
+        7: {"max_n": 24},
+        8: {"max_n": 27},
+        9: {"max_n": 30},
+    }
 
     prompt_template = r"""There are {N} points in a 2D plane, each represented by its coordinates (x, y). The points are given as follows:
 {points}

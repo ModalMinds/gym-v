@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import deque
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,6 +25,19 @@ class WeightedBinarytreeEnv(Env):
     where empty subtrees have score 1. Find the tree structure that maximizes the
     score and output its pre-order traversal.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 3, "max_score": 4},
+        1: {"max_n": 6, "max_score": 7},
+        2: {"max_n": 8, "max_score": 10},
+        3: {"max_n": 10, "max_score": 13},
+        4: {"max_n": 12, "max_score": 16},
+        5: {"max_n": 15, "max_score": 18},
+        6: {"max_n": 17, "max_score": 21},
+        7: {"max_n": 19, "max_score": 24},
+        8: {"max_n": 22, "max_score": 27},
+        9: {"max_n": 24, "max_score": 30},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

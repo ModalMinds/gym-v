@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import abstractmethod
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image
 
@@ -287,6 +287,19 @@ class TransformResultPolyEnv(SphinxTransformResultBaseEnv):
                or 'random' for random selection each reset
         difficulty: Difficulty level 1-8 (maps to styles in order).
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"num_points": 3},
+        1: {"num_points": 6},
+        2: {"num_points": 8},
+        3: {"num_points": 10},
+        4: {"num_points": 12},
+        5: {"num_points": 15},
+        6: {"num_points": 17},
+        7: {"num_points": 19},
+        8: {"num_points": 22},
+        9: {"num_points": 24},
+    }
 
     def __init__(
         self,

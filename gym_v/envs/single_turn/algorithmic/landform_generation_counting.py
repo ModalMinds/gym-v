@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,6 +24,19 @@ class LandformGenerationCountingEnv(Env):
 
     Source: https://www.luogu.com.cn/problem/P3255
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 4, "max_mod": 400000000},
+        1: {"max_n": 7, "max_mod": 688888889},
+        2: {"max_n": 10, "max_mod": 977777778},
+        3: {"max_n": 13, "max_mod": 1266666667},
+        4: {"max_n": 16, "max_mod": 1555555556},
+        5: {"max_n": 18, "max_mod": 1844444444},
+        6: {"max_n": 21, "max_mod": 2133333333},
+        7: {"max_n": 24, "max_mod": 2422222222},
+        8: {"max_n": 27, "max_mod": 2711111111},
+        9: {"max_n": 30, "max_mod": 3000000000},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

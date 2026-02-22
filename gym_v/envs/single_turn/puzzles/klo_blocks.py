@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -23,6 +23,19 @@ class KloBlocksEnv(Env):
     The environment presents a block manipulation problem where you can transfer
     values between adjacent blocks to maximize a contiguous subarray.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"N": 4},
+        1: {"N": 7},
+        2: {"N": 10},
+        3: {"N": 13},
+        4: {"N": 16},
+        5: {"N": 18},
+        6: {"N": 21},
+        7: {"N": 24},
+        8: {"N": 27},
+        9: {"N": 30},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

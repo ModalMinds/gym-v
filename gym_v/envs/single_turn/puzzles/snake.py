@@ -10,7 +10,7 @@ from importlib import resources
 import random
 import re
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -51,6 +51,19 @@ class SnakeQAEnv(Env):
         initial_snake_length: Initial snake length range (default 10-20)
         cell_size: Size of each cell in pixels for rendering (default 40)
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"width": 4, "height": 4},
+        1: {"width": 7, "height": 7},
+        2: {"width": 10, "height": 10},
+        3: {"width": 13, "height": 13},
+        4: {"width": 16, "height": 16},
+        5: {"width": 18, "height": 18},
+        6: {"width": 21, "height": 21},
+        7: {"width": 24, "height": 24},
+        8: {"width": 27, "height": 27},
+        9: {"width": 30, "height": 30},
+    }
 
     # Question types
     QUESTION_TYPES = [

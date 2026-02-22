@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from matplotlib.patches import Polygon as MplPolygon
 import matplotlib.pyplot as plt
@@ -24,6 +24,19 @@ class LargestRectangleAmongPointsEnv(Env):
     Task: Given N points in 2D plane, find 4 distinct points that form a
     rectangle (not necessarily axis-aligned) with maximum area.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 6},
+        1: {"max_n": 10},
+        2: {"max_n": 15},
+        3: {"max_n": 19},
+        4: {"max_n": 23},
+        5: {"max_n": 28},
+        6: {"max_n": 32},
+        7: {"max_n": 36},
+        8: {"max_n": 41},
+        9: {"max_n": 45},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

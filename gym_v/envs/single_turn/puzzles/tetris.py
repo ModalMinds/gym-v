@@ -9,7 +9,7 @@ from importlib import resources
 import random
 import re
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -61,6 +61,19 @@ class TetrisQAEnv(Env):
         cols: Number of columns in the grid (default 8)
         cell_size: Size of each cell in pixels for rendering (default 30)
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"rows": 5, "cols": 3},
+        1: {"rows": 8, "cols": 6},
+        2: {"rows": 12, "cols": 8},
+        3: {"rows": 15, "cols": 10},
+        4: {"rows": 19, "cols": 12},
+        5: {"rows": 22, "cols": 15},
+        6: {"rows": 26, "cols": 17},
+        7: {"rows": 29, "cols": 19},
+        8: {"rows": 33, "cols": 22},
+        9: {"rows": 36, "cols": 24},
+    }
 
     # Question types
     QUESTION_TYPES = [

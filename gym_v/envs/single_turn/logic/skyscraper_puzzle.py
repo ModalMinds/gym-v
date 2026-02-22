@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -14,6 +14,19 @@ from gym_v import Env, Observation
 class SkyscraperPuzzleEnv(Env):
     # Meta: source=RLVE, category=logic, turn=single
     """RLVE Skyscraper puzzle as a single-turn environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"n": 3},
+        1: {"n": 4},
+        2: {"n": 5},
+        3: {"n": 6},
+        4: {"n": 7},
+        5: {"n": 8},
+        6: {"n": 9},
+        7: {"n": 10},
+        8: {"n": 11},
+        9: {"n": 12},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

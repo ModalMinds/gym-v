@@ -8,7 +8,7 @@ from __future__ import annotations
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -327,6 +327,19 @@ class SpiderSolitaireQAEnv(Env):
     A single-turn QA environment for Spider Solitaire with 7 question types.
     Players answer questions about game state, valid moves, and optimal strategies.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"num_waste": 4},
+        1: {"num_waste": 7},
+        2: {"num_waste": 10},
+        3: {"num_waste": 13},
+        4: {"num_waste": 16},
+        5: {"num_waste": 18},
+        6: {"num_waste": 21},
+        7: {"num_waste": 24},
+        8: {"num_waste": 27},
+        9: {"num_waste": 30},
+    }
 
     QUESTION_TYPES = [
         {

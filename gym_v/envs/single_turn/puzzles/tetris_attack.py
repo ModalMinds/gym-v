@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,6 +24,19 @@ class TetrisAttackEnv(Env):
     removal. After stabilization, swap two adjacent elements to trigger more
     removals.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 3},
+        1: {"max_n": 6},
+        2: {"max_n": 8},
+        3: {"max_n": 10},
+        4: {"max_n": 12},
+        5: {"max_n": 15},
+        6: {"max_n": 17},
+        7: {"max_n": 19},
+        8: {"max_n": 22},
+        9: {"max_n": 24},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

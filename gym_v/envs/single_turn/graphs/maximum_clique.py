@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import math
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -18,6 +18,19 @@ logger = get_logger()
 class MaximumCliqueEnv(Env):
     # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Maximum Clique as a single-turn visual environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 5, "edge_density": 0.15},
+        1: {"max_n": 8, "edge_density": 0.24},
+        2: {"max_n": 12, "edge_density": 0.34},
+        3: {"max_n": 15, "edge_density": 0.43},
+        4: {"max_n": 19, "edge_density": 0.52},
+        5: {"max_n": 22, "edge_density": 0.62},
+        6: {"max_n": 26, "edge_density": 0.71},
+        7: {"max_n": 29, "edge_density": 0.8},
+        8: {"max_n": 33, "edge_density": 0.9},
+        9: {"max_n": 36, "edge_density": 0.99},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

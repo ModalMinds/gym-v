@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import math
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -19,6 +19,19 @@ logger = get_logger()
 class LongestPathEnv(Env):
     # Meta: source=RLVE, category=graphs, turn=single
     """RLVE Longest Path as a single-turn environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 2, "edge_density": 0.09},
+        1: {"max_n": 4, "edge_density": 0.18},
+        2: {"max_n": 6, "edge_density": 0.27},
+        3: {"max_n": 8, "edge_density": 0.36},
+        4: {"max_n": 9, "edge_density": 0.45},
+        5: {"max_n": 11, "edge_density": 0.54},
+        6: {"max_n": 13, "edge_density": 0.63},
+        7: {"max_n": 15, "edge_density": 0.72},
+        8: {"max_n": 16, "edge_density": 0.81},
+        9: {"max_n": 18, "edge_density": 0.9},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

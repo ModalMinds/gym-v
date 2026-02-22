@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -121,6 +121,19 @@ class ThermometersEnv(Env):
         cell_px: Size of each cell in pixels for rendering
         padding: Padding around the grid in pixels for rendering
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"size": 3, "num_hints": 2},
+        1: {"size": 4, "num_hints": 2},
+        2: {"size": 5, "num_hints": 2},
+        3: {"size": 6, "num_hints": 1},
+        4: {"size": 7, "num_hints": 1},
+        5: {"size": 8, "num_hints": 1},
+        6: {"size": 9, "num_hints": 1},
+        7: {"size": 10, "num_hints": 0},
+        8: {"size": 11, "num_hints": 0},
+        9: {"size": 12, "num_hints": 0},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

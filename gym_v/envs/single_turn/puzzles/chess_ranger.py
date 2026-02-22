@@ -16,7 +16,7 @@ from collections.abc import Iterator
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -642,6 +642,19 @@ class ChessRangerQAEnv(Env):
     3. pos: What piece is at [square]? (Easy)
     4. predict: Which moves lead to solvable states? (Hard)
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"num_pieces": 2},
+        1: {"num_pieces": 4},
+        2: {"num_pieces": 6},
+        3: {"num_pieces": 8},
+        4: {"num_pieces": 9},
+        5: {"num_pieces": 11},
+        6: {"num_pieces": 13},
+        7: {"num_pieces": 15},
+        8: {"num_pieces": 16},
+        9: {"num_pieces": 18},
+    }
 
     QUESTION_TYPES = [
         {

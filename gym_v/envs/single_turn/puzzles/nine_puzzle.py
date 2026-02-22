@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,6 +17,19 @@ logger = get_logger()
 class NinePuzzleEnv(Env):
     # Meta: source=RLVE, category=puzzles, turn=single
     """RLVE Nine puzzle as a single-turn environment."""
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n_m": 2, "steps": 2},
+        1: {"max_n_m": 3, "steps": 3},
+        2: {"max_n_m": 4, "steps": 5},
+        3: {"max_n_m": 4, "steps": 6},
+        4: {"max_n_m": 5, "steps": 8},
+        5: {"max_n_m": 6, "steps": 9},
+        6: {"max_n_m": 7, "steps": 11},
+        7: {"max_n_m": 7, "steps": 12},
+        8: {"max_n_m": 8, "steps": 14},
+        9: {"max_n_m": 9, "steps": 15},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

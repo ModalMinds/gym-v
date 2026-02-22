@@ -5,7 +5,7 @@ from __future__ import annotations
 from array import array
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -26,6 +26,19 @@ class CoinSquareGameEnv(Env):
 
     Source: https://www.luogu.com.cn/problem/P2964
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_n": 4, "weight_multiple": 1},
+        1: {"max_n": 7, "weight_multiple": 2},
+        2: {"max_n": 10, "weight_multiple": 2},
+        3: {"max_n": 13, "weight_multiple": 3},
+        4: {"max_n": 16, "weight_multiple": 3},
+        5: {"max_n": 18, "weight_multiple": 4},
+        6: {"max_n": 21, "weight_multiple": 4},
+        7: {"max_n": 24, "weight_multiple": 5},
+        8: {"max_n": 27, "weight_multiple": 5},
+        9: {"max_n": 30, "weight_multiple": 6},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

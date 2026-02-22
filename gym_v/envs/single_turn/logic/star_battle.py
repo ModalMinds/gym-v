@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import deque
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw
 
@@ -32,6 +32,19 @@ class StarBattleQAEnv(Env):
         cell_size: Size of each cell in pixels for rendering (default 50)
         question_type: Type of question to ask
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"grid_size": 5, "stars_per_region": 1},
+        1: {"grid_size": 6, "stars_per_region": 1},
+        2: {"grid_size": 8, "stars_per_region": 1},
+        3: {"grid_size": 5, "stars_per_region": 2},
+        4: {"grid_size": 6, "stars_per_region": 2},
+        5: {"grid_size": 8, "stars_per_region": 2},
+        6: {"grid_size": 5, "stars_per_region": 3},
+        7: {"grid_size": 6, "stars_per_region": 3},
+        8: {"grid_size": 8, "stars_per_region": 3},
+        9: {"grid_size": 8, "stars_per_region": 3},
+    }
 
     # Color mappings for regions
     REGION_COLORS = {
@@ -164,7 +177,9 @@ Grid (*=star, 1-{self._grid_size}=region number):
 
         # Select question type
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             self._question_type_idx = self._question_type_param
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import deque
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,6 +25,19 @@ class CirculatingGridEnv(Env):
     minimum number of cells so that starting from any cell, it is possible to
     eventually return to the same cell by following the arrows.
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {"max_r_c": 2},
+        1: {"max_r_c": 3},
+        2: {"max_r_c": 5},
+        3: {"max_r_c": 6},
+        4: {"max_r_c": 8},
+        5: {"max_r_c": 9},
+        6: {"max_r_c": 11},
+        7: {"max_r_c": 12},
+        8: {"max_r_c": 14},
+        9: {"max_r_c": 15},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 
