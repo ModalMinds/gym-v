@@ -21,8 +21,8 @@ class TreeTopologicalSequenceCountingEnv(Env):
     """RLVE Tree Topological Sequence Counting as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 3, "max_mod": 40},
-        1: {"max_n": 5, "max_mod": 69},
+        0: {"max_n": 6, "max_mod": 40},
+        1: {"max_n": 6, "max_mod": 69},
         2: {"max_n": 7, "max_mod": 98},
         3: {"max_n": 9, "max_mod": 127},
         4: {"max_n": 11, "max_mod": 156},

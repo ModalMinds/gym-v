@@ -20,7 +20,7 @@ class MinimumSpanningTreeCountingEnv(Env):
     """RLVE Minimum Spanning Tree Counting as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 4, "edge_ratio": 0.8, "max_mod": 4000, "weight_range_divisor": 4},
+        0: {"max_n": 6, "edge_ratio": 0.8, "max_mod": 4000, "weight_range_divisor": 4},
         1: {"max_n": 7, "edge_ratio": 1.38, "max_mod": 6889, "weight_range_divisor": 7},
         2: {
             "max_n": 10,

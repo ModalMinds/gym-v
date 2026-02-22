@@ -31,7 +31,7 @@ class FlowNetworkEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"min_nodes": 2, "max_nodes": 3, "min_capacity": 1, "max_capacity": 6},
+        0: {"min_nodes": 3, "max_nodes": 4, "min_capacity": 1, "max_capacity": 6},
         1: {"min_nodes": 3, "max_nodes": 6, "min_capacity": 1, "max_capacity": 10},
         2: {"min_nodes": 5, "max_nodes": 8, "min_capacity": 1, "max_capacity": 15},
         3: {"min_nodes": 6, "max_nodes": 10, "min_capacity": 2, "max_capacity": 19},

@@ -26,7 +26,7 @@ class LandformGenerationCountingEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 4, "max_mod": 400000000},
+        0: {"max_n": 5, "max_mod": 400000000},
         1: {"max_n": 7, "max_mod": 688888889},
         2: {"max_n": 10, "max_mod": 977777778},
         3: {"max_n": 13, "max_mod": 1266666667},

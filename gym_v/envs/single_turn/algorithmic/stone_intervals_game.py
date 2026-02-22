@@ -23,7 +23,7 @@ class StoneIntervalsGameEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 4},
+        0: {"max_n": 5},
         1: {"max_n": 7},
         2: {"max_n": 10},
         3: {"max_n": 13},

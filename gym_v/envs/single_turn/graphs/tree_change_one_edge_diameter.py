@@ -22,7 +22,7 @@ class TreeChangeOneEdgeDiameterEnv(Env):
     """RLVE Tree Change One Edge Diameter as a single-turn visual environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"N": 3},
+        0: {"N": 4},
         1: {"N": 6},
         2: {"N": 8},
         3: {"N": 10},

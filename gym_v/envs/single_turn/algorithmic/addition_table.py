@@ -24,16 +24,16 @@ class AdditionTableEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"min_n": 1, "max_n": 4},
-        1: {"min_n": 2, "max_n": 7},
+        0: {"min_n": 3, "max_n": 4},
+        1: {"min_n": 3, "max_n": 7},
         2: {"min_n": 3, "max_n": 10},
         3: {"min_n": 4, "max_n": 13},
         4: {"min_n": 5, "max_n": 16},
         5: {"min_n": 6, "max_n": 18},
         6: {"min_n": 6, "max_n": 21},
         7: {"min_n": 7, "max_n": 24},
-        8: {"min_n": 8, "max_n": 27},
-        9: {"min_n": 9, "max_n": 30},
+        8: {"min_n": 8, "max_n": 26},
+        9: {"min_n": 9, "max_n": 26},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -20,7 +20,7 @@ class TreeColoringEnv(Env):
     """RLVE Tree Coloring as a single-turn visual environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 4},
+        0: {"max_n": 6},
         1: {"max_n": 7},
         2: {"max_n": 10},
         3: {"max_n": 13},

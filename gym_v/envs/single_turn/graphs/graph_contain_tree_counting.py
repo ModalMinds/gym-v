@@ -20,7 +20,7 @@ class GraphContainTreeCountingEnv(Env):
     """RLVE Graph Contain Tree Counting as a single-turn visual environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 3, "edge_density": 0.15},
+        0: {"max_n": 6, "edge_density": 0.15},
         1: {"max_n": 6, "edge_density": 0.24},
         2: {"max_n": 8, "edge_density": 0.34},
         3: {"max_n": 10, "edge_density": 0.43},

@@ -28,7 +28,7 @@ class CoinSquareGameEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 4, "weight_multiple": 1},
+        0: {"max_n": 5, "weight_multiple": 1},
         1: {"max_n": 7, "weight_multiple": 2},
         2: {"max_n": 10, "weight_multiple": 2},
         3: {"max_n": 13, "weight_multiple": 3},

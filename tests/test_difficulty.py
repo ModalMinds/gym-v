@@ -141,60 +141,10 @@ _ENVS_WITH_PRESETS = _collect_envs_with_presets()
 # Known broken (env_id, difficulty) pairs where the preset params cause errors
 # in reset() due to bugs in the environment implementation (e.g. low >= high,
 # timeout, invalid grid size, etc.). These are real env bugs, not test bugs.
-_KNOWN_BROKEN: set[tuple[str, int]] = {
-    ("Algorithmic/AdditionTable-v0", 0),
-    ("Algorithmic/AdditionTable-v0", 1),
-    ("Algorithmic/CoinSquareGame-v0", 0),
-    ("Algorithmic/LandformGenerationCounting-v0", 0),
-    ("Algorithmic/MaxGridPathIntersection-v0", 0),
-    ("Algorithmic/StoneIntervalsGame-v0", 0),
-    ("Algorithmic/TuringMachine2d-QA-v0", 6),
-    ("Algorithmic/TuringMachine2d-QA-v0", 7),
-    ("Algorithmic/TuringMachine2d-QA-v0", 8),
-    ("Algorithmic/TuringMachine2d-QA-v0", 9),
-    ("Cognition/FlowNetwork-v0", 0),
-    ("Geometry/SkaRockGarden-v0", 0),
-    ("Geometry/SumTriangleArea-v0", 0),
-    ("Graphs/GraphContainTreeCounting-v0", 0),
-    ("Graphs/GraphIsomorphism-v0", 0),
-    ("Graphs/LongestPath-v0", 0),
-    ("Graphs/LongestPath-v0", 1),
-    ("Graphs/MaximumIndependentSetTree-v0", 0),
-    ("Graphs/MinimumDirectedSpanningTree-v0", 0),
-    ("Graphs/MinimumDirectedSpanningTree-v0", 1),
-    ("Graphs/MinimumSpanningTreeCounting-v0", 0),
-    ("Graphs/MixedGraphEulerianCircuit-v0", 0),
-    ("Graphs/TreeChangeOneEdgeDiameter-v0", 0),
-    ("Graphs/TreeColoring-v0", 0),
-    ("Graphs/TreeTopologicalSequenceCounting-v0", 0),
-    ("Graphs/TreeTopologicalSequenceCounting-v0", 1),
-    ("Graphs/WeightedBinarytree-v0", 0),
-    ("Logic/Binairo-v0", 0),
-    ("Logic/Binairo-v0", 6),
-    ("Logic/Binairo-v0", 7),
-    ("Logic/Binairo-v0", 8),
-    ("Logic/Binairo-v0", 9),
-    ("Puzzles/ChessRanger-QA-v0", 6),
-    ("Puzzles/ChessRanger-QA-v0", 7),
-    ("Puzzles/ChessRanger-QA-v0", 8),
-    ("Puzzles/ChessRanger-QA-v0", 9),
-    ("Logic/MagicSquarePuzzle-v0", 0),
-    ("Logic/StarBattle-QA-v0", 5),
-    ("Logic/StarBattle-QA-v0", 8),
-    ("Logic/StarBattle-QA-v0", 9),
-    ("Puzzles/SpaceInvaders-QA-v0", 0),
-    ("Puzzles/SpaceInvaders-QA-v0", 4),
-    ("Puzzles/SpaceInvaders-QA-v0", 5),
-    ("Puzzles/SpaceInvaders-QA-v0", 6),
-    ("Puzzles/SpaceInvaders-QA-v0", 7),
-    ("Puzzles/SpaceInvaders-QA-v0", 8),
-    ("Puzzles/SpaceInvaders-QA-v0", 9),
-}
+_KNOWN_BROKEN: set[tuple[str, int]] = set()
 
 # Envs where adjacent difficulty levels may have identical params (known issue).
-_KNOWN_DUPLICATE_PARAMS: set[str] = {
-    "Logic/StarBattle-QA-v0",
-}
+_KNOWN_DUPLICATE_PARAMS: set[str] = set()
 
 
 @pytest.mark.parametrize(

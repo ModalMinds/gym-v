@@ -61,7 +61,7 @@ class MagicSquarePuzzleEnv(Env):
     """RLVE Magic Square puzzle as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"min_n": 1, "max_n": 2, "sparsity": 0.8},
+        0: {"min_n": 3, "max_n": 3, "sparsity": 0.8},
         1: {"min_n": 2, "max_n": 3, "sparsity": 0.72},
         2: {"min_n": 3, "max_n": 5, "sparsity": 0.64},
         3: {"min_n": 4, "max_n": 6, "sparsity": 0.56},

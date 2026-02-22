@@ -41,10 +41,10 @@ class TuringMachineQAEnv(Env):
         3: {"num_states": 3, "num_symbols": 3, "max_steps": 10},
         4: {"num_states": 4, "num_symbols": 4, "max_steps": 12},
         5: {"num_states": 4, "num_symbols": 4, "max_steps": 15},
-        6: {"num_states": 5, "num_symbols": 5, "max_steps": 17},
-        7: {"num_states": 5, "num_symbols": 5, "max_steps": 19},
-        8: {"num_states": 6, "num_symbols": 6, "max_steps": 22},
-        9: {"num_states": 6, "num_symbols": 6, "max_steps": 24},
+        6: {"num_states": 4, "num_symbols": 5, "max_steps": 17},
+        7: {"num_states": 4, "num_symbols": 5, "max_steps": 19},
+        8: {"num_states": 4, "num_symbols": 6, "max_steps": 22},
+        9: {"num_states": 4, "num_symbols": 6, "max_steps": 24},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

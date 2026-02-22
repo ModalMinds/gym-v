@@ -27,7 +27,7 @@ class WeightedBinarytreeEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 3, "max_score": 4},
+        0: {"max_n": 6, "max_score": 4},
         1: {"max_n": 6, "max_score": 7},
         2: {"max_n": 8, "max_score": 10},
         3: {"max_n": 10, "max_score": 13},

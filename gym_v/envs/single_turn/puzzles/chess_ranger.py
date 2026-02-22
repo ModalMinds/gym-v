@@ -649,11 +649,11 @@ class ChessRangerQAEnv(Env):
         2: {"num_pieces": 6},
         3: {"num_pieces": 8},
         4: {"num_pieces": 9},
-        5: {"num_pieces": 11},
-        6: {"num_pieces": 13},
-        7: {"num_pieces": 15},
-        8: {"num_pieces": 16},
-        9: {"num_pieces": 18},
+        5: {"num_pieces": 10},
+        6: {"num_pieces": 10, "question_type": 0},
+        7: {"num_pieces": 10, "question_type": 1},
+        8: {"num_pieces": 10, "question_type": 2},
+        9: {"num_pieces": 10, "question_type": 3},
     }
 
     QUESTION_TYPES = [

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate environments with DIFFICULTY_PRESETS using a VLM via OpenRouter API."""
+"""Evaluate environments with DIFFICULTY_PRESETS using a VLM via Azure or OpenRouter API."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
+import socket
 import sys
 from threading import Lock
 import time
@@ -20,25 +22,40 @@ import traceback
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from PIL import Image
-import requests
 
 import gym_v
 from gym_v.envs.registration import load_env_creator, registry
 
-# ── Known broken (env_id, difficulty) pairs ──────────────────────────────────
-KNOWN_BROKEN: set[tuple[str, int | str]] = set()
+# ── DNS patch for Clash fake-ip ──────────────────────────────────────────────
+_orig_getaddrinfo = socket.getaddrinfo
+AZURE_HOST = "linjl-ma65uv6u-eastus2.cognitiveservices.azure.com"
+AZURE_REAL_IP = "20.62.58.5"
 
-# Rate limiter
+
+def _patched_getaddrinfo(host, port, *args, **kwargs):
+    if host == AZURE_HOST:
+        host = AZURE_REAL_IP
+    return _orig_getaddrinfo(host, port, *args, **kwargs)
+
+
+socket.getaddrinfo = _patched_getaddrinfo
+
+# ── Azure Config ─────────────────────────────────────────────────────────────
+AZURE_ENDPOINT = "https://linjl-ma65uv6u-eastus2.cognitiveservices.azure.com/"
+AZURE_API_VERSION = "2025-03-01-preview"
+AZURE_API_KEY = "BKMOdkGVJDlOYGcbdWFVj1irbBnBYftqZ3QeN8QvWuauy2ByU9o0JQQJ99BEACHYHv6XJ3w3AAAAACOGsGfg"
+AZURE_DEPLOYMENT = "gpt-5.2"
+
+# ── Rate limiter ─────────────────────────────────────────────────────────────
 _rate_lock = Lock()
 _last_call_times: list[float] = []
-MAX_REQUESTS_PER_SECOND = 5
+MAX_REQUESTS_PER_SECOND = 3
 
 
 def _rate_limit():
-    """Simple sliding-window rate limiter: max MAX_REQUESTS_PER_SECOND req/s."""
+    """Simple sliding-window rate limiter."""
     with _rate_lock:
         now = time.time()
-        # Remove timestamps older than 1 second
         while _last_call_times and _last_call_times[0] < now - 1.0:
             _last_call_times.pop(0)
         if len(_last_call_times) >= MAX_REQUESTS_PER_SECOND:
@@ -46,6 +63,85 @@ def _rate_limit():
             if sleep_time > 0:
                 time.sleep(sleep_time)
         _last_call_times.append(time.time())
+
+
+def encode_image(image: Image.Image) -> str:
+    """Encode PIL Image to base64 PNG string."""
+    buf = BytesIO()
+    image.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("utf-8")
+
+
+def call_azure(
+    image: Image.Image | list[Image.Image],
+    text: str,
+    max_retries: int = 3,
+) -> str:
+    """Send image + text to Azure GPT-5.2 and return the model's answer."""
+    import httpx
+    from openai import AzureOpenAI
+
+    http_client = httpx.Client(
+        trust_env=False, timeout=httpx.Timeout(120.0, connect=30.0)
+    )
+    client = AzureOpenAI(
+        azure_endpoint=AZURE_ENDPOINT,
+        api_key=AZURE_API_KEY,
+        api_version=AZURE_API_VERSION,
+        http_client=http_client,
+    )
+
+    # Handle list of images
+    if isinstance(image, list):
+        images = image if image else []
+    else:
+        images = [image] if image else []
+
+    user_content = []
+    for img in images:
+        b64 = encode_image(img)
+        user_content.append(
+            {
+                "type": "image_url",
+                "image_url": {"url": f"data:image/png;base64,{b64}"},
+            }
+        )
+
+    prompt = (
+        text + "\n\nFirst think and then provide your answer in <answer>...</answer>."
+    )
+    user_content.append({"type": "text", "text": prompt})
+
+    messages = [
+        {
+            "role": "system",
+            "content": "You are an agent interacting with a vision-language environment.",
+        },
+        {"role": "user", "content": user_content},
+    ]
+
+    last_exc = None
+    for attempt in range(max_retries):
+        _rate_limit()
+        try:
+            response = client.chat.completions.create(
+                model=AZURE_DEPLOYMENT,
+                messages=messages,
+            )
+            raw = response.choices[0].message.content.strip()
+            # Extract answer from <answer>...</answer> tags
+            m = re.search(r"<answer>(.*?)</answer>", raw, re.DOTALL)
+            return m.group(1).strip() if m else raw
+        except Exception as e:
+            last_exc = e
+            wait = 5 * (2**attempt)
+            print(
+                f"    [retry {attempt + 1}/{max_retries}] {e}, waiting {wait}s",
+                flush=True,
+            )
+            time.sleep(wait)
+
+    raise RuntimeError(f"API call failed after {max_retries} retries: {last_exc}")
 
 
 def call_openrouter(
@@ -56,16 +152,16 @@ def call_openrouter(
     max_retries: int = 3,
 ) -> str:
     """Send image + text to OpenRouter and return the model's answer."""
-    # Handle list of images: use the first one
+    import requests
+
     if isinstance(image, list):
-        if len(image) == 0:
-            raise ValueError("Empty image list")
-        image = image[0]
+        img = image[0] if image else None
+    else:
+        img = image
+    if img is None:
+        return ""
 
-    buf = BytesIO()
-    image.save(buf, format="PNG")
-    b64 = base64.b64encode(buf.getvalue()).decode()
-
+    b64 = encode_image(img)
     payload = {
         "model": model,
         "messages": [
@@ -95,17 +191,24 @@ def call_openrouter(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}"},
                 json=payload,
-                timeout=60,
+                timeout=120,
             )
             resp.raise_for_status()
+            time.sleep(3.0)
             return resp.json()["choices"][0]["message"]["content"].strip()
         except Exception as e:
             last_exc = e
-            wait = 2**attempt
-            print(f"    [retry {attempt + 1}/{max_retries}] {e}, waiting {wait}s")
+            wait = 10 * (2**attempt)
+            print(
+                f"    [retry {attempt + 1}/{max_retries}] {e}, waiting {wait}s",
+                flush=True,
+            )
             time.sleep(wait)
 
     raise RuntimeError(f"API call failed after {max_retries} retries: {last_exc}")
+
+
+# ── Env discovery ────────────────────────────────────────────────────────────
 
 
 def get_envs_with_presets() -> list[tuple[str, dict[int, dict]]]:
@@ -120,17 +223,16 @@ def get_envs_with_presets() -> list[tuple[str, dict[int, dict]]]:
                 if callable(spec.entry_point)
                 else load_env_creator(spec.entry_point)
             )
-            if hasattr(cls, "DIFFICULTY_PRESETS") and cls.DIFFICULTY_PRESETS:
-                results.append((env_id, cls.DIFFICULTY_PRESETS))
         except Exception:
-            pass
+            continue
+        if hasattr(cls, "DIFFICULTY_PRESETS") and cls.DIFFICULTY_PRESETS:
+            results.append((env_id, cls.DIFFICULTY_PRESETS))
     return results
 
 
 def get_text_prompt(obs, info, agent_id: str, env) -> str:
-    """Extract text prompt from observation, falling back to metadata or description."""
+    """Extract text prompt from observation."""
     ob = obs[agent_id]
-    # Priority: ob.text > metadata['text_prompt'] > env.description
     if ob.text:
         return ob.text
     if ob.metadata and "text_prompt" in ob.metadata:
@@ -154,11 +256,15 @@ def get_oracle_answer(info, agent_id: str) -> str:
     return ""
 
 
+# ── Evaluation ───────────────────────────────────────────────────────────────
+
+
 def evaluate_single(
     env_id: str,
     difficulty: int | None,
     seed: int,
     attempt: int,
+    backend: str,
     api_key: str,
     model: str,
 ) -> dict:
@@ -186,7 +292,10 @@ def evaluate_single(
         oracle = get_oracle_answer(info, agent_id)
         result["oracle_answer"] = oracle
 
-        model_answer = call_openrouter(image, text, api_key, model=model)
+        if backend == "azure":
+            model_answer = call_azure(image, text)
+        else:
+            model_answer = call_openrouter(image, text, api_key, model=model)
         result["model_answer"] = model_answer
 
         step_result = env.step({agent_id: model_answer})
@@ -203,12 +312,18 @@ def evaluate_single(
 
 def run_evaluation(args):
     """Main evaluation loop."""
-    api_key = os.environ.get("OPENROUTER_API_KEY", "")
-    if not api_key:
-        print("ERROR: Set OPENROUTER_API_KEY environment variable")
-        sys.exit(1)
-
+    backend = args.backend
+    api_key = ""
     model = args.model
+
+    if backend == "openrouter":
+        api_key = os.environ.get("OPENROUTER_API_KEY", "")
+        if not api_key:
+            print("ERROR: Set OPENROUTER_API_KEY environment variable")
+            sys.exit(1)
+    elif backend == "azure":
+        model = AZURE_DEPLOYMENT
+
     seeds = list(range(args.seeds))
     attempts = list(range(args.attempts))
 
@@ -219,28 +334,25 @@ def run_evaluation(args):
     if args.max_envs and args.max_envs > 0:
         all_envs = all_envs[: args.max_envs]
 
-    print(f"Model: {model}")
-    print(f"Envs: {len(all_envs)}, Seeds: {len(seeds)}, Attempts: {len(attempts)}")
-    print(f"Max workers: {args.max_workers}")
-    print()
+    print(f"Backend: {backend}, Model: {model}", flush=True)
+    print(
+        f"Envs: {len(all_envs)}, Seeds: {len(seeds)}, Attempts: {len(attempts)}",
+        flush=True,
+    )
+    print(f"Max workers: {args.max_workers}", flush=True)
+    print(flush=True)
 
     results: dict[str, dict[str, list[dict]]] = {}
     total_evals = 0
     total_correct = 0
 
     for env_idx, (env_id, presets) in enumerate(all_envs):
-        print(f"[{env_idx + 1}/{len(all_envs)}] {env_id}")
+        print(f"[{env_idx + 1}/{len(all_envs)}] {env_id}", flush=True)
         difficulty_levels: list[int | None] = [None] + sorted(presets.keys())
         results[env_id] = {}
 
         for diff in difficulty_levels:
             diff_key = f"difficulty_{diff}" if diff is not None else "default"
-
-            # Skip known broken
-            if (env_id, diff if diff is not None else "default") in KNOWN_BROKEN:
-                print(f"  {diff_key}: SKIPPED (known broken)")
-                continue
-
             results[env_id][diff_key] = []
             tasks = []
 
@@ -258,6 +370,7 @@ def run_evaluation(args):
                         diff,
                         seed,
                         attempt,
+                        backend,
                         api_key,
                         model,
                     )
@@ -289,9 +402,21 @@ def run_evaluation(args):
             total_evals += total
             total_correct += correct
             acc = correct / total * 100 if total > 0 else 0
-            print(f"  {diff_key}: {correct}/{total} = {acc:.1f}%")
+            print(f"  {diff_key}: {correct}/{total} = {acc:.1f}%", flush=True)
 
-    # Save results
+        # Save intermediate results after each env
+        _save_results(args, results, total_evals, total_correct, model)
+
+    print(
+        f"\nTotal: {total_correct}/{total_evals} = {total_correct / total_evals * 100:.1f}%"
+        if total_evals > 0
+        else "No evaluations run",
+        flush=True,
+    )
+
+
+def _save_results(args, results, total_evals, total_correct, model):
+    """Save results to JSON file."""
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "results.json"
@@ -299,6 +424,7 @@ def run_evaluation(args):
     output = {
         "meta": {
             "model": model,
+            "backend": args.backend,
             "timestamp": datetime.now().isoformat(),
             "seeds": args.seeds,
             "attempts": args.attempts,
@@ -312,23 +438,29 @@ def run_evaluation(args):
     with open(output_path, "w") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
-    print(f"\nResults saved to {output_path}")
-    print(
-        f"Total: {total_correct}/{total_evals} = {total_correct / total_evals * 100:.1f}%"
-        if total_evals > 0
-        else "No evaluations run"
-    )
+    print(f"  [saved intermediate results to {output_path}]", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Evaluate gym-v envs with VLM via OpenRouter"
+        description="Evaluate gym-v envs with VLM via Azure or OpenRouter"
     )
     parser.add_argument(
-        "--model", default="qwen/qwen-2.5-vl-7b-instruct", help="OpenRouter model ID"
+        "--backend",
+        choices=["azure", "openrouter"],
+        default="azure",
+        help="API backend to use (default: azure)",
     )
     parser.add_argument(
-        "--max-envs", type=int, default=3, help="Max number of envs to evaluate (0=all)"
+        "--model",
+        default="qwen/qwen-2.5-vl-7b-instruct",
+        help="Model ID (for openrouter backend)",
+    )
+    parser.add_argument(
+        "--max-envs",
+        type=int,
+        default=3,
+        help="Max number of envs to evaluate (0=all)",
     )
     parser.add_argument("--seeds", type=int, default=3, help="Number of seeds (0..N-1)")
     parser.add_argument(
@@ -341,7 +473,7 @@ def main():
         help="Filter env_id by pattern (substring match)",
     )
     parser.add_argument(
-        "--max-workers", type=int, default=3, help="Max parallel API workers"
+        "--max-workers", type=int, default=1, help="Max parallel API workers"
     )
     parser.add_argument(
         "--output-dir",

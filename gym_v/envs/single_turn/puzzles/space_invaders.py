@@ -66,16 +66,16 @@ class SpaceInvadersQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"enemy_rows": 2, "enemy_cols": 2, "enemy_area_rows": 3},
+        0: {"enemy_rows": 3, "enemy_cols": 2, "enemy_area_rows": 4},
         1: {"enemy_rows": 3, "enemy_cols": 4, "enemy_area_rows": 6},
         2: {"enemy_rows": 4, "enemy_cols": 6, "enemy_area_rows": 8},
         3: {"enemy_rows": 5, "enemy_cols": 8, "enemy_area_rows": 10},
-        4: {"enemy_rows": 6, "enemy_cols": 9, "enemy_area_rows": 12},
-        5: {"enemy_rows": 7, "enemy_cols": 11, "enemy_area_rows": 15},
-        6: {"enemy_rows": 9, "enemy_cols": 13, "enemy_area_rows": 17},
-        7: {"enemy_rows": 10, "enemy_cols": 15, "enemy_area_rows": 19},
-        8: {"enemy_rows": 11, "enemy_cols": 16, "enemy_area_rows": 22},
-        9: {"enemy_rows": 12, "enemy_cols": 18, "enemy_area_rows": 24},
+        4: {"enemy_rows": 5, "enemy_cols": 9, "enemy_area_rows": 12},
+        5: {"enemy_rows": 5, "enemy_cols": 11, "enemy_area_rows": 15},
+        6: {"enemy_rows": 5, "enemy_cols": 13, "enemy_area_rows": 17},
+        7: {"enemy_rows": 5, "enemy_cols": 15, "enemy_area_rows": 19},
+        8: {"enemy_rows": 5, "enemy_cols": 16, "enemy_area_rows": 22},
+        9: {"enemy_rows": 5, "enemy_cols": 18, "enemy_area_rows": 24},
     }
 
     # Question types

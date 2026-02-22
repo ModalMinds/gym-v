@@ -22,8 +22,8 @@ class MinimumDirectedSpanningTreeEnv(Env):
     """RLVE Minimum Directed Spanning Tree (Arborescence) as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 2, "edge_density": 0.09},
-        1: {"max_n": 4, "edge_density": 0.18},
+        0: {"max_n": 6, "edge_density": 0.09},
+        1: {"max_n": 6, "edge_density": 0.18},
         2: {"max_n": 6, "edge_density": 0.27},
         3: {"max_n": 8, "edge_density": 0.36},
         4: {"max_n": 9, "edge_density": 0.45},

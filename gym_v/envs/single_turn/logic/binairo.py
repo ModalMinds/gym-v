@@ -135,16 +135,16 @@ class BinairoEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"size": 4, "num_hints": 21},
+        0: {"size": 4, "num_hints": 12},
         1: {"size": 6, "num_hints": 19},
         2: {"size": 8, "num_hints": 17},
         3: {"size": 10, "num_hints": 14},
         4: {"size": 12, "num_hints": 12},
         5: {"size": 14, "num_hints": 10},
-        6: {"size": 16, "num_hints": 8},
-        7: {"size": 18, "num_hints": 5},
-        8: {"size": 20, "num_hints": 3},
-        9: {"size": 22, "num_hints": 1},
+        6: {"size": 14, "num_hints": 7},
+        7: {"size": 14, "num_hints": 5},
+        8: {"size": 14, "num_hints": 3},
+        9: {"size": 14, "num_hints": 1},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

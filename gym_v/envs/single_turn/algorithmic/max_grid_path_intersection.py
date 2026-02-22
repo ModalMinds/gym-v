@@ -26,8 +26,8 @@ class MaxGridPathIntersectionEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"n": 2},
-        1: {"n": 3},
+        0: {"n": 3},
+        1: {"n": 4},
         2: {"n": 5},
         3: {"n": 6},
         4: {"n": 8},
