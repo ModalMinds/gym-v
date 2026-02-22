@@ -566,6 +566,16 @@ def register(
     registry[new_spec.id] = new_spec
 
 
+def _deep_merge(base: dict, override: dict) -> dict:
+    """Deep merge override into base dict. Modifies base in-place and returns it."""
+    for key, value in override.items():
+        if key in base and isinstance(base[key], dict) and isinstance(value, dict):
+            _deep_merge(base[key], value)
+        else:
+            base[key] = value
+    return base
+
+
 def make(
     id: str | EnvSpec,
     max_episode_steps: int | None = None,
@@ -608,6 +618,36 @@ def make(
 
     # Update the env spec kwargs with the `make` kwargs
     env_spec_kwargs = copy.deepcopy(env_spec.kwargs)
+
+    # Handle difficulty parameter
+    difficulty = kwargs.pop("difficulty", None)
+    if difficulty is not None:
+        # Load the environment class to check for DIFFICULTY_PRESETS
+        if env_spec.entry_point is None:
+            raise ValueError(
+                f"{env_spec.id} registered but entry_point is not specified"
+            )
+        elif callable(env_spec.entry_point):
+            env_cls = env_spec.entry_point
+        else:
+            env_cls = load_env_creator(env_spec.entry_point)
+
+        if not hasattr(env_cls, "DIFFICULTY_PRESETS"):
+            raise ValueError(
+                f"{env_spec.id} does not support the difficulty parameter "
+                f"(no DIFFICULTY_PRESETS defined)"
+            )
+        presets = env_cls.DIFFICULTY_PRESETS
+        if difficulty not in presets:
+            valid_levels = sorted(presets.keys())
+            raise ValueError(
+                f"difficulty={difficulty} not supported for {env_spec.id}. "
+                f"Valid levels: {valid_levels}"
+            )
+        preset_kwargs = copy.deepcopy(presets[difficulty])
+        _deep_merge(env_spec_kwargs, preset_kwargs)
+
+    # User kwargs override everything (including difficulty presets)
     env_spec_kwargs.update(kwargs)
 
     max_episode_steps = max_episode_steps or env_spec.max_episode_steps
