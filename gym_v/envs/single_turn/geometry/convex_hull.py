@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from textwrap import dedent
-from typing import Any, ClassVar
+from typing import Any
 
 from PIL import Image, ImageDraw
 
@@ -16,12 +16,6 @@ logger = get_logger()
 class ConvexHullEnv(Env):
     # Meta: source=RLVE, category=geometry, turn=single
     """RLVE convex hull as a single-turn environment."""
-
-    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {},
-        1: {"N": 15},
-        2: {"N": 25},
-    }
 
     prompt_template = r"""You are given a set of {N} points on a 2D plane labeled from 0 to {N_minus_1}.
 It is guaranteed that:

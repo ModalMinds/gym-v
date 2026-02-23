@@ -333,7 +333,8 @@ def run_evaluation(args):
     # Discover envs
     all_envs = get_envs_with_presets()
     if args.env_filter:
-        all_envs = [(eid, p) for eid, p in all_envs if args.env_filter in eid]
+        filters = [f.strip() for f in args.env_filter.split(",")]
+        all_envs = [(eid, p) for eid, p in all_envs if any(f in eid for f in filters)]
     if args.skip_envs:
         skip_set = set(args.skip_envs.split(","))
         all_envs = [(eid, p) for eid, p in all_envs if eid not in skip_set]

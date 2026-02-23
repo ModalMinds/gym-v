@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import io
 import random
-from typing import Any, ClassVar
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,12 +33,6 @@ class TuringMachineQAEnv(Env):
         cell_size: Size of each cell in pixels for rendering (default 50)
         question_type: Type of question to ask
     """
-
-    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {},
-        1: {"num_states": 3, "grid_size": (7, 7), "max_steps": 8},
-        2: {"num_states": 4, "grid_size": (10, 10), "max_steps": 12},
-    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 

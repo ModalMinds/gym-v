@@ -6,7 +6,7 @@ from enum import Enum
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any, ClassVar
+from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -110,12 +110,6 @@ class FreecellQAEnv(Env):
         11: "J",
         12: "Q",
         13: "K",
-    }
-
-    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {},
-        1: {"cascade_number": 6},
-        2: {"cascade_number": 8},
     }
 
     GAME_RULES = dedent("""

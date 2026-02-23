@@ -639,15 +639,15 @@ class PyramidChessQAEnv(Env):
     ]
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {},
-        1: {"plot_level": "Medium"},
-        2: {"plot_level": "Hard"},
+        0: {"question_type": [0, 4]},  # Easy questions
+        1: {"question_type": [1, 5]},  # Medium questions
+        2: {"question_type": [2, 3]},  # Hard questions
     }
 
     def __init__(
         self,
         plot_level: str = "Easy",
-        question_type: int | None = None,
+        question_type: int | list[int] | None = None,
         num_players: int = 1,
         **kwargs,
     ):
@@ -708,7 +708,12 @@ class PyramidChessQAEnv(Env):
 
         # Select question type
         if self._question_type_param is not None:
-            self._question_type_idx = self._question_type_param
+            if isinstance(self._question_type_param, list):
+                self._question_type_idx = int(
+                    self.np_random.choice(self._question_type_param)
+                )
+            else:
+                self._question_type_idx = self._question_type_param
         else:
             self._question_type_idx = int(self.np_random.integers(0, 6))
         q_type = self.QUESTION_TYPES[self._question_type_idx]

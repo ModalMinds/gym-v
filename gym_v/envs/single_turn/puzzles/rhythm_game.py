@@ -85,9 +85,9 @@ class RhythmGameQAEnv(Env):
     }
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {},
-        1: {"difficulty": "Medium"},
-        2: {"difficulty": "Hard"},
+        0: {"question_type": 0},  # Easy question
+        1: {"question_type": 1},  # Medium question
+        2: {"question_type": 2, "difficulty": "Hard"},  # Medium question + Hard grid
     }
 
     GAME_RULES = dedent("""

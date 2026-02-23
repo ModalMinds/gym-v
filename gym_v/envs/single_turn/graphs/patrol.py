@@ -6,7 +6,7 @@ from collections import deque
 from importlib import resources
 import math
 from textwrap import dedent
-from typing import Any, ClassVar
+from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,12 +24,6 @@ class PatrolEnv(Env):
     of edges to traverse in a path starting and ending at vertex 1 that visits
     each original edge at least once and each added edge exactly once.
     """
-
-    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {},
-        1: {"max_n": 14},
-        2: {"max_n": 20},
-    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 
