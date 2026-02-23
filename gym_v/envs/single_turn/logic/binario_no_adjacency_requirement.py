@@ -25,16 +25,9 @@ class BinarioNoAdjacencyRequirementEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n_m": 2, "sparsity": 0.48},
-        1: {"max_n_m": 2, "sparsity": 0.43},
-        2: {"max_n_m": 3, "sparsity": 0.38},
-        3: {"max_n_m": 3, "sparsity": 0.34},
-        4: {"max_n_m": 4, "sparsity": 0.29},
-        5: {"max_n_m": 4, "sparsity": 0.24},
-        6: {"max_n_m": 5, "sparsity": 0.19},
-        7: {"max_n_m": 5, "sparsity": 0.15},
-        8: {"max_n_m": 6, "sparsity": 0.1},
-        9: {"max_n_m": 6, "sparsity": 0.05},
+        0: {},
+        1: {"max_n_m": 6, "sparsity": 0.35},
+        2: {"max_n_m": 8, "sparsity": 0.2},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

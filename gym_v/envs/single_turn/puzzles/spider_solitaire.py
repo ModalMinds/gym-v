@@ -329,16 +329,9 @@ class SpiderSolitaireQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"num_waste": 4},
-        1: {"num_waste": 7},
-        2: {"num_waste": 10},
-        3: {"num_waste": 13},
-        4: {"num_waste": 16},
-        5: {"num_waste": 18},
-        6: {"num_waste": 21},
-        7: {"num_waste": 24},
-        8: {"num_waste": 27},
-        9: {"num_waste": 30},
+        0: {},
+        1: {"num_waste": 14},
+        2: {"num_waste": 18},
     }
 
     QUESTION_TYPES = [

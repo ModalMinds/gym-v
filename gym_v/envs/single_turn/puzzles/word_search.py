@@ -6,7 +6,7 @@ from importlib import resources
 import random
 import string
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -75,6 +75,12 @@ class WordSearchQAEnv(Env):
 
     gamerl_assets_dir = resources.files("gym_v.envs") / "assets" / "gamerl"
     assets_dir = resources.files("gym_v.envs") / "assets"
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"grid_size": 10},
+        2: {"grid_size": 14},
+    }
 
     # 8 directions for word placement
     DIRECTIONS = {
@@ -168,7 +174,9 @@ Grid (uppercase letters):
             self._question_type_idx = self._question_type_param
             q_type = self.QUESTION_TYPES[self._question_type_idx]
         else:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
             q_type = self.QUESTION_TYPES[self._question_type_idx]
 
         self._current_q_type = q_type

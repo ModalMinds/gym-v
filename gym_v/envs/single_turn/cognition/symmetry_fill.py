@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import abstractmethod
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image
 
@@ -251,6 +251,12 @@ class SymmetryFillEnv(SphinxSymmetryFillBaseEnv):
         option_size: Size of each option image in pixels
         padding: Padding between elements in the composed image
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"cell_grid_size": 6},
+        2: {"cell_grid_size": 8},
+    }
 
     def __init__(
         self,

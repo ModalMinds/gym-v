@@ -342,16 +342,9 @@ class SequenceCompletionPolyEnv(SphinxSequenceCompletionBaseEnv):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"num_points": 2, "sequence_length": 2},
-        1: {"num_points": 4, "sequence_length": 3},
-        2: {"num_points": 6, "sequence_length": 4},
-        3: {"num_points": 8, "sequence_length": 5},
-        4: {"num_points": 9, "sequence_length": 6},
-        5: {"num_points": 11, "sequence_length": 7},
-        6: {"num_points": 13, "sequence_length": 9},
-        7: {"num_points": 15, "sequence_length": 10},
-        8: {"num_points": 16, "sequence_length": 11},
-        9: {"num_points": 18, "sequence_length": 12},
+        0: {},
+        1: {"num_points": 12},
+        2: {"num_points": 18},
     }
 
     def __init__(

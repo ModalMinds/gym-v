@@ -63,16 +63,9 @@ class TetrisQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"rows": 5, "cols": 3},
-        1: {"rows": 8, "cols": 6},
-        2: {"rows": 12, "cols": 8},
-        3: {"rows": 15, "cols": 10},
-        4: {"rows": 19, "cols": 12},
-        5: {"rows": 22, "cols": 15},
-        6: {"rows": 26, "cols": 17},
-        7: {"rows": 29, "cols": 19},
-        8: {"rows": 33, "cols": 22},
-        9: {"rows": 36, "cols": 24},
+        0: {},
+        1: {"rows": 18, "cols": 10},
+        2: {"rows": 24, "cols": 12},
     }
 
     # Question types

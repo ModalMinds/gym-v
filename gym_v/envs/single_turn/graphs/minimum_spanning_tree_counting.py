@@ -20,56 +20,9 @@ class MinimumSpanningTreeCountingEnv(Env):
     """RLVE Minimum Spanning Tree Counting as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 6, "edge_ratio": 0.8, "max_mod": 4000, "weight_range_divisor": 4},
-        1: {"max_n": 7, "edge_ratio": 1.38, "max_mod": 6889, "weight_range_divisor": 7},
-        2: {
-            "max_n": 10,
-            "edge_ratio": 1.96,
-            "max_mod": 9778,
-            "weight_range_divisor": 10,
-        },
-        3: {
-            "max_n": 13,
-            "edge_ratio": 2.53,
-            "max_mod": 12667,
-            "weight_range_divisor": 13,
-        },
-        4: {
-            "max_n": 16,
-            "edge_ratio": 3.11,
-            "max_mod": 15556,
-            "weight_range_divisor": 16,
-        },
-        5: {
-            "max_n": 18,
-            "edge_ratio": 3.69,
-            "max_mod": 18444,
-            "weight_range_divisor": 18,
-        },
-        6: {
-            "max_n": 21,
-            "edge_ratio": 4.27,
-            "max_mod": 21333,
-            "weight_range_divisor": 21,
-        },
-        7: {
-            "max_n": 24,
-            "edge_ratio": 4.84,
-            "max_mod": 24222,
-            "weight_range_divisor": 24,
-        },
-        8: {
-            "max_n": 27,
-            "edge_ratio": 5.42,
-            "max_mod": 27111,
-            "weight_range_divisor": 27,
-        },
-        9: {
-            "max_n": 30,
-            "edge_ratio": 6.0,
-            "max_mod": 30000,
-            "weight_range_divisor": 30,
-        },
+        0: {},
+        1: {"max_n": 14},
+        2: {"max_n": 20},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -6,7 +6,7 @@ from enum import Enum
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -112,6 +112,12 @@ class FreecellQAEnv(Env):
         13: "K",
     }
 
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"cascade_number": 6},
+        2: {"cascade_number": 8},
+    }
+
     GAME_RULES = dedent("""
         In FreeCell, cards can be moved according to specific rules:
         - Cards in cascade piles must be stacked in descending order with alternating colors
@@ -215,7 +221,9 @@ class FreecellQAEnv(Env):
 
         # Select question type
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             if not (0 <= self._question_type_param < len(self.QUESTION_TYPES)):
                 raise ValueError(

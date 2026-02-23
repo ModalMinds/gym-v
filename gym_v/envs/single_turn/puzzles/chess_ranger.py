@@ -644,16 +644,9 @@ class ChessRangerQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"num_pieces": 2},
-        1: {"num_pieces": 4},
-        2: {"num_pieces": 6},
-        3: {"num_pieces": 8},
-        4: {"num_pieces": 9},
-        5: {"num_pieces": 10},
-        6: {"num_pieces": 10, "question_type": 0},
-        7: {"num_pieces": 10, "question_type": 1},
-        8: {"num_pieces": 10, "question_type": 2},
-        9: {"num_pieces": 10, "question_type": 3},
+        0: {},
+        1: {"num_pieces": 10},
+        2: {"num_pieces": 16},
     }
 
     QUESTION_TYPES = [

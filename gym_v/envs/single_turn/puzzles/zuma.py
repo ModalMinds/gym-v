@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import matplotlib
 
@@ -77,6 +77,12 @@ class ZumaQAEnv(Env):
             "qa_type": "Strategy Optimization",
         },
     ]
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"num_balls": 60},
+        2: {"num_balls": 120},
+    }
 
     COLORS = ["red", "yellow", "blue", "green"]
     DIRECTIONS = [
@@ -211,7 +217,9 @@ Hole position: ({self._hole_pos["x"]:.2f}, {self._hole_pos["y"]:.2f})"""
 
         # Select question type
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             self._question_type_idx = self._question_type_param
 

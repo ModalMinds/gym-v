@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -365,6 +365,12 @@ class UltraTicTacToeQAEnv(Env):
         question_type: Specific question type (1-7), or None for random
     """
 
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"plot_level": "Medium"},
+        2: {"plot_level": "Hard"},
+    }
+
     QUESTION_TYPES = [
         {
             "id": "state_info_marked",
@@ -537,7 +543,9 @@ class UltraTicTacToeQAEnv(Env):
 
         # Generate question
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             self._question_type_idx = self._question_type_param
 

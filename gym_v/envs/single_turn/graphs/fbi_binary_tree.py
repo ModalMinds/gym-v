@@ -29,16 +29,9 @@ class FbiBinaryTreeEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 2, "probability_same_as_before": 0.21},
-        1: {"max_n": 3, "probability_same_as_before": 0.3},
-        2: {"max_n": 4, "probability_same_as_before": 0.38},
-        3: {"max_n": 5, "probability_same_as_before": 0.47},
-        4: {"max_n": 6, "probability_same_as_before": 0.56},
-        5: {"max_n": 7, "probability_same_as_before": 0.64},
-        6: {"max_n": 9, "probability_same_as_before": 0.73},
-        7: {"max_n": 10, "probability_same_as_before": 0.82},
-        8: {"max_n": 11, "probability_same_as_before": 0.9},
-        9: {"max_n": 12, "probability_same_as_before": 0.99},
+        0: {},
+        1: {"max_n": 7},
+        2: {"max_n": 10},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

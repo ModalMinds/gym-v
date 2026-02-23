@@ -19,16 +19,9 @@ class GridLocalMinimumCountingEnv(Env):
     """RLVE grid local minimum counting as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n_m": 2},
-        1: {"max_n_m": 3},
-        2: {"max_n_m": 4},
-        3: {"max_n_m": 5},
-        4: {"max_n_m": 6},
-        5: {"max_n_m": 7},
-        6: {"max_n_m": 9},
-        7: {"max_n_m": 10},
-        8: {"max_n_m": 11},
-        9: {"max_n_m": 12},
+        0: {},
+        1: {"max_n_m": 10},
+        2: {"max_n_m": 15},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

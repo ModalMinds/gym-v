@@ -105,16 +105,9 @@ class PacmanQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"wall_ratio": 0.05},
-        1: {"wall_ratio": 0.08},
-        2: {"wall_ratio": 0.11},
-        3: {"wall_ratio": 0.13},
-        4: {"wall_ratio": 0.16},
-        5: {"wall_ratio": 0.19},
-        6: {"wall_ratio": 0.22},
-        7: {"wall_ratio": 0.24},
-        8: {"wall_ratio": 0.27},
-        9: {"wall_ratio": 0.3},
+        0: {},
+        1: {"grid_size": 22, "wall_ratio": 0.15},
+        2: {"grid_size": 30, "wall_ratio": 0.2},
     }
 
     # Question types

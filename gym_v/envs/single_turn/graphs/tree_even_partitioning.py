@@ -21,16 +21,9 @@ class TreeEvenPartitioningEnv(Env):
     """RLVE Tree Even Partitioning as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 2, "max_k": 2},
-        1: {"max_n": 4, "max_k": 3},
-        2: {"max_n": 6, "max_k": 4},
-        3: {"max_n": 8, "max_k": 5},
-        4: {"max_n": 9, "max_k": 6},
-        5: {"max_n": 11, "max_k": 7},
-        6: {"max_n": 13, "max_k": 9},
-        7: {"max_n": 15, "max_k": 10},
-        8: {"max_n": 16, "max_k": 11},
-        9: {"max_n": 18, "max_k": 12},
+        0: {},
+        1: {"max_n": 14},
+        2: {"max_n": 20},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

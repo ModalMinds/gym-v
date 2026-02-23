@@ -23,16 +23,9 @@ class TwiddlePuzzleEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n_m": 2, "steps": 1},
-        1: {"max_n_m": 3, "steps": 2},
-        2: {"max_n_m": 4, "steps": 3},
-        3: {"max_n_m": 5, "steps": 4},
-        4: {"max_n_m": 6, "steps": 5},
-        5: {"max_n_m": 7, "steps": 6},
-        6: {"max_n_m": 9, "steps": 6},
-        7: {"max_n_m": 10, "steps": 7},
-        8: {"max_n_m": 11, "steps": 8},
-        9: {"max_n_m": 12, "steps": 9},
+        0: {},
+        1: {"max_n_m": 6, "steps": 5},
+        2: {"max_n_m": 8, "steps": 8},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

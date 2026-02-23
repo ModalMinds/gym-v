@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 from reasoning_gym.factory import create_dataset
@@ -28,6 +28,24 @@ class TsumegoEnv(Env):
     """
 
     assets_dir = resources.files("gym_v.envs") / "assets"
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {
+            "dataset_kwargs": {
+                "min_board_size": 13,
+                "max_board_size": 17,
+                "max_stones": 25,
+            }
+        },
+        2: {
+            "dataset_kwargs": {
+                "min_board_size": 17,
+                "max_board_size": 19,
+                "max_stones": 35,
+            }
+        },
+    }
 
     def __init__(
         self,
@@ -97,7 +115,9 @@ class TsumegoEnv(Env):
     def _make_dataset(self, *, seed: int | None):
         kwargs = self._dataset_kwargs.copy()
         if "seed" not in kwargs:
-            kwargs["seed"] = seed if seed is not None else int(self.np_random.integers(0, 2**31))
+            kwargs["seed"] = (
+                seed if seed is not None else int(self.np_random.integers(0, 2**31))
+            )
         if "size" not in kwargs:
             kwargs["size"] = 500
 
@@ -154,7 +174,9 @@ class TsumegoEnv(Env):
         try:
             reward = self._dataset.score_answer(answer=answer, entry=self._entry)
         except Exception as e:
-            logger.warning(f"score_answer failed for {type(self).__name__}: {e}, answer={str(answer)[:200]}")
+            logger.warning(
+                f"score_answer failed for {type(self).__name__}: {e}, answer={str(answer)[:200]}"
+            )
             reward = 0.0
 
         obs = Observation(

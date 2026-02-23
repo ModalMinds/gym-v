@@ -26,16 +26,9 @@ class LargestRectangleAmongPointsEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 6},
-        1: {"max_n": 10},
-        2: {"max_n": 15},
-        3: {"max_n": 19},
-        4: {"max_n": 23},
-        5: {"max_n": 28},
-        6: {"max_n": 32},
-        7: {"max_n": 36},
-        8: {"max_n": 41},
-        9: {"max_n": 45},
+        0: {},
+        1: {"max_n": 14},
+        2: {"max_n": 22},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

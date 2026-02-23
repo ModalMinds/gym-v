@@ -25,16 +25,9 @@ class KloBlocksEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"N": 4},
-        1: {"N": 7},
-        2: {"N": 10},
-        3: {"N": 13},
-        4: {"N": 16},
-        5: {"N": 18},
-        6: {"N": 21},
-        7: {"N": 24},
-        8: {"N": 27},
-        9: {"N": 30},
+        0: {},
+        1: {"N": 16},
+        2: {"N": 24},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

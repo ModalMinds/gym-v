@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 from reasoning_gym.factory import create_dataset
@@ -29,6 +29,26 @@ class SurvoEnv(Env):
     """
 
     assets_dir = resources.files("gym_v.envs") / "assets"
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {
+            "dataset_kwargs": {
+                "min_board_size": 5,
+                "max_board_size": 7,
+                "min_empty": 5,
+                "max_empty": 8,
+            }
+        },
+        2: {
+            "dataset_kwargs": {
+                "min_board_size": 7,
+                "max_board_size": 9,
+                "min_empty": 8,
+                "max_empty": 12,
+            }
+        },
+    }
 
     def __init__(
         self,
@@ -108,7 +128,9 @@ class SurvoEnv(Env):
     def _make_dataset(self, *, seed: int | None):
         kwargs = self._dataset_kwargs.copy()
         if "seed" not in kwargs:
-            kwargs["seed"] = seed if seed is not None else int(self.np_random.integers(0, 2**31))
+            kwargs["seed"] = (
+                seed if seed is not None else int(self.np_random.integers(0, 2**31))
+            )
         if "size" not in kwargs:
             kwargs["size"] = 500
 
@@ -166,7 +188,9 @@ class SurvoEnv(Env):
         try:
             reward = self._dataset.score_answer(answer=answer, entry=self._entry)
         except Exception as e:
-            logger.warning(f"score_answer failed for {type(self).__name__}: {e}, answer={str(answer)[:200]}")
+            logger.warning(
+                f"score_answer failed for {type(self).__name__}: {e}, answer={str(answer)[:200]}"
+            )
             reward = 0.0
 
         obs = Observation(

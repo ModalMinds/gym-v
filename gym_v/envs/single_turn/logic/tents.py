@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -88,6 +88,12 @@ class TentsQAEnv(Env):
             "qa_type": "State Prediction",
         },
     ]
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"grid_size": [13, 13], "num_trees": 17},
+        2: {"grid_size": [17, 17], "num_trees": 25},
+    }
 
     GAME_RULES = dedent("""
         Tents Puzzle Rules:
@@ -195,7 +201,9 @@ Grid (T=tree, X=tent, .=empty):
 
         # Select question type
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             self._question_type_idx = self._question_type_param
 

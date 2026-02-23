@@ -108,16 +108,9 @@ class FutoshikiEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"size": 3},
-        1: {"size": 4},
-        2: {"size": 5},
-        3: {"size": 6},
-        4: {"size": 7},
-        5: {"size": 8},
-        6: {"size": 9},
-        7: {"size": 10},
-        8: {"size": 11},
-        9: {"size": 12},
+        0: {},
+        1: {"size": 7},
+        2: {"size": 9},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

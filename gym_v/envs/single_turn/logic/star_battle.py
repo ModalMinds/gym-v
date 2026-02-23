@@ -34,16 +34,9 @@ class StarBattleQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"grid_size": 5, "stars_per_region": 1},
+        0: {},
         1: {"grid_size": 6, "stars_per_region": 1},
         2: {"grid_size": 8, "stars_per_region": 1},
-        3: {"grid_size": 5, "stars_per_region": 2},
-        4: {"grid_size": 6, "stars_per_region": 2},
-        5: {"grid_size": 6, "stars_per_region": 2, "question_type": 0},
-        6: {"grid_size": 5, "stars_per_region": 3},
-        7: {"grid_size": 6, "stars_per_region": 3},
-        8: {"grid_size": 6, "stars_per_region": 3, "question_type": 0},
-        9: {"grid_size": 6, "stars_per_region": 3, "question_type": 1},
     }
 
     # Color mappings for regions

@@ -59,16 +59,9 @@ class SmallestCircleEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"n_points": 4},
-        1: {"n_points": 7},
-        2: {"n_points": 10},
-        3: {"n_points": 13},
-        4: {"n_points": 16},
-        5: {"n_points": 18},
-        6: {"n_points": 21},
-        7: {"n_points": 24},
-        8: {"n_points": 27},
-        9: {"n_points": 30},
+        0: {},
+        1: {"n_points": 15},
+        2: {"n_points": 25},
     }
 
     prompt_template = r"""You are given a set of {N} points on a 2D plane.

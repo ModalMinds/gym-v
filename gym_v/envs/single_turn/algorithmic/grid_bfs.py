@@ -17,16 +17,9 @@ class GridBFSEnv(Env):
     """RLVE Grid BFS as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n_m": 3},
-        1: {"max_n_m": 6},
-        2: {"max_n_m": 8},
-        3: {"max_n_m": 10},
-        4: {"max_n_m": 12},
-        5: {"max_n_m": 15},
-        6: {"max_n_m": 17},
-        7: {"max_n_m": 19},
-        8: {"max_n_m": 22},
-        9: {"max_n_m": 24},
+        0: {},
+        1: {"max_n_m": 10},
+        2: {"max_n_m": 15},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -27,16 +27,9 @@ class CirculatingGridEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_r_c": 2},
-        1: {"max_r_c": 3},
-        2: {"max_r_c": 5},
-        3: {"max_r_c": 6},
-        4: {"max_r_c": 8},
-        5: {"max_r_c": 9},
-        6: {"max_r_c": 11},
-        7: {"max_r_c": 12},
-        8: {"max_r_c": 14},
-        9: {"max_r_c": 15},
+        0: {},
+        1: {"max_r_c": 10},
+        2: {"max_r_c": 15},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

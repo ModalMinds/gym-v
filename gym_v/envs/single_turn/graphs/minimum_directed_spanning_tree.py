@@ -22,16 +22,9 @@ class MinimumDirectedSpanningTreeEnv(Env):
     """RLVE Minimum Directed Spanning Tree (Arborescence) as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 6, "edge_density": 0.09},
-        1: {"max_n": 6, "edge_density": 0.18},
-        2: {"max_n": 6, "edge_density": 0.27},
-        3: {"max_n": 8, "edge_density": 0.36},
-        4: {"max_n": 9, "edge_density": 0.45},
-        5: {"max_n": 11, "edge_density": 0.54},
-        6: {"max_n": 13, "edge_density": 0.63},
-        7: {"max_n": 15, "edge_density": 0.72},
-        8: {"max_n": 16, "edge_density": 0.81},
-        9: {"max_n": 18, "edge_density": 0.9},
+        0: {},
+        1: {"max_n": 14},
+        2: {"max_n": 20},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -26,16 +26,9 @@ class MaxGridPathIntersectionEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"n": 3},
-        1: {"n": 4},
-        2: {"n": 5},
-        3: {"n": 6},
-        4: {"n": 8},
-        5: {"n": 9},
-        6: {"n": 11},
-        7: {"n": 12},
-        8: {"n": 14},
-        9: {"n": 15},
+        0: {},
+        1: {"n": 8},
+        2: {"n": 12},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

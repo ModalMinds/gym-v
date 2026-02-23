@@ -61,16 +61,9 @@ class MagicSquarePuzzleEnv(Env):
     """RLVE Magic Square puzzle as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"min_n": 3, "max_n": 3, "sparsity": 0.8},
-        1: {"min_n": 2, "max_n": 3, "sparsity": 0.72},
-        2: {"min_n": 3, "max_n": 5, "sparsity": 0.64},
-        3: {"min_n": 4, "max_n": 6, "sparsity": 0.56},
-        4: {"min_n": 5, "max_n": 8, "sparsity": 0.48},
-        5: {"min_n": 6, "max_n": 9, "sparsity": 0.4},
-        6: {"min_n": 6, "max_n": 11, "sparsity": 0.32},
-        7: {"min_n": 7, "max_n": 12, "sparsity": 0.24},
-        8: {"min_n": 8, "max_n": 14, "sparsity": 0.16},
-        9: {"min_n": 9, "max_n": 15, "sparsity": 0.07},
+        0: {},
+        1: {"min_n": 5, "max_n": 8, "sparsity": 0.35},
+        2: {"min_n": 7, "max_n": 12, "sparsity": 0.2},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

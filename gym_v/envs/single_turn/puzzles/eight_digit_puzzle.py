@@ -19,16 +19,9 @@ class EightDigitPuzzleEnv(Env):
     """RLVE Eight-digit puzzle (8-puzzle sliding tile puzzle) as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"n": 2, "m": 2, "steps": 4},
-        1: {"n": 3, "m": 3, "steps": 7},
-        2: {"n": 4, "m": 4, "steps": 10},
-        3: {"n": 4, "m": 4, "steps": 13},
-        4: {"n": 5, "m": 5, "steps": 16},
-        5: {"n": 6, "m": 6, "steps": 18},
-        6: {"n": 7, "m": 7, "steps": 21},
-        7: {"n": 7, "m": 7, "steps": 24},
-        8: {"n": 8, "m": 8, "steps": 27},
-        9: {"n": 9, "m": 9, "steps": 30},
+        0: {},
+        1: {"n": 4, "m": 4, "steps": 16},
+        2: {"n": 5, "m": 5, "steps": 24},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

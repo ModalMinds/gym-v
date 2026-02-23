@@ -16,16 +16,9 @@ class SkyscraperPuzzleEnv(Env):
     """RLVE Skyscraper puzzle as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"n": 3},
-        1: {"n": 4},
-        2: {"n": 5},
-        3: {"n": 6},
-        4: {"n": 7},
-        5: {"n": 8},
-        6: {"n": 9},
-        7: {"n": 10},
-        8: {"n": 11},
-        9: {"n": 12},
+        0: {},
+        1: {"n": 5},
+        2: {"n": 7},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import resources
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -82,6 +82,12 @@ class RhythmGameQAEnv(Env):
         "blue": ("Snake Body", 0),
         "pink": ("Snake Head", 0),
         "grey": ("Snake Tail", 0),
+    }
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"difficulty": "Medium"},
+        2: {"difficulty": "Hard"},
     }
 
     GAME_RULES = dedent("""
@@ -170,7 +176,9 @@ class RhythmGameQAEnv(Env):
 
         # Select question type
         if self._question_type_param is None:
-            self._question_type_idx = int(self.np_random.integers(0, len(self.QUESTION_TYPES)))
+            self._question_type_idx = int(
+                self.np_random.integers(0, len(self.QUESTION_TYPES))
+            )
         else:
             self._question_type_idx = self._question_type_param
 

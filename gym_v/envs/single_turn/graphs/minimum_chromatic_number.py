@@ -20,16 +20,9 @@ class MinimumChromaticNumberEnv(Env):
     """RLVE Minimum Chromatic Number as a single-turn visual environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 4, "edge_density": 0.15},
-        1: {"max_n": 7, "edge_density": 0.24},
-        2: {"max_n": 10, "edge_density": 0.34},
-        3: {"max_n": 13, "edge_density": 0.43},
-        4: {"max_n": 16, "edge_density": 0.52},
-        5: {"max_n": 18, "edge_density": 0.62},
-        6: {"max_n": 21, "edge_density": 0.71},
-        7: {"max_n": 24, "edge_density": 0.8},
-        8: {"max_n": 27, "edge_density": 0.9},
-        9: {"max_n": 30, "edge_density": 0.99},
+        0: {},
+        1: {"max_n": 14, "edge_density": 0.5},
+        2: {"max_n": 20, "edge_density": 0.7},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

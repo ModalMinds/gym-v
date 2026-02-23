@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 from reasoning_gym.factory import create_dataset
@@ -43,6 +43,12 @@ class TowerOfHanoiEnv(Env):
         (133, 193, 233),  # Light Blue
         (169, 204, 227),  # Pale Blue
     ]
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"dataset_kwargs": {"min_disks": 5, "max_disks": 9}},
+        2: {"dataset_kwargs": {"min_disks": 8, "max_disks": 12}},
+    }
 
     def __init__(
         self,
@@ -131,7 +137,9 @@ class TowerOfHanoiEnv(Env):
     def _make_dataset(self, *, seed: int | None):
         kwargs = self._dataset_kwargs.copy()
         if "seed" not in kwargs:
-            kwargs["seed"] = seed if seed is not None else int(self.np_random.integers(0, 2**31))
+            kwargs["seed"] = (
+                seed if seed is not None else int(self.np_random.integers(0, 2**31))
+            )
         if "size" not in kwargs:
             kwargs["size"] = 500
 
@@ -184,7 +192,9 @@ class TowerOfHanoiEnv(Env):
         try:
             reward = self._dataset.score_answer(answer=answer, entry=self._entry)
         except Exception as e:
-            logger.warning(f"score_answer failed for {type(self).__name__}: {e}, answer={str(answer)[:200]}")
+            logger.warning(
+                f"score_answer failed for {type(self).__name__}: {e}, answer={str(answer)[:200]}"
+            )
             reward = 0.0
 
         obs = Observation(

@@ -18,16 +18,9 @@ class ConvexHullEnv(Env):
     """RLVE convex hull as a single-turn environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"N": 4},
-        1: {"N": 7},
-        2: {"N": 10},
-        3: {"N": 13},
-        4: {"N": 16},
-        5: {"N": 18},
-        6: {"N": 21},
-        7: {"N": 24},
-        8: {"N": 27},
-        9: {"N": 30},
+        0: {},
+        1: {"N": 15},
+        2: {"N": 25},
     }
 
     prompt_template = r"""You are given a set of {N} points on a 2D plane labeled from 0 to {N_minus_1}.

@@ -35,16 +35,9 @@ class TuringMachineQAEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"num_states": 2, "num_symbols": 2, "max_steps": 3},
-        1: {"num_states": 2, "num_symbols": 2, "max_steps": 5},
-        2: {"num_states": 3, "num_symbols": 3, "max_steps": 8},
-        3: {"num_states": 3, "num_symbols": 3, "max_steps": 10},
-        4: {"num_states": 4, "num_symbols": 4, "max_steps": 12},
-        5: {"num_states": 4, "num_symbols": 4, "max_steps": 15},
-        6: {"num_states": 4, "num_symbols": 5, "max_steps": 17},
-        7: {"num_states": 4, "num_symbols": 5, "max_steps": 19},
-        8: {"num_states": 4, "num_symbols": 6, "max_steps": 22},
-        9: {"num_states": 4, "num_symbols": 6, "max_steps": 24},
+        0: {},
+        1: {"num_states": 3, "grid_size": (7, 7), "max_steps": 8},
+        2: {"num_states": 4, "grid_size": (10, 10), "max_steps": 12},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

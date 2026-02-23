@@ -10,7 +10,7 @@ from importlib import resources
 import random
 import re
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -117,6 +117,12 @@ class MazeQAEnv(Env):
         "small": 9,
         "medium": 11,
         "large": 13,
+    }
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"size": "medium"},
+        2: {"size": "large"},
     }
 
     def __init__(

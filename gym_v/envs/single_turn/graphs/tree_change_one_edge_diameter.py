@@ -22,16 +22,9 @@ class TreeChangeOneEdgeDiameterEnv(Env):
     """RLVE Tree Change One Edge Diameter as a single-turn visual environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"N": 4},
-        1: {"N": 6},
-        2: {"N": 8},
-        3: {"N": 10},
-        4: {"N": 12},
-        5: {"N": 15},
-        6: {"N": 17},
-        7: {"N": 19},
-        8: {"N": 22},
-        9: {"N": 24},
+        0: {},
+        1: {"N": 14},
+        2: {"N": 20},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

@@ -289,16 +289,9 @@ class TransformResultPolyEnv(SphinxTransformResultBaseEnv):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"num_points": 3},
-        1: {"num_points": 6},
-        2: {"num_points": 8},
-        3: {"num_points": 10},
-        4: {"num_points": 12},
-        5: {"num_points": 15},
-        6: {"num_points": 17},
-        7: {"num_points": 19},
-        8: {"num_points": 22},
-        9: {"num_points": 24},
+        0: {},
+        1: {"num_points": 16},
+        2: {"num_points": 24},
     }
 
     def __init__(

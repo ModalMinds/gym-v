@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import random
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image
 
@@ -637,6 +637,12 @@ class PyramidChessQAEnv(Env):
             "question_id": 5,
         },
     ]
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"plot_level": "Medium"},
+        2: {"plot_level": "Hard"},
+    }
 
     def __init__(
         self,

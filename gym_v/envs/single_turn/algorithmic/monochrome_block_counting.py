@@ -24,16 +24,9 @@ class MonochromeBlockCountingEnv(Env):
     """
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_a_b": 4},
-        1: {"max_a_b": 7},
-        2: {"max_a_b": 10},
-        3: {"max_a_b": 13},
-        4: {"max_a_b": 16},
-        5: {"max_a_b": 18},
-        6: {"max_a_b": 21},
-        7: {"max_a_b": 24},
-        8: {"max_a_b": 27},
-        9: {"max_a_b": 30},
+        0: {},
+        1: {"max_a_b": 10},
+        2: {"max_a_b": 15},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"

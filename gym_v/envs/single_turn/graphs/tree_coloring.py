@@ -20,16 +20,9 @@ class TreeColoringEnv(Env):
     """RLVE Tree Coloring as a single-turn visual environment."""
 
     DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
-        0: {"max_n": 6},
-        1: {"max_n": 7},
-        2: {"max_n": 10},
-        3: {"max_n": 13},
-        4: {"max_n": 16},
-        5: {"max_n": 18},
-        6: {"max_n": 21},
-        7: {"max_n": 24},
-        8: {"max_n": 27},
-        9: {"max_n": 30},
+        0: {},
+        1: {"max_n": 14},
+        2: {"max_n": 20},
     }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
