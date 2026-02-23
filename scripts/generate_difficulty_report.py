@@ -78,11 +78,10 @@ def collect_sample_images(
 
 
 def compute_accuracy(records: list[dict]) -> float:
-    """Compute accuracy from a list of eval records."""
+    """Compute average reward from a list of eval records (0-100 scale)."""
     if not records:
         return 0.0
-    correct = sum(1 for r in records if r.get("reward", 0) > 0)
-    return correct / len(records) * 100
+    return sum(r.get("reward", 0) for r in records) / len(records) * 100
 
 
 def svg_bar_chart(data: dict[str, float], width: int = 600, height: int = 300) -> str:
@@ -156,9 +155,9 @@ def generate_env_page(
         accuracies[diff_key] = compute_accuracy(records)
 
     # Collect sample images
-    difficulty_levels: list[int | None] = [None]
-    if presets:
-        difficulty_levels += sorted(presets.keys())
+    difficulty_levels: list[int | None] = (
+        sorted(presets.keys()) if presets else [0, 1, 2]
+    )
     sample_images = collect_sample_images(env_id, difficulty_levels, num_seeds=3)
 
     # Build parameters table
@@ -188,9 +187,7 @@ def generate_env_page(
 
     # Build sample images section
     images_html_parts = []
-    for diff_key in ["default"] + [
-        f"difficulty_{i}" for i in sorted(presets.keys()) if presets
-    ]:
+    for diff_key in [f"difficulty_{i}" for i in sorted(presets.keys()) if presets]:
         imgs = sample_images.get(diff_key, [])
         if not imgs:
             continue
@@ -211,22 +208,26 @@ def generate_env_page(
     # Build answer samples table
     answer_rows = []
     for diff_key, records in env_results.items():
-        for r in records[:3]:  # Show first 3 samples
-            model_ans = html.escape(str(r.get("model_answer", ""))[:80])
-            oracle_ans = html.escape(str(r.get("oracle_answer", ""))[:80])
+        for r in records:  # Show ALL records
+            model_ans = html.escape(str(r.get("model_answer", ""))[:120])
+            oracle_ans = html.escape(str(r.get("oracle_answer", ""))[:120])
             reward = r.get("reward", 0)
-            color = "#d4edda" if reward > 0 else "#f8d7da"
+            color = (
+                "#d4edda" if reward > 0.5 else "#fff3cd" if reward > 0 else "#f8d7da"
+            )
             answer_rows.append(
                 f'<tr style="background:{color}"><td>{html.escape(diff_key)}</td>'
                 f"<td>{r.get('seed', '')}</td>"
+                f"<td>{r.get('attempt', '')}</td>"
                 f"<td>{model_ans}</td><td>{oracle_ans}</td>"
-                f"<td>{reward:.2f}</td></tr>"
+                f"<td>{reward:.3f}</td>"
+                f"<td>{html.escape(str(r.get('error', '') or '')[:60])}</td></tr>"
             )
     answers_html = (
         f"""
-    <h2>Sample Answers</h2>
-    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;">
-      <tr><th>Difficulty</th><th>Seed</th><th>Model Answer</th><th>Oracle Answer</th><th>Reward</th></tr>
+    <h2>All Answers ({len(answer_rows)} records)</h2>
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:12px;">
+      <tr><th>Difficulty</th><th>Seed</th><th>Attempt</th><th>Model Answer</th><th>Oracle Answer</th><th>Reward</th><th>Error</th></tr>
       {"".join(answer_rows)}
     </table>
     """
@@ -274,12 +275,19 @@ def generate_index_page(
         ns = s["env_id"].split("/")[0] if "/" in s["env_id"] else "Other"
         grouped.setdefault(ns, []).append(s)
 
+    # Compute aggregate stats
+    total_envs = len(env_summaries)
+    monotonic_count = sum(1 for s in env_summaries if s["trend"] == "↓")
+
     table_rows = []
     for ns in sorted(grouped.keys()):
+        ns_envs = sorted(grouped[ns], key=lambda x: x["env_id"])
+        ns_mono = sum(1 for s in ns_envs if s["trend"] == "↓")
         table_rows.append(
-            f'<tr><td colspan="6" style="background:#e8e8e8;font-weight:bold;font-size:15px;">{html.escape(ns)}</td></tr>'
+            f'<tr><td colspan="7" style="background:#e8e8e8;font-weight:bold;font-size:15px;">'
+            f"{html.escape(ns)} ({ns_mono}/{len(ns_envs)} monotonic)</td></tr>"
         )
-        for s in sorted(grouped[ns], key=lambda x: x["env_id"]):
+        for s in ns_envs:
             trend = s.get("trend", "-")
             trend_color = (
                 "#4CAF50" if trend == "↓" else "#f44336" if trend == "↑" else "#999"
@@ -287,12 +295,38 @@ def generate_index_page(
             link = (
                 f'<a href="{html.escape(s["filename"])}">{html.escape(s["env_id"])}</a>'
             )
+
+            # Detect anomalies
+            flags = []
+            l0 = s["default_acc"]
+            l1 = s.get("mid_acc", 0)
+            l2 = s["hardest_acc"]
+            # 1) All three levels identical
+            if abs(l0 - l1) < 0.1 and abs(l1 - l2) < 0.1:
+                flags.append("FLAT")
+            # 2) Trend is increasing
+            if trend == "↑":
+                flags.append("RISING")
+            # 3) L0 is zero
+            if l0 < 0.1:
+                flags.append("L0=0")
+
+            if flags:
+                row_style = ' style="background:#fff3cd;"'
+                flag_html = " ".join(
+                    f'<span style="background:#dc3545;color:#fff;padding:1px 5px;border-radius:3px;font-size:11px;margin-left:4px;">{f}</span>'
+                    for f in flags
+                )
+            else:
+                row_style = ""
+                flag_html = ""
+
             table_rows.append(
-                f"<tr>"
-                f"<td>{link}</td>"
-                f"<td>{s['num_levels']}</td>"
-                f"<td>{s['default_acc']:.1f}%</td>"
-                f"<td>{s['hardest_acc']:.1f}%</td>"
+                f"<tr{row_style}>"
+                f"<td>{link}{flag_html}</td>"
+                f"<td>{l0:.1f}%</td>"
+                f"<td>{l1:.1f}%</td>"
+                f"<td>{l2:.1f}%</td>"
                 f'<td style="color:{trend_color};font-size:18px;">{trend}</td>'
                 f"<td>{s['total_evals']}</td>"
                 f"</tr>"
@@ -316,21 +350,28 @@ def generate_index_page(
 </style>
 </head>
 <body>
-<h1>Difficulty Evaluation Report</h1>
+<h1>3-Level Difficulty Evaluation Report</h1>
 <div class="meta">
   Model: {html.escape(str(meta.get("model", "N/A")))} |
   Generated: {html.escape(str(meta.get("timestamp", "N/A")))} |
   Seeds: {meta.get("seeds", "N/A")} |
   Attempts: {meta.get("attempts", "N/A")} |
   Total evals: {meta.get("total_evals", "N/A")} |
-  Overall accuracy: {meta.get("total_correct", 0)}/{meta.get("total_evals", 0)}
+  Overall accuracy: {meta.get("total_correct", 0)}/{meta.get("total_evals", 0)} |
+  Monotonic: {monotonic_count}/{total_envs} envs
 </div>
+<p><b>Legend:</b> ↓ = monotonic decrease (good), ↑ = accuracy increases (bad), → = flat</p>
+<p><b>Anomaly flags:</b>
+  <span style="background:#dc3545;color:#fff;padding:1px 5px;border-radius:3px;font-size:11px;">FLAT</span> L0≈L1≈L2 (difficulty has no effect)
+  <span style="background:#dc3545;color:#fff;padding:1px 5px;border-radius:3px;font-size:11px;">RISING</span> accuracy increases with difficulty
+  <span style="background:#dc3545;color:#fff;padding:1px 5px;border-radius:3px;font-size:11px;">L0=0</span> default level already has 0% accuracy
+</p>
 <table>
   <tr>
     <th>Environment</th>
-    <th>Levels</th>
-    <th>Default Acc</th>
-    <th>Hardest Acc</th>
+    <th>L0 (default)</th>
+    <th>L1 (harder)</th>
+    <th>L2 (hardest)</th>
     <th>Trend</th>
     <th>Evals</th>
   </tr>
@@ -383,36 +424,50 @@ def main():
         # Generate detail page
         filename = generate_env_page(env_id, env_results, presets, output_dir)
 
-        # Compute summary stats
-        default_acc = compute_accuracy(env_results.get("default", []))
-        # Find hardest level (highest number)
-        diff_keys = [k for k in env_results if k.startswith("difficulty_")]
+        # Compute summary stats (level 0 = default, level 2 = hardest)
+        diff_keys = sorted(
+            [k for k in env_results if k.startswith("difficulty_")],
+            key=lambda k: int(k.split("_")[1]),
+        )
+        default_acc = compute_accuracy(env_results.get("difficulty_0", []))
         if diff_keys:
-            hardest_key = sorted(diff_keys, key=lambda k: int(k.split("_")[1]))[-1]
+            hardest_key = diff_keys[-1]
             hardest_acc = compute_accuracy(env_results.get(hardest_key, []))
         else:
             hardest_acc = default_acc
 
-        # Determine trend: does accuracy decrease with difficulty?
-        # Compare default vs hardest
-        if diff_keys:
-            if hardest_acc < default_acc - 5:
-                trend = "↓"  # accuracy decreases (good - difficulty works)
+        # Monotonicity check: all levels' accuracy
+        level_accs = []
+        for dk in diff_keys:
+            level_accs.append(compute_accuracy(env_results.get(dk, [])))
+
+        # Trend: monotonic decrease?
+        if len(level_accs) >= 2:
+            is_monotonic = all(
+                level_accs[i] >= level_accs[i + 1] - 0.1
+                for i in range(len(level_accs) - 1)
+            )
+            if is_monotonic and hardest_acc < default_acc - 5:
+                trend = "↓"  # good: monotonic decrease
             elif hardest_acc > default_acc + 5:
-                trend = "↑"  # accuracy increases (unexpected)
+                trend = "↑"  # bad: accuracy increases
             else:
-                trend = "-"
+                trend = "→"  # flat
         else:
             trend = "-"
 
         total_evals = sum(len(r) for r in env_results.values())
 
+        # Compute mid-level accuracy for 3-level display
+        mid_acc = compute_accuracy(env_results.get("difficulty_1", []))
+
         env_summaries.append(
             {
                 "env_id": env_id,
                 "filename": filename,
-                "num_levels": len(diff_keys) + 1,  # include default
+                "num_levels": len(diff_keys),
                 "default_acc": default_acc,
+                "mid_acc": mid_acc,
                 "hardest_acc": hardest_acc,
                 "trend": trend,
                 "total_evals": total_evals,

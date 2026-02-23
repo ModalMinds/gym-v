@@ -11,6 +11,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import random
 import re
 import socket
 import sys
@@ -82,7 +83,7 @@ def call_azure(
     from openai import AzureOpenAI
 
     http_client = httpx.Client(
-        trust_env=False, timeout=httpx.Timeout(120.0, connect=30.0)
+        trust_env=False, timeout=httpx.Timeout(60.0, connect=15.0)
     )
     client = AzureOpenAI(
         azure_endpoint=AZURE_ENDPOINT,
@@ -134,7 +135,7 @@ def call_azure(
             return m.group(1).strip() if m else raw
         except Exception as e:
             last_exc = e
-            wait = 5 * (2**attempt)
+            wait = 3 * (2**attempt)
             print(
                 f"    [retry {attempt + 1}/{max_retries}] {e}, waiting {wait}s",
                 flush=True,
@@ -324,15 +325,39 @@ def run_evaluation(args):
     elif backend == "azure":
         model = AZURE_DEPLOYMENT
 
-    seeds = list(range(args.seeds))
+    # Use a fixed RNG to generate reproducible but well-spread seeds
+    seed_rng = random.Random(2026)
+    seeds = sorted(seed_rng.sample(range(1, 100000), args.seeds))
     attempts = list(range(args.attempts))
 
     # Discover envs
     all_envs = get_envs_with_presets()
     if args.env_filter:
         all_envs = [(eid, p) for eid, p in all_envs if args.env_filter in eid]
+    if args.skip_envs:
+        skip_set = set(args.skip_envs.split(","))
+        all_envs = [(eid, p) for eid, p in all_envs if eid not in skip_set]
     if args.max_envs and args.max_envs > 0:
         all_envs = all_envs[: args.max_envs]
+
+    # Resume: load existing results and skip completed envs
+    results: dict[str, dict[str, list[dict]]] = {}
+    total_evals = 0
+    output_path = Path(args.output_dir) / "results.json"
+    if args.resume and output_path.exists():
+        with open(output_path) as f:
+            prev = json.load(f)
+        results = prev.get("results", {})
+        done_ids = set(results.keys())
+        skipped = sum(1 for eid, _ in all_envs if eid in done_ids)
+        all_envs = [(eid, p) for eid, p in all_envs if eid not in done_ids]
+        for diffs in results.values():
+            for recs in diffs.values():
+                total_evals += len(recs)
+        print(
+            f"Resumed: skipping {skipped} completed envs, {total_evals} existing evals",
+            flush=True,
+        )
 
     print(f"Backend: {backend}, Model: {model}", flush=True)
     print(
@@ -342,7 +367,6 @@ def run_evaluation(args):
     print(f"Max workers: {args.max_workers}", flush=True)
     print(flush=True)
 
-    results: dict[str, dict[str, list[dict]]] = {}
     total_evals = 0
     total_correct = 0
 
@@ -397,12 +421,11 @@ def run_evaluation(args):
                 eval_results, key=lambda x: (x["seed"], x["attempt"])
             )
 
-            correct = sum(1 for r in eval_results if r["reward"] > 0)
             total = len(eval_results)
+            avg_reward = sum(r["reward"] for r in eval_results) / total if total else 0
             total_evals += total
-            total_correct += correct
-            acc = correct / total * 100 if total > 0 else 0
-            print(f"  {diff_key}: {correct}/{total} = {acc:.1f}%", flush=True)
+            total_correct += sum(r["reward"] for r in eval_results)
+            print(f"  {diff_key}: avg_reward={avg_reward:.3f} (n={total})", flush=True)
 
         # Save intermediate results after each env
         _save_results(args, results, total_evals, total_correct, model)
@@ -482,6 +505,17 @@ def main():
         type=str,
         default="reports/difficulty_eval",
         help="Output directory",
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from existing results, skipping completed envs",
+    )
+    parser.add_argument(
+        "--skip-envs",
+        type=str,
+        default=None,
+        help="Comma-separated env IDs to skip",
     )
     args = parser.parse_args()
     run_evaluation(args)
