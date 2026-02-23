@@ -194,11 +194,11 @@ def call_openrouter(
                 timeout=120,
             )
             resp.raise_for_status()
-            time.sleep(3.0)
+            time.sleep(5.0)
             return resp.json()["choices"][0]["message"]["content"].strip()
         except Exception as e:
             last_exc = e
-            wait = 10 * (2**attempt)
+            wait = 15 * (2**attempt)
             print(
                 f"    [retry {attempt + 1}/{max_retries}] {e}, waiting {wait}s",
                 flush=True,
@@ -348,11 +348,11 @@ def run_evaluation(args):
 
     for env_idx, (env_id, presets) in enumerate(all_envs):
         print(f"[{env_idx + 1}/{len(all_envs)}] {env_id}", flush=True)
-        difficulty_levels: list[int | None] = [None] + sorted(presets.keys())
+        difficulty_levels: list[int] = sorted(presets.keys())
         results[env_id] = {}
 
         for diff in difficulty_levels:
-            diff_key = f"difficulty_{diff}" if diff is not None else "default"
+            diff_key = f"difficulty_{diff}"
             results[env_id][diff_key] = []
             tasks = []
 
@@ -462,9 +462,11 @@ def main():
         default=3,
         help="Max number of envs to evaluate (0=all)",
     )
-    parser.add_argument("--seeds", type=int, default=3, help="Number of seeds (0..N-1)")
     parser.add_argument(
-        "--attempts", type=int, default=2, help="Number of attempts per seed"
+        "--seeds", type=int, default=16, help="Number of seeds (0..N-1)"
+    )
+    parser.add_argument(
+        "--attempts", type=int, default=3, help="Number of attempts per seed"
     )
     parser.add_argument(
         "--env-filter",
