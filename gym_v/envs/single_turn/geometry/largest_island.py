@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from importlib import resources
 from textwrap import dedent
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image, ImageDraw, ImageFont
 from reasoning_gym.factory import create_dataset
@@ -25,6 +25,12 @@ class LargestIslandEnv(Env):
         cell_px: Size of each cell in pixels for rendering
         padding: Padding around the grid in pixels for rendering
     """
+
+    DIFFICULTY_PRESETS: ClassVar[dict[int, dict]] = {
+        0: {},
+        1: {"dataset_kwargs": {"max_rows": 15, "max_cols": 15, "max_num_islands": 8, "max_island_size": 20}},
+        2: {"dataset_kwargs": {"max_rows": 20, "max_cols": 20, "max_num_islands": 12, "max_island_size": 30}},
+    }
 
     assets_dir = resources.files("gym_v.envs") / "assets"
 
