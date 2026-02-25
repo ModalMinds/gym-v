@@ -83,10 +83,7 @@ We say a line is **visible** if any portion of it can be seen when viewed from y
             In the image:
             - Each line is drawn with a distinct color
             - Line indices are labeled on the lines
-            - Visible lines are drawn with thicker, solid strokes
-            - Non-visible lines are drawn with thinner, dashed strokes
-            - The upper envelope (convex hull) is highlighted
-            - A legend shows line equations and their visibility status
+            - A legend shows line equations
 
             Output Format: A single line containing the indices of all visible
             lines, in any order, separated by spaces.
@@ -267,15 +264,12 @@ We say a line is **visible** if any portion of it can be seen when viewed from y
             return 0.0
 
     def render(self) -> Image.Image | list[Image.Image] | None:
-        """Render the visible line problem as a beautiful geometric visualization.
+        """Render the visible line problem as a geometric visualization.
 
-        Shows:
-        - All lines plotted on a coordinate system
-        - Visible lines highlighted with solid, thick strokes
-        - Non-visible lines shown with dashed, thin strokes
-        - Color-coded lines with labels
-        - Legend showing line equations and visibility status
-        - Visual indication of the upper envelope
+        Shows all lines with uniform styling (no answer leakage):
+        - All lines plotted with the same solid stroke width
+        - Color-coded lines with index labels
+        - Legend showing line equations only
         """
         if self._n is None or self._lines is None:
             raise RuntimeError("No problem generated")
@@ -385,32 +379,16 @@ We say a line is **visible** if any portion of it can be seen when viewed from y
             draw.line((sx, sy1, sx, sy2), fill=(150, 150, 150), width=2)
 
         # Generate distinct colors for lines
-        visible_set = set(self._gold_answer)
         colors = self._generate_colors(self._n)
 
-        # Draw non-visible lines first (so visible ones are on top)
+        # Draw all lines with uniform solid style (no answer leakage)
         for i, (A, B) in enumerate(self._lines):
-            if i not in visible_set:
-                color = colors[i]
-                x1, y1 = x_min, A * x_min + B
-                x2, y2 = x_max, A * x_max + B
-                sx1, sy1 = world_to_screen(x1, y1)
-                sx2, sy2 = world_to_screen(x2, y2)
-
-                # Draw dashed line for non-visible
-                self._draw_dashed_line(draw, sx1, sy1, sx2, sy2, color, width=2)
-
-        # Draw visible lines on top
-        for i, (A, B) in enumerate(self._lines):
-            if i in visible_set:
-                color = colors[i]
-                x1, y1 = x_min, A * x_min + B
-                x2, y2 = x_max, A * x_max + B
-                sx1, sy1 = world_to_screen(x1, y1)
-                sx2, sy2 = world_to_screen(x2, y2)
-
-                # Draw solid thick line for visible
-                draw.line((sx1, sy1, sx2, sy2), fill=color, width=4)
+            color = colors[i]
+            x1, y1 = x_min, A * x_min + B
+            x2, y2 = x_max, A * x_max + B
+            sx1, sy1 = world_to_screen(x1, y1)
+            sx2, sy2 = world_to_screen(x2, y2)
+            draw.line((sx1, sy1, sx2, sy2), fill=color, width=3)
 
         # Draw labels on lines
         for i, (A, B) in enumerate(self._lines):
@@ -449,7 +427,6 @@ We say a line is **visible** if any portion of it can be seen when viewed from y
 
         for i, (A, B) in enumerate(self._lines):
             color = colors[i]
-            is_visible = i in visible_set
 
             # Draw color indicator
             indicator_size = 12
@@ -470,43 +447,11 @@ We say a line is **visible** if any portion of it can be seen when viewed from y
             draw.text(
                 (legend_x + indicator_size + 5, legend_y - 6),
                 eq_text,
-                fill=color if is_visible else (150, 150, 150),
+                fill=color,
                 font=font_legend,
             )
 
-            # Draw visibility indicator
-            if is_visible:
-                draw.text(
-                    (legend_x + 110, legend_y - 6),
-                    "✓ visible",
-                    fill=(0, 150, 0),
-                    font=font_legend,
-                )
-
             legend_y += 20
-
-        # Add visibility explanation
-        legend_y += 15
-        draw.text(
-            (legend_x, legend_y),
-            "Visibility Rules:",
-            fill=(30, 30, 30),
-            font=font_legend,
-        )
-        legend_y += 20
-        draw.text(
-            (legend_x, legend_y),
-            "Solid = Visible",
-            fill=(0, 100, 0),
-            font=font_legend,
-        )
-        legend_y += 18
-        draw.text(
-            (legend_x, legend_y),
-            "Dashed = Hidden",
-            fill=(150, 150, 150),
-            font=font_legend,
-        )
 
         return img
 
