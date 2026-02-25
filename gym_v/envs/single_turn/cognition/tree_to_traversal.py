@@ -46,7 +46,7 @@ class TreeToTraversalEnv(Env):
 
     def __init__(
         self,
-        img_size: tuple[int, int] = (640, 480),
+        img_size: tuple[int, int] = (1024, 768),
         min_nodes: int = 5,
         max_nodes: int = 12,
         num_players: int = 1,
@@ -253,7 +253,7 @@ class TreeToTraversalEnv(Env):
     def _render_tree(self, root: TreeNode) -> Image.Image:
         """Render the tree as a PIL Image."""
         fig, ax = plt.subplots(
-            figsize=(self.img_size[0] / 100, self.img_size[1] / 100), dpi=100
+            figsize=(self.img_size[0] / 150, self.img_size[1] / 150), dpi=150
         )
 
         # Compute positions using a simple layout

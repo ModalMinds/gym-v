@@ -38,7 +38,7 @@ class FlowNetworkEnv(Env):
 
     def __init__(
         self,
-        img_size: tuple[int, int] = (640, 480),
+        img_size: tuple[int, int] = (1024, 768),
         min_nodes: int = 5,
         max_nodes: int = 8,
         min_capacity: int = 1,
@@ -292,9 +292,12 @@ class FlowNetworkEnv(Env):
 
     def _render_flow_network(self, G: nx.DiGraph) -> Image.Image:
         """Render the flow network as a PIL Image."""
-        fig, ax = plt.subplots(
-            figsize=(self.img_size[0] / 100, self.img_size[1] / 100), dpi=100
-        )
+        n_nodes = len(G.nodes())
+        # Scale figure size with node count to prevent crowding
+        scale = max(1.0, n_nodes / 7)
+        fig_w = self.img_size[0] / 150 * scale
+        fig_h = self.img_size[1] / 150 * scale
+        fig, ax = plt.subplots(figsize=(fig_w, fig_h), dpi=150)
 
         # Use a layered layout
         try:
@@ -310,7 +313,7 @@ class FlowNetworkEnv(Env):
                         layers[neighbor] = layers[node] + 1
                         queue.append(neighbor)
 
-            # Assign positions
+            # Assign positions with spacing proportional to graph size
             max_layer = max(layers.values()) if layers else 0
             layer_nodes = {}
             for node, layer in layers.items():
@@ -318,19 +321,25 @@ class FlowNetworkEnv(Env):
                     layer_nodes[layer] = []
                 layer_nodes[layer].append(node)
 
+            # Spread layers across x, nodes within layer across y
+            x_span = max(max_layer, 1) * 1.5
             for layer, nodes in layer_nodes.items():
-                x = layer / max(max_layer, 1)
+                x = layer * 1.5
+                y_span = len(nodes) + 1
                 for i, node in enumerate(nodes):
-                    y = (i + 1) / (len(nodes) + 1)
+                    y = (i + 1) * y_span / (len(nodes) + 1) - y_span / 2
                     pos[node] = (x, y)
 
             # Add any unassigned nodes
             for node in G.nodes():
                 if node not in pos:
-                    pos[node] = (random.random(), random.random())
+                    pos[node] = (
+                        random.random() * x_span,
+                        random.random() * 2 - 1,
+                    )
 
         except Exception:
-            pos = nx.spring_layout(G, seed=self._seed)
+            pos = nx.spring_layout(G, seed=self._seed, k=2.0 / (n_nodes**0.5))
 
         # Node colors - special colors for source and sink
         node_colors = []
@@ -342,8 +351,28 @@ class FlowNetworkEnv(Env):
             else:
                 node_colors.append("#87CEEB")  # Light blue for others
 
+        # Adaptive sizing based on node count
+        n_nodes = len(G.nodes())
+        if n_nodes <= 6:
+            node_size = random.randint(1800, 2400)
+            font_size = random.randint(14, 16)
+            arrow_size = 18
+            edge_font_size = 10
+            margin = 25
+        elif n_nodes <= 9:
+            node_size = random.randint(1200, 1600)
+            font_size = random.randint(12, 14)
+            arrow_size = 15
+            edge_font_size = 9
+            margin = 20
+        else:
+            node_size = random.randint(800, 1100)
+            font_size = random.randint(10, 12)
+            arrow_size = 12
+            edge_font_size = 8
+            margin = 16
+
         # Draw nodes
-        node_size = random.randint(1800, 2400)
         nx.draw_networkx_nodes(
             G,
             pos,
@@ -355,7 +384,6 @@ class FlowNetworkEnv(Env):
         )
 
         # Draw node labels
-        font_size = random.randint(14, 16)
         nx.draw_networkx_labels(
             G,
             pos,
@@ -364,8 +392,9 @@ class FlowNetworkEnv(Env):
             font_weight="bold",
         )
 
-        # Draw directed edges with arrows
+        # Draw directed edges with arrows – increase arc for dense graphs
         edge_width = random.uniform(1.5, 2.5)
+        arc_rad = 0.1 if n_nodes <= 6 else 0.15 if n_nodes <= 9 else 0.2
         nx.draw_networkx_edges(
             G,
             pos,
@@ -373,11 +402,11 @@ class FlowNetworkEnv(Env):
             edge_color="#555555",
             width=edge_width,
             arrows=True,
-            arrowsize=18,
+            arrowsize=arrow_size,
             arrowstyle="-|>",
-            connectionstyle="arc3,rad=0.1",
-            min_source_margin=25,
-            min_target_margin=25,
+            connectionstyle=f"arc3,rad={arc_rad}",
+            min_source_margin=margin,
+            min_target_margin=margin,
         )
 
         # Draw edge capacities
@@ -387,7 +416,8 @@ class FlowNetworkEnv(Env):
             pos,
             ax=ax,
             edge_labels=edge_labels,
-            font_size=10,
+            font_size=edge_font_size,
+            rotate=False,
             font_color="darkred",
             font_weight="bold",
             bbox=dict(
